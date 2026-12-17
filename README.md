@@ -6,7 +6,7 @@ V4 用 Unique ID 和分体名对照跨页器件，核对完整网表的引脚连
 
 实验性的快速预检、未确认策略模板和独立报告入口见 [快速预检候选说明](docs/accelerated-preview-status.md)。预检不能签核。
 
-开发候选版新增精确换料、器件观测、离线 ECO 草稿和 DRC 增量，见 [V3 范围与复验步骤](docs/v3-candidate.md)。V3 新功能尚未进行 Windows EDA 真机验收。
+开发候选版新增精确换料、器件观测、离线 ECO 草稿和 DRC 增量，见 [V3 范围与复验步骤](docs/v3-candidate.md)；不同功能的实机覆盖和边界见对应证据。
 
 验收结果中的 `inputs.policySha256` 与 HTML「本次使用的授权」对应当前读入的授权文件原始字节；格式或换行变化也会改变摘要。JSON 的 `authorization` 保留确认标记、绑定基线、必达项和允许项，摘要不是签名。独立 `diff.json` 不读取授权，同一对快照的差异不随规则改变。
 
@@ -16,6 +16,31 @@ V4 用 Unique ID 和分体名对照跨页器件，核对完整网表的引脚连
 BoardGuard 不是替代嘉立创 EDA 原生差异查看。它把原理图的变更和这次批准的目标、限制逐项对照：R1 达标不表示其他器件也可以随意改。审查程序不改原理图，不依赖模型。
 
 #嘉立创EDA AI生态热身赛
+
+## 评委复现：安装与三案
+
+**目标用户：**需要验收原理图改版的硬件工程师和评审人。将改版前的工程和本次授权保存为基准；候选即使完成改值，只要同时发生未授权的跨页改接，也不能通过。
+
+1. 安装 Node.js 24，克隆本分支，再进入仓库根目录。下方回放无需安装 npm 依赖，也不启动 EDA。
+2. 要验证真实采集和画布定位，打开嘉立创 EDA 专业版桌面端（已实测 4.1.128），在「高级 → 扩展管理器」导入 [boardguard_v4.0.1.eext](extension/boardguard_v4.0.1.eext)。打开测试工程原理图后，在「高级 → BoardGuard → 打开验收面板」操作。双页夹具和完整步骤见 [V4 验收指南](docs/v4-acceptance.md)。
+
+以下 Bash 命令使用随仓库提供的真机留档快照。回放验证比较逻辑，不替代现场采集。Windows 也可按上方指南使用 PowerShell。同一输出目录不要重复使用。
+
+```bash
+for case in multi-vs-swap linked-vs-rewired linked-vs-renamed; do
+  input="evidence/v4-1217/$case"
+  node src/cli.ts v4-replay --base "$input/base.json" --candidate "$input/candidate.json" --policy "$input/policy.json" --out "judge-$case"
+  printf '%s exit=%s\n' "$case" "$?"
+done
+```
+
+| 可运行案例 | 输入区别 | 预期（已复跑） |
+| --- | --- | --- |
+| `multi-vs-swap` | 位号交换，同时完成授权改值 | 退出 0，范围内通过 |
+| `linked-vs-rewired` | 保留网络名称，跨页端点被改接 | 退出 1，拦截并记录端点差异 |
+| `linked-vs-renamed` | 网络仅改名，端点关系不变 | 退出 0，范围内通过并提示改名 |
+
+每案查看 `judge-<案例>/report.html` 和 `result.json`。退出 0 不代表 PCB、量产或全部 DRC 合规。
 
 ## 目标验收表（按当前执行计划，非立项回执原文）
 
@@ -93,9 +118,9 @@ node src/cli.ts review --base .\baseline\Example.eprj3 --candidate .\candidate\E
 - [24 条合成预留与开发回归](evaluation/README.md)。不是人工盲测或节省比例。
 
 ## 当前边界
-- 这是开发版，不是赛事交付候选。真机版本、样例与未测项以 `docs/real-eda-check.md` 为准。
+- 这是赛前验收候选，不等于赛事已提交。V4 的真机版本、样例与未测项见 [V4 验收指南](docs/v4-acceptance.md)。
 - 支持图页范围内的器件身份、增删和参数核对。遇到缺页、身份不确定或基线摘要不匹配，不自动放行。报告的“通过”不表示整板 DRC、连线或生产安全通过。
-- 参赛样例只允许公开许可素材或自建的受控工程，实际操作只用副本。暂未公开或投稿。
+- 参赛样例只允许公开许可素材或自建的受控工程，实际操作只用副本。
 
 同基线多个候选可以用 [批量真机验收](docs/review-batch.md)；不持久缓存基线，不省略候选采集。
 
