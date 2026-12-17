@@ -201,6 +201,20 @@ async function diskManifest(file: string): Promise<Manifest> {
   return {ids:[...owners.keys()].sort(), owners, labels, issues};
 }
 
+/** Re-check exactly the same full-tree fingerprint used by live capture. */
+export async function identifyEdaProject(projectPath:string) {
+  try {
+    const input=resolve(projectPath);
+    check(/\.eprj3$/i.test(input)&&(await lstat(input)).isFile(),"请指定 .eprj3 工程入口文件");
+    const source=await realpath(input), root=dirname(source);
+    check(!(await lstat(dirname(input))).isSymbolicLink()&&root!==dirname(root),"请使用独立、非链接的工程目录");
+    return {source,root,sha256:await tree(root,basename(source))};
+  } catch(e) {
+    if(e instanceof CaptureError)throw e;
+    throw new CaptureError("工程完整摘要读取失败，请检查格式、权限及文件占用");
+  }
+}
+
 /** Only the path to the copied project reaches EDA. runner is a test seam. */
 async function withCopy<T>(
   projectPath: string, executable: string, runner: Runner | undefined,

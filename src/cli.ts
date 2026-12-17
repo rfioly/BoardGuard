@@ -11,6 +11,7 @@ import { validateMaterialPolicy } from "./material-policy.ts";
 import { applyDeviceReview, inspectDevicePair, isDevice, isPageMeta } from "./device-review.ts";
 
 const help = [
+  "node src/cli.ts review-batch --base base.eprj3 --manifest batch.json --lceda ABS_EXE --out NEW_DIR [--capture-profile device]",
   "node src/cli.ts preview --base base.eprj3 --candidate candidate.eprj3 --out NEW_DIR",
   "node src/cli.ts identity-hints --base base.json --candidate candidate.json --out NEW_DIR",
   "node src/cli.ts policy-template --base base.json --out NEW_DIR",
@@ -30,6 +31,7 @@ const help = [
 ].join("\n");
 
 const flags = {
+  "review-batch": ["--base","--manifest","--lceda","--out"],
   preview: ["--base","--candidate","--out"],
   "identity-hints": ["--base","--candidate","--out"],
   "policy-template": ["--base","--out"],
@@ -78,6 +80,20 @@ function snapshot(x: unknown, label: string): void {
   }
 }
 const policy = validateMaterialPolicy;
+function renderAcceptance(base:any,candidate:any,auth:any,policySha256:string,mode:"review"|"replay"){
+  snapshot(base,"基线"); snapshot(candidate,"候选");
+  const core = review(base,candidate,auth);
+  const authorizedLocations = new Set(core.findings.filter(f=>f.type==="replacement-target-met"&&f.severity==="info").map(f=>JSON.stringify([f.page,f.ref])));
+  const dev = inspectDevicePair(base,candidate,{...auth,replacements:auth.replacements?.filter((x:any)=>authorizedLocations.has(JSON.stringify([x.page,x.ref])))});
+  const result = applyDeviceReview(core,dev,base,candidate,auth);
+  const devices = dev.mode==="not-checked"?undefined:{coverage:dev.mode,pageLabels:dev.pageLabels,
+    baseCanonicalSha256:dev.baseCanonicalSha256,candidateCanonicalSha256:dev.candidateCanonicalSha256};
+  const inputs = { mode, baseSha256:base.sha256, candidateSha256:candidate.sha256, policySha256 };
+  const authorization = { confirmed:auth.confirmed, baseSha256:auth.baseSha256, required:auth.required, allow:auth.allow, ...(auth.schemaVersion===2?{replacements:auth.replacements}:{}) };
+  const html = renderReport(result, { live: mode === "review", digests:[inputs.baseSha256,inputs.candidateSha256],
+    authorization:{...authorization,sha256:policySha256}, devices });
+  return {status:result.status,html,result:{...result,inputs,authorization,...(devices?{devices}:{})},diff:diffSnapshots(base,candidate)};
+}
 async function main(argv: string[]) {
   if (argv.length === 0 || argv[0] === "--help") { console.log(help); return; }
   const [mode, ...args] = argv;
@@ -86,7 +102,7 @@ async function main(argv: string[]) {
   const opts = new Map<string,string>();
   for (let i=0;i<args.length;i+=2) {
     const k=args[i],v=args[i+1];
-    assert((expected.includes(k)||((mode==="capture"||mode==="review")&&k==="--capture-profile"&&v==="device")) && !!v && !opts.has(k),"参数无效或重复");
+    assert((expected.includes(k)||((mode==="capture"||mode==="review"||mode==="review-batch")&&k==="--capture-profile"&&v==="device")) && !!v && !opts.has(k),"参数无效或重复");
     opts.set(k,v);
   }
   assert(expected.every(k=>opts.has(k)),help);
@@ -105,6 +121,16 @@ async function main(argv: string[]) {
   };
   const out = at("--out");
   const writeJson = (name:string, value:unknown)=>writeFile(join(out,name),JSON.stringify(value,null,2)+"\n",{flag:"wx"});
+  if(mode==="review-batch"){
+    const exe=at("--lceda");
+    assert(isAbsolute(exe)&&/^lceda-pro(?:\.exe)?$/i.test(basename(exe)),"请指定官方 lceda-pro 可执行文件的绝对路径");
+    const {reviewBatch}=await import("./review-batch.ts");
+    const summary=await reviewBatch({base:at("--base"),manifest:at("--manifest"),exe,out,deviceAware},
+      (a,b,rule,sha)=>renderAcceptance(a,b,rule,sha,"review"));
+    console.log(summary.status+" "+join(out,"batch.json"));
+    process.exitCode={pass:0,block:1,review:2}[summary.status];
+    return;
+  }
   if(mode==="preview"){
     const {compareLooseProjects}=await import("./l1-reader.ts");
     const result=await compareLooseProjects(at("--base"),at("--candidate"));
@@ -260,21 +286,12 @@ async function main(argv: string[]) {
   }
   snapshot(base,"基线"); snapshot(candidate,"候选");
   if (!policySha256) throw new Error("未获得本次验收授权文件摘要");
-  const core = review(base,candidate,auth);
-  const authorizedLocations = new Set(core.findings.filter(f=>f.type==="replacement-target-met"&&f.severity==="info").map(f=>JSON.stringify([f.page,f.ref])));
-  const dev = inspectDevicePair(base,candidate,{...auth,replacements:auth.replacements?.filter((x:any)=>authorizedLocations.has(JSON.stringify([x.page,x.ref])))});
-  const result = applyDeviceReview(core,dev,base,candidate,auth);
-  const devices = dev.mode==="not-checked"?undefined:{coverage:dev.mode,pageLabels:dev.pageLabels,
-    baseCanonicalSha256:dev.baseCanonicalSha256,candidateCanonicalSha256:dev.candidateCanonicalSha256};
-  const inputs = { mode, baseSha256:base.sha256, candidateSha256:candidate.sha256, policySha256 };
-  const authorization = { confirmed:auth.confirmed, baseSha256:auth.baseSha256, required:auth.required, allow:auth.allow, ...(auth.schemaVersion===2?{replacements:auth.replacements}:{}) };
-  const html = renderReport(result, { live: mode === "review", digests:[inputs.baseSha256,inputs.candidateSha256],
-    authorization:{...authorization,sha256:policySha256}, devices });
+  const prepared=renderAcceptance(base,candidate,auth,policySha256,mode==="review"?"review":"replay");
   await mkdir(out,{recursive:false});
-  await writeFile(join(out,"report.html"),html,{flag:"wx"});
-  await writeJson("result.json",{...result,inputs,authorization,...(devices?{devices}:{})});
-  await writeJson("diff.json",diffSnapshots(base,candidate));
-  console.log(result.status+" "+join(out,"report.html"));
-  process.exitCode = {pass:0,block:1,review:2}[result.status];
+  await writeFile(join(out,"report.html"),prepared.html,{flag:"wx"});
+  await writeJson("result.json",prepared.result);
+  await writeJson("diff.json",prepared.diff);
+  console.log(prepared.status+" "+join(out,"report.html"));
+  process.exitCode = {pass:0,block:1,review:2}[prepared.status];
 }
 main(process.argv.slice(2)).catch(e=>{console.error("BoardGuard 错误: "+(e instanceof Error ? e.message : String(e)));process.exitCode=3;});

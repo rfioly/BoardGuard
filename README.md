@@ -92,3 +92,5 @@ node src/cli.ts review --base .\baseline\Example.eprj3 --candidate .\candidate\E
 - 这是开发版，不是赛事交付候选。真机版本、样例与未测项以 `docs/real-eda-check.md` 为准。
 - 支持图页范围内的器件身份、增删和参数核对。遇到缺页、身份不确定或基线摘要不匹配，不自动放行。报告的“通过”不表示整板 DRC、连线或生产安全通过。
 - 参赛样例只允许公开许可素材或自建的受控工程，实际操作只用副本。暂未公开或投稿。
+
+同基线多个候选可以用 [批量真机验收](docs/review-batch.md)；不持久缓存基线，不省略候选采集。
