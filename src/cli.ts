@@ -12,6 +12,12 @@ import { applyDeviceReview, inspectDevicePair, isDevice, isPageMeta } from "./de
 
 const help = [
   "node src/cli.ts review-batch --base base.eprj3 --manifest batch.json --lceda ABS_EXE --out NEW_DIR [--capture-profile device]",
+  "node src/cli.ts inspect-design --project INPUT --out NEW_DIR",
+  "node src/cli.ts golden-check --project INPUT --snapshot OFFICIAL_SNAPSHOT --out NEW_DIR",
+  "node src/cli.ts golden-native --project INPUT --official-project PROJECT.eprj3 --lceda ABS_EXE --out NEW_DIR",
+  "node src/cli.ts design-policy-template --project PROJECT.eprj3 --lceda ABS_EXE --out NEW_DIR",
+  "node src/cli.ts design-review --base BASE.eprj3 --candidate NEXT.eprj3 --policy DESIGN_POLICY --lceda ABS_EXE --out NEW_DIR",
+  "node src/cli.ts design-policy-check --project PROJECT.eprj3 --policy DESIGN_POLICY --lceda ABS_EXE --out NEW_DIR",
   "node src/cli.ts preview --base base.eprj3 --candidate candidate.eprj3 --out NEW_DIR",
   "node src/cli.ts identity-hints --base base.json --candidate candidate.json --out NEW_DIR",
   "node src/cli.ts policy-template --base base.json --out NEW_DIR",
@@ -31,6 +37,12 @@ const help = [
 ].join("\n");
 
 const flags = {
+  "inspect-design":["--project","--out"],
+  "golden-check":["--project","--snapshot","--out"],
+  "golden-native":["--project","--official-project","--lceda","--out"],
+  "design-policy-template":["--project","--lceda","--out"],
+  "design-policy-check":["--project","--policy","--lceda","--out"],
+  "design-review":["--base","--candidate","--policy","--lceda","--out"],
   "review-batch": ["--base","--manifest","--lceda","--out"],
   preview: ["--base","--candidate","--out"],
   "identity-hints": ["--base","--candidate","--out"],
@@ -131,9 +143,90 @@ async function main(argv: string[]) {
     process.exitCode={pass:0,block:1,review:2}[summary.status];
     return;
   }
+  if(mode==="inspect-design"){
+    const {previewDesignInput}=await import("./step1-preview.ts");
+    const result=await previewDesignInput(at("--project"));
+    await mkdir(out,{recursive:false});
+    await writeJson("preview.json",result);
+    console.log("needs-eda-verify "+join(out,"preview.json"));
+    process.exitCode=2;
+    return;
+  }
+  if(mode==="golden-check"||mode==="golden-native"){
+    const {previewDesignInput}=await import("./step1-preview.ts");
+    const {compareL1ToL2}=await import("./l1-golden.ts");
+    const start=performance.now();
+    const preview=await previewDesignInput(at("--project"));
+    const previewMs=performance.now()-start;
+    let reference:unknown, collectionMs:number|null=null;
+    if(mode==="golden-native"){
+      const exe=at("--lceda");
+      assert(isAbsolute(exe)&&/^lceda-pro(?:\.exe)?$/i.test(basename(exe)),"请指定官方 lceda-pro 可执行文件的绝对路径");
+      const folder=dirname(await realpath(at("--official-project")));
+      const trail=relative(folder,await realpath(dirname(resolve(out))));
+      assert(isAbsolute(trail)||trail===".."||trail.startsWith(".."+sep),"输出不得位于原工程目录内");
+      const {collectEda}=await import("./eda.ts");
+      const before=performance.now();
+      reference=await collectEda(at("--official-project"),exe,undefined,{deviceAware:true});
+      collectionMs=performance.now()-before;
+    }else reference=await get("--snapshot");
+    const report=compareL1ToL2(preview,reference);
+    await mkdir(out,{recursive:false});
+    await writeJson("golden.json",{...report,referenceMode:mode==="golden-native"?"live-official-capture":"supplied-snapshot",
+      timingsMs:{preview:previewMs,officialCapture:collectionMs,limit:"操作和覆盖不同，不代表等价签核倍数"}});
+    console.log(report.status+" "+join(out,"golden.json"));
+    process.exitCode=2; // diagnostic even when covered fields agree
+    return;
+  }
+  if(mode==="design-review"){
+    const exe=at("--lceda");
+    assert(isAbsolute(exe)&&/^lceda-pro(?:\.exe)?$/i.test(basename(exe)),"请指定官方 lceda-pro 可执行文件的绝对路径");
+    const parent=await realpath(dirname(resolve(out)));
+    for(const path of [at("--base"),at("--candidate")]){
+      const root=dirname(await realpath(path));
+      const trail=relative(root,parent);
+      assert(isAbsolute(trail)||trail===".."||trail.startsWith(".."+sep),"输出不得位于原工程目录内");
+    }
+    const {reviewBoundDesign}=await import("./design-review.ts");
+    const bytes=await readInput("--policy");
+    const receipt=await reviewBoundDesign(parseStrictJson(bytes),{base:at("--base"),candidate:at("--candidate"),executable:exe});
+    await mkdir(out,{recursive:false});
+    await writeJson("design-review.json",{...receipt,policySha256:createHash("sha256").update(bytes).digest("hex")});
+    console.log(receipt.scopeVerdict+" "+join(out,"design-review.json"));
+    process.exitCode=receipt.scopeVerdict==="block"?1:2;
+    return;
+  }
+  if(mode==="design-policy-template"||mode==="design-policy-check"){
+    const exe=at("--lceda");
+    assert(isAbsolute(exe)&&/^lceda-pro(?:\.exe)?$/i.test(basename(exe)),"请指定官方 lceda-pro 可执行文件的绝对路径");
+    const root=dirname(await realpath(at("--project")));
+    const trail=relative(root,await realpath(dirname(resolve(out))));
+    assert(isAbsolute(trail)||trail===".."||trail.startsWith(".."+sep),"输出不得位于原工程目录内");
+    const {createDesignPolicy,bindDesignPolicy,validateDesignPolicy}=await import("./design-anchor.ts");
+    const input={project:at("--project"),executable:exe};
+    if(mode==="design-policy-template"){
+      const result=await createDesignPolicy(input);
+      await mkdir(out,{recursive:false});
+      await writeJson("design-policy-template.json",result);
+    }else{
+      const bytes=await readInput("--policy");
+      const auth=parseStrictJson(bytes);
+      validateDesignPolicy(auth);
+      const result=await bindDesignPolicy(auth,input);
+      await mkdir(out,{recursive:false});
+      // The internal adapter may produce a temporary raw-bound policy during
+      // testing; do not export it as a signed or generally usable decision.
+      const {runtimePolicy,snapshot,...receipt}=result;
+      await writeJson("design-binding.json",{...receipt,policySha256:createHash("sha256").update(bytes).digest("hex"),
+        authority:"observed-schematic-baseline-only",projectVerdict:"not-issued"});
+    }
+    console.log("scope-only "+out);
+    process.exitCode=2;
+    return;
+  }
   if(mode==="preview"){
-    const {compareLooseProjects}=await import("./l1-reader.ts");
-    const result=await compareLooseProjects(at("--base"),at("--candidate"));
+    const {compareDesignInputs}=await import("./step1-preview.ts");
+    const result=await compareDesignInputs(at("--base"),at("--candidate"));
     await mkdir(out,{recursive:false});
     await writeJson("preview.json",result);
     console.log("needs-eda-verify "+join(out,"preview.json"));

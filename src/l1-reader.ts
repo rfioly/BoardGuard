@@ -243,8 +243,9 @@ export async function previewLooseProject(input:string):Promise<Preview>{
   return preview;
 }
 
-export async function compareLooseProjects(basePath:string,candidatePath:string){
-  const base=await previewLooseProject(basePath),candidate=await previewLooseProject(candidatePath);
+type ComparablePreview = Omit<Preview,"source"|"designContentSha256"> & {source:string};
+export function compareObservedProjects<T extends ComparablePreview,U extends ComparablePreview>(base:T,candidate:U){
+
   const changes:Change[]=[];
   const issues:Issue[]=[];
   const seen=new Map(base.pages.map(x=>[x.id,x]));
@@ -274,5 +275,35 @@ export async function compareLooseProjects(basePath:string,candidatePath:string)
       }
     }
   }
-  return {schemaVersion:1 as const,status:"needs-eda-verify" as const,source:"loose-file-preview" as const,base,candidate,changes,issues};
+  return {schemaVersion:1 as const,status:"needs-eda-verify" as const,source:base.source===candidate.source?base.source:"mixed-l1-preview",base,candidate,changes,issues};
+}
+
+export async function compareLooseProjects(basePath:string,candidatePath:string){
+ return compareObservedProjects(await previewLooseProject(basePath),await previewLooseProject(candidatePath));
+}
+
+export async function previewDetachedSheet(input:string):Promise<Preview>{
+ const issues:Issue[]=[{code:"standalone-page-no-project-manifest"}];
+ const preview:Preview={schemaVersion:1,status:"needs-eda-verify",source:"loose-file-preview",pages:[],designContentSha256:null,issues};
+ try{
+  if(extname(input).toLowerCase()!==".esch2")deny("unsupported-sheet-input");
+  const bytes=await readFile(resolve(input),LIMIT.page,{left:LIMIT.page});
+  const lines=decodeUtf8(bytes).split(/\r?\n/u);
+  let id:string|undefined;
+  for(const line of lines){
+   if(!line.includes('"DOCHEAD"'))continue;
+   const [h,v]=splitRecord(line,false);
+   if(h.type==="DOCHEAD"&&v.docType==="SCH_PAGE"&&ident(v.uuid)){
+    if(id)deny("document-manifest-disagreement");
+    id=v.uuid;
+   }
+  }
+  if(!id)deny("document-manifest-disagreement");
+  const p=parseNative(bytes,"SCH_PAGE",id);
+  const m=p.records.find(r=>r.type==="META")?.data;
+  if(!m||!ident(m.schematic)||!segment(m.title))deny("unknown-sheet-metadata");
+  preview.pages.push({id,title:m.title,schematicTitle:m.schematic,readStatus:"observed",
+    parts:observations(p.records,id,m.schematic,m.title,issues)});
+ }catch(e){issues.push({code:reason(e)});}
+ return preview;
 }

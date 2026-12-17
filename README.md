@@ -94,3 +94,5 @@ node src/cli.ts review --base .\baseline\Example.eprj3 --candidate .\candidate\E
 - 参赛样例只允许公开许可素材或自建的受控工程，实际操作只用副本。暂未公开或投稿。
 
 同基线多个候选可以用 [批量真机验收](docs/review-batch.md)；不持久缓存基线，不省略候选采集。
+
+V4 Step 1 的三种只读入口、L1/L2 对账和试验性设计范围授权见 [运行说明](docs/v4-step1.md)。

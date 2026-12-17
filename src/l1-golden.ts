@@ -99,18 +99,23 @@ export function compareL1ToL2(preview:unknown,snapshot:unknown) {
   const right=byKey(L2.pages as unknown[],"id","id");
   const expected=new Set(L2.expectedPages as string[]);
   const knownIssues=(L1.issues as unknown[]).filter(row);
+  const literalOnly=new Set(["derived-value-needs-eda","multipart-or-duplicate-ref-needs-eda"]);
   const incompleteL1Page=new Set(knownIssues.filter(x=>x.code==="non-unique-reference"||x.code==="unassigned-or-ambiguous-reference").map(x=>x.page));
   const inlineUnknown=new Set(knownIssues.filter(x=>x.code==="nonempty-inline-properties-not-resolved").map(x=>x.page));
   if(left.invalid||right.invalid)add({field:"page.inventory",state:"unobserved",reason:"invalid-page-id"});
   const pages=[...new Set([...left.records.keys(),...right.records.keys(),...expected])].sort();
   for(const page of pages) {
    const a=left.records.get(page), b=right.records.get(page);
+   const pageIssues=knownIssues.filter(x=>x.page===page);
+   const onlyLiteral=a?.readStatus==="incomplete"&&L1.source==="epro2-preview"&&pageIssues.length>0&&
+      pageIssues.every(x=>typeof x.code==="string"&&literalOnly.has(x.code));
    if(!a||!b||!expected.has(page)||left.dupes.has(page)||right.dupes.has(page)||
-      a.readStatus!=="observed"||(L2.schemaVersion===3&&(!Array.isArray(b.issues)||b.issues.length!==0))){
+      (a.readStatus!=="observed"&&!onlyLiteral)||(L2.schemaVersion===3&&(!Array.isArray(b.issues)||b.issues.length!==0))){
     add({page,field:"page.inventory",state:"unobserved",reason:"missing-ambiguous-or-incomplete-page"});
     continue;
    }
-   add({page,field:"page.inventory",state:"agree"});
+   if(onlyLiteral)add({page,field:"page.inventory",state:"unobserved",reason:"only-unambiguous-literal-fields-can-be-compared"});
+   else add({page,field:"page.inventory",state:"agree"});
    pair({page},"page.title",fieldOf(a,"title"),fieldOf(b,"title"));
    pair({page},"page.schematicName",fieldOf(a,"schematicTitle"),fieldOf(b,"schematicName"));
    const ap=byKey(a.parts as unknown[],"ref","ref"), bp=byKey(b.components as unknown[],"ref","ref");
