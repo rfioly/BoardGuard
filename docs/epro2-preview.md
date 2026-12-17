@@ -11,3 +11,5 @@ node --test tests/epro2.test.ts
 ```
 
 另外读出官方 ReuseBlock_A3967 的一页与八个位号实例。CBB 中观察到的非连续重复 BLOB 记录不参与原理图投影；相同情况若发生在 SCH/SCH_PAGE 或涉及跨文档类型复用，仍拒绝猜测。H610（约 69 MB 解压记录流）和 X86-PC（约 235 MB）超过当前 24 MB 记录流上限，清楚标为范围外，不作半截预览。
+
+V4 Step 1 增补：有精确 `Device` UUID、受支持且无歧义的 `DEVICE` 文档和明确字面 `META.attributes.Value` 时，可以另列 `deviceDefaultValue`。它不填充实例的 `properties.Value`，不会覆盖显式留空、显式覆盖或冲突字段；只有真实 L2 观测到同一器件 UUID 时才进入黄金对照。未知公式、动态属性、库关联变化与其他继承规则仍不解释。

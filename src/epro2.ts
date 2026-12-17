@@ -9,7 +9,7 @@ import { decodeUtf8, parseStrictJson } from "./strict-json.ts";
 
 type Row = Record<string, unknown>;
 type Issue = {code:string;page?:string;ref?:string};
-type Part = {primitiveId:string;partSlot:string|null;ref:string;properties:Record<string,string>};
+type Part = {primitiveId:string;partSlot:string|null;ref:string;properties:Record<string,string>; deviceDefaultValue?:{deviceUuid:string;value:string}};
 type Page = {id:string;title:string;schematicTitle:string;readStatus:"observed"|"incomplete";parts:Part[]};
 export type Epro2Preview = {
  schemaVersion:1; status:"needs-eda-verify"; source:"epro2-preview";
@@ -199,12 +199,21 @@ function projectJournal(raw:Buffer,out:Epro2Preview,isCbb:boolean){
   if(!d.meta||!schematicTitle||parent?.problems.size)d.problems.add("journal-page-owner-unverified");
   if(!knownPageVersion.has(d.version))d.problems.add("journal-editor-version-unverified");
   const components=new Map<string,Row>(), attrs=new Map<string,Map<string,string>>(), recordIds=new Set<string>();
+  const uncertainValue=new Set<string>(), seenValueRecord=new Set<string>();
   for(const item of d.data){
    if(!atom(item.id)||recordIds.has(item.id)){d.problems.add("unsupported-journal-object-history");continue;}
    recordIds.add(item.id);
    if(item.type==="COMPONENT"){components.set(item.id,item.payload);continue;}
    const {key,parentId,value}=item.payload;
    if(typeof key!=="string"||!keys.has(key))continue;
+   if(key==="Value"&&atom(parentId)){
+    if(seenValueRecord.has(parentId))uncertainValue.add(parentId);
+    seenValueRecord.add(parentId);
+    // Observed in vendor RA6E2: null is a non-literal instance slot,
+    // not a measured empty Value. Compare the embedded default separately.
+    if(value===null)continue;
+    if(!text(value))uncertainValue.add(parentId);
+   }
    if(!atom(parentId)||!text(value)){d.problems.add("unverifiable-instance-attribute");continue;}
    const bag=attrs.get(parentId)??new Map<string,string>();attrs.set(parentId,bag);
    if(bag.has(key))d.problems.add("duplicate-instance-attribute");
@@ -223,8 +232,19 @@ function projectJournal(raw:Buffer,out:Epro2Preview,isCbb:boolean){
    const ref=props.get("Designator");
    if(!atom(ref))continue; // drawings and non-parts are not invented into Designators
    if([...props.values()].some(x=>x.includes("={")))d.problems.add("derived-value-needs-eda");
+   const valueSlot=obj(c.attrs)&&Object.hasOwn(c.attrs,"Value")?c.attrs.Value:null;
+   const deviceRef=props.get("Device"), embedded=atom(deviceRef)?docs.get(deviceRef):undefined;
+   const defaults=obj(embedded?.meta?.attributes)?embedded.meta.attributes:undefined;
+   const fallback=defaults?.Value;
+   // Limit to an exact in-archive device binding and one literal Value only.
+   // An explicit instance Value (even blank) and ambiguous records always win.
+   const deviceDefaultValue=!props.has("Value")&&!uncertainValue.has(id)&&valueSlot===null&&
+     !d.problems.has("conflicting-instance-attribute")&&embedded?.type==="DEVICE"&&!embedded.deleted&&!embedded.problems.size&&
+     knownPageVersion.has(embedded.version)&&text(fallback)&&fallback.trim().length>0&&!fallback.includes("={")&&!fallback.trimStart().startsWith("=")
+       ?{deviceUuid:embedded.id,value:fallback}:undefined;
    parts.push({primitiveId:id,partSlot:atom(c.partId)?c.partId:null,ref,
-    properties:Object.fromEntries([...props].sort(([a],[b])=>sort(a,b)))});
+    properties:Object.fromEntries([...props].sort(([a],[b])=>sort(a,b))),
+    ...(deviceDefaultValue?{deviceDefaultValue}:{})});
   }
   if(new Set(parts.map(p=>p.ref)).size!==parts.length)d.problems.add("multipart-or-duplicate-ref-needs-eda");
   for(const reason of d.problems)issue(reason,d.id);

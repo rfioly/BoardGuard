@@ -91,3 +91,27 @@ test("CBB repeated irrelevant BLOB does not become an artificial schematic confl
   assert.equal(out.status,"needs-eda-verify");
  });
 });
+
+test("embedded device defaults stay separate and never override explicit instance values",async()=>{
+ const prep=[
+  head("dev-a","DEVICE"),row("META",{attributes:{Value:"15kΩ"}},"META"),
+  head("sch-a","SCH"),row("META",{title:"Power"},"META"),head("page-a","SCH_PAGE"),
+  row("META",{title:"P1",schematic:"sch-a"},"META"),
+ ];
+ for(const [i,value] of [[1,null],[2,""],[3,"4kΩ"],[4,{}]] as const){
+  const id="p"+i;
+  prep.push(row("COMPONENT",{partId:"RES.1",attrs:{}},id),
+  row("ATTR",{parentId:id,key:"Designator",value:"R"+i},"name-"+i),
+  row("ATTR",{parentId:id,key:"Device",value:"dev-a"},"device-"+i),
+  row("ATTR",{parentId:id,key:"Value",value},"value-"+i));
+ }
+ await withProject(zip({"project2.json":meta,"board.epru":prep.join("\n")},true), async p=>{
+  const result=await previewEpro2(p), parts=result.pages[0].parts;
+  assert.deepEqual(parts[0].deviceDefaultValue,{deviceUuid:"dev-a",value:"15kΩ"});
+  assert.equal(parts[0].properties.Value,undefined);
+  assert.equal(parts[1].properties.Value,"");
+  assert.equal(parts[2].properties.Value,"4kΩ");
+  assert.ok(parts.slice(1).every(x=>!x.deviceDefaultValue));
+  assert.equal(result.status,"needs-eda-verify");
+ });
+});

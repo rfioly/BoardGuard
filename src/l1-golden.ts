@@ -39,10 +39,14 @@ function semanticFields(l1:Obj,l2:Obj,push:(field:string,a:Scalar|undefined,b:Sc
  const d=row(l2.device)?l2.device:undefined;
  const ratings=d&&row(d.ratings)?d.ratings:undefined;
  const val=fieldOf(p,"Value");
+ const embedded=row(l1.deviceDefaultValue)?l1.deviceDefaultValue:undefined;
+ const fallback=typeof embedded?.deviceUuid==="string"&&embedded.deviceUuid===fieldOf(d,"deviceUuid")?
+   fieldOf(embedded,"value"):undefined;
  // A blank capture from an absent V3 field is not a confirmed blank Value.
  const seenValue=d?.valuePresent===false?undefined:fieldOf(l2,"value");
  const literal=val?.trimStart().startsWith("=")?undefined:val;
  push("value",literal,seenValue);
+ if(embedded)push("value.device-default",fallback,seenValue);
  const name=fieldOf(p,"Name");
  push("name",name?.trimStart().startsWith("=")?undefined:name,fieldOf(d,"name"));
  push("uniqueId",fieldOf(p,"Unique ID"),fieldOf(d,"uniqueId"));
@@ -99,7 +103,7 @@ export function compareL1ToL2(preview:unknown,snapshot:unknown) {
   const right=byKey(L2.pages as unknown[],"id","id");
   const expected=new Set(L2.expectedPages as string[]);
   const knownIssues=(L1.issues as unknown[]).filter(row);
-  const literalOnly=new Set(["derived-value-needs-eda","multipart-or-duplicate-ref-needs-eda"]);
+  const literalOnly=new Set(["derived-value-needs-eda","multipart-or-duplicate-ref-needs-eda","unverifiable-instance-attribute"]);
   const incompleteL1Page=new Set(knownIssues.filter(x=>x.code==="non-unique-reference"||x.code==="unassigned-or-ambiguous-reference").map(x=>x.page));
   const inlineUnknown=new Set(knownIssues.filter(x=>x.code==="nonempty-inline-properties-not-resolved").map(x=>x.page));
   if(left.invalid||right.invalid)add({field:"page.inventory",state:"unobserved",reason:"invalid-page-id"});
@@ -109,12 +113,16 @@ export function compareL1ToL2(preview:unknown,snapshot:unknown) {
    const pageIssues=knownIssues.filter(x=>x.page===page);
    const onlyLiteral=a?.readStatus==="incomplete"&&L1.source==="epro2-preview"&&pageIssues.length>0&&
       pageIssues.every(x=>typeof x.code==="string"&&literalOnly.has(x.code));
+   const nativeIssues=Array.isArray(b?.issues)?b.issues:undefined;
+   const nativePartial=L2.schemaVersion===3&&!!nativeIssues?.length&&
+     nativeIssues.every(x=>x==="unsupported-project-item:Simulation Schematic");
    if(!a||!b||!expected.has(page)||left.dupes.has(page)||right.dupes.has(page)||
-      (a.readStatus!=="observed"&&!onlyLiteral)||(L2.schemaVersion===3&&(!Array.isArray(b.issues)||b.issues.length!==0))){
+      (a.readStatus!=="observed"&&!onlyLiteral)||(L2.schemaVersion===3&&(!nativeIssues||
+        (nativeIssues.length!==0&&!nativePartial)))){
     add({page,field:"page.inventory",state:"unobserved",reason:"missing-ambiguous-or-incomplete-page"});
     continue;
    }
-   if(onlyLiteral)add({page,field:"page.inventory",state:"unobserved",reason:"only-unambiguous-literal-fields-can-be-compared"});
+   if(onlyLiteral||nativePartial)add({page,field:"page.inventory",state:"unobserved",reason:"only-unambiguous-literal-fields-can-be-compared"});
    else add({page,field:"page.inventory",state:"agree"});
    pair({page},"page.title",fieldOf(a,"title"),fieldOf(b,"title"));
    pair({page},"page.schematicName",fieldOf(a,"schematicTitle"),fieldOf(b,"schematicName"));
