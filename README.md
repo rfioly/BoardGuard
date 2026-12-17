@@ -1,5 +1,9 @@
 # 板上有据 · BoardGuard
 
+**V4 Step 2 / 3**　[安装、演示与 CLI 复现](docs/v4-acceptance.md) · [本地扩展](extension/boardguard_v4.0.0.eext) · [Windows 真机记录](evidence/v4-1217/README.md)
+
+V4 用 Unique ID 和分体名对照跨页器件，核对完整网表的引脚连接。使用扩展或 `v4-capture`、`v4-review`、`v4-replay`。以下早期版本命令和边界仅适用于相应版本。
+
 实验性的快速预检、未确认策略模板和独立报告入口见 [快速预检候选说明](docs/accelerated-preview-status.md)。预检不能签核。
 
 开发候选版新增精确换料、器件观测、离线 ECO 草稿和 DRC 增量，见 [V3 范围与复验步骤](docs/v3-candidate.md)。V3 新功能尚未进行 Windows EDA 真机验收。

@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 4,
+  "project": "5bb0e922290fe9cefab61f779a8c4d1f79849959454ed8b271de51a1bbad4303",
+  "issues": [
+    "netlist-identity-mismatch",
+    "unverified-pin"
+  ],
+  "pages": [
+    {
+      "id": "038bd8419c89c281",
+      "title": "P2",
+      "schematic": "fac8553ed693586e",
+      "parts": [
+        {
+          "uid": "10674e62e3cf2794",
+          "slot": "BoardGuard_R.1",
+          "ref": "R2",
+          "primitive": "2fe4331850121551",
+          "device": "/7886ad424ee91997",
+          "value": "10kΩ",
+          "bom": {
+            "addIntoBom": true,
+            "manufacturer": "",
+            "manufacturerId": "",
+            "supplier": "",
+            "supplierId": ""
+          },
+          "attributes": {
+            "valuePresent": true,
+            "name": "={Value}",
+            "addIntoPcb": false,
+            "footprint": "",
+            "footprintName": ""
+          },
+          "pins": []
+        }
+      ]
+    },
+    {
+      "id": "e9f1122f3aa4596f",
+      "title": "P1",
+      "schematic": "fac8553ed693586e",
+      "parts": [
+        {
+          "uid": "36bfc561428cc2b9",
+          "slot": "BoardGuard_R.1",
+          "ref": "R1",
+          "primitive": "be523c3fc25510c7",
+          "device": "/7886ad424ee91997",
+          "value": "1kΩ",
+          "bom": {
+            "addIntoBom": true,
+            "manufacturer": "",
+            "manufacturerId": "",
+            "supplier": "",
+            "supplierId": ""
+          },
+          "attributes": {
+            "valuePresent": true,
+            "name": "={Value}",
+            "addIntoPcb": false,
+            "footprint": "",
+            "footprintName": ""
+          },
+          "pins": []
+        }
+      ]
+    }
+  ],
+  "rawSha256": "b246336e28952a5e769a78e93b76512ae6cbc1e726a74541bbef2105e7261a80"
+}

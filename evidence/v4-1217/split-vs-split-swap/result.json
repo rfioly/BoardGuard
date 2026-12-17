@@ -1,0 +1,39 @@
+{
+  "status": "pass",
+  "coverage": {
+    "pages": 2,
+    "parts": 2,
+    "devices": 1,
+    "pins": 4
+  },
+  "findings": [
+    {
+      "type": "renumber",
+      "severity": "info",
+      "message": "R9 · 位号调整 R1 → R9",
+      "before": "R1",
+      "after": "R9",
+      "uid": "36bfc561428cc2b9",
+      "slot": "BoardGuard_R.2",
+      "primitive": "2fe4331850121551",
+      "ref": "R9",
+      "page": "038bd8419c89c281"
+    },
+    {
+      "type": "renumber",
+      "severity": "info",
+      "message": "R9 · 位号调整 R1 → R9",
+      "before": "R1",
+      "after": "R9",
+      "uid": "36bfc561428cc2b9",
+      "slot": "BoardGuard_R.1",
+      "primitive": "be523c3fc25510c7",
+      "ref": "R9",
+      "page": "e9f1122f3aa4596f"
+    }
+  ],
+  "baseDigest": "29c60621313e1025585eca49cba8e0520eb32e3f88cadafc63e64784a686a9fa",
+  "candidateDigest": "6d10fd2955ffe583e4cb0b3eb63cf1ae21dee885c579baa791f0b2a42200ba47",
+  "policyDigest": "b3b71f0c25c65371f1d863a24830c1983b504823bfba6ed822790485460d3fc7",
+  "mode": "v4-review"
+}

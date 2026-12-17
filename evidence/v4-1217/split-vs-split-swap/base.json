@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 4,
+  "project": "4a201ab09bcbc9ddd70b156c54716699fee3f429d7a4be9d303dce7fcb3e3c01",
+  "issues": [],
+  "pages": [
+    {
+      "id": "038bd8419c89c281",
+      "title": "P2",
+      "schematic": "fac8553ed693586e",
+      "parts": [
+        {
+          "uid": "36bfc561428cc2b9",
+          "slot": "BoardGuard_R.2",
+          "ref": "R1",
+          "primitive": "2fe4331850121551",
+          "device": "/7886ad424ee91997",
+          "value": "1kΩ",
+          "bom": {
+            "addIntoBom": true,
+            "manufacturer": "",
+            "manufacturerId": "",
+            "supplier": "",
+            "supplierId": ""
+          },
+          "attributes": {
+            "valuePresent": true,
+            "name": "={Value}",
+            "addIntoPcb": true,
+            "footprint": "",
+            "footprintName": ""
+          },
+          "pins": [
+            {
+              "number": "3",
+              "net": null
+            },
+            {
+              "number": "4",
+              "net": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e9f1122f3aa4596f",
+      "title": "P1",
+      "schematic": "fac8553ed693586e",
+      "parts": [
+        {
+          "uid": "36bfc561428cc2b9",
+          "slot": "BoardGuard_R.1",
+          "ref": "R1",
+          "primitive": "be523c3fc25510c7",
+          "device": "/7886ad424ee91997",
+          "value": "1kΩ",
+          "bom": {
+            "addIntoBom": true,
+            "manufacturer": "",
+            "manufacturerId": "",
+            "supplier": "",
+            "supplierId": ""
+          },
+          "attributes": {
+            "valuePresent": true,
+            "name": "={Value}",
+            "addIntoPcb": true,
+            "footprint": "",
+            "footprintName": ""
+          },
+          "pins": [
+            {
+              "number": "1",
+              "net": null
+            },
+            {
+              "number": "2",
+              "net": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rawSha256": "ce6e369d767c5f12fbec6c9f1e437421c4f51b65d646265a185c5f2d673c7b9a"
+}

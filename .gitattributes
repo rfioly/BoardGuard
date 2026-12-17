@@ -2,6 +2,10 @@
 examples/eda-original/**/*.eprj3 -text
 examples/eda-original/**/*.esch2 -text
 examples/eda-original/**/*.ecfg -text
+examples/v4/**/*.eprj3 -text
+examples/v4/**/*.esch2 -text
+examples/v4/**/*.ecfg -text
+extension/*.eext binary
 # Preserve a normal Excel-friendly working copy and normalized Git diff.
 evaluation/sample/*.csv text eol=crlf
 

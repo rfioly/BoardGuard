@@ -1,0 +1,51 @@
+{
+  "status": "block",
+  "coverage": {
+    "pages": 2,
+    "parts": 2,
+    "devices": 2,
+    "pins": 4
+  },
+  "findings": [
+    {
+      "severity": "block",
+      "type": "connection",
+      "before": "BG_LINK (2 脚 · R2.1, R1.2)",
+      "after": "悬空",
+      "uid": "10674e62e3cf2794",
+      "slot": "BoardGuard_R.1",
+      "primitive": "2fe4331850121551",
+      "ref": "R2",
+      "page": "038bd8419c89c281",
+      "message": "R2 引脚 1 连接端点变化 BG_LINK (2 脚 · R2.1, R1.2) → 悬空"
+    },
+    {
+      "severity": "block",
+      "type": "connection",
+      "before": "悬空",
+      "after": "BG_LINK (2 脚 · R2.2, R1.2)",
+      "uid": "10674e62e3cf2794",
+      "slot": "BoardGuard_R.1",
+      "primitive": "2fe4331850121551",
+      "ref": "R2",
+      "page": "038bd8419c89c281",
+      "message": "R2 引脚 2 连接端点变化 悬空 → BG_LINK (2 脚 · R2.2, R1.2)"
+    },
+    {
+      "severity": "block",
+      "type": "connection",
+      "before": "BG_LINK (2 脚 · R2.1, R1.2)",
+      "after": "BG_LINK (2 脚 · R2.2, R1.2)",
+      "uid": "36bfc561428cc2b9",
+      "slot": "BoardGuard_R.1",
+      "primitive": "be523c3fc25510c7",
+      "ref": "R1",
+      "page": "e9f1122f3aa4596f",
+      "message": "R1 引脚 2 连接端点变化 BG_LINK (2 脚 · R2.1, R1.2) → BG_LINK (2 脚 · R2.2, R1.2)"
+    }
+  ],
+  "baseDigest": "bedc092835677a2897891f845364165dbfed5b86cb6322ee027801184cb2eb0d",
+  "candidateDigest": "d57ca4060010a392277be0855bc67ca68b52fdd9728ad23064e45384f7fa0d13",
+  "policyDigest": "0a892a4ea8a721f19faea64fc0218a051aa6211a3cdd8955eadefc2cb2e63ee6",
+  "mode": "v4-review"
+}

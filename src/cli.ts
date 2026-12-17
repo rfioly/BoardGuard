@@ -11,6 +11,9 @@ import { validateMaterialPolicy } from "./material-policy.ts";
 import { applyDeviceReview, inspectDevicePair, isDevice, isPageMeta } from "./device-review.ts";
 
 const help = [
+  "node src/cli.ts v4-capture --project X.eprj3 --lceda ABS_EXE --out NEW_DIR",
+  "node src/cli.ts v4-review --base X.eprj3 --candidate Y.eprj3 --policy policy.json --lceda ABS_EXE --out NEW_DIR",
+  "node src/cli.ts v4-replay --base X.json --candidate Y.json --policy policy.json --out NEW_DIR",
   "node src/cli.ts review-batch --base base.eprj3 --manifest batch.json --lceda ABS_EXE --out NEW_DIR [--capture-profile device]",
   "node src/cli.ts inspect-design --project INPUT --out NEW_DIR",
   "node src/cli.ts golden-check --project INPUT --snapshot OFFICIAL_SNAPSHOT --out NEW_DIR",
@@ -37,6 +40,9 @@ const help = [
 ].join("\n");
 
 const flags = {
+  "v4-capture":["--project","--lceda","--out"],
+  "v4-review":["--base","--candidate","--policy","--lceda","--out"],
+  "v4-replay":["--base","--candidate","--policy","--out"],
   "inspect-design":["--project","--out"],
   "golden-check":["--project","--snapshot","--out"],
   "golden-native":["--project","--official-project","--lceda","--out"],
@@ -133,6 +139,53 @@ async function main(argv: string[]) {
   };
   const out = at("--out");
   const writeJson = (name:string, value:unknown)=>writeFile(join(out,name),JSON.stringify(value,null,2)+"\n",{flag:"wx"});
+  async function checkOutput(files:string[]) {
+    const outputParent=await realpath(dirname(resolve(out)));
+    for (const file of files) {
+      const root=dirname(await realpath(file));
+      const trail=relative(root,outputParent);
+      assert(isAbsolute(trail)||trail===".."||trail.startsWith(".."+sep),"输出文件夹不得置于原始工程目录内");
+    }
+  }
+  if (mode.startsWith("v4-")) {
+    const {makePolicy,reviewActive,inspectBase}=await import("./v4-core.ts");
+    const {collectV4}=await import("./v4-native.ts");
+    const live=mode!=="v4-replay";
+    if (live) await checkOutput(mode==="v4-capture"?[at("--project")]:[at("--base"),at("--candidate")]);
+    if (mode==="v4-capture") {
+      base=await collectV4(at("--project"),at("--lceda"));
+      const template=makePolicy(base);
+      const check=inspectBase(base);
+      await mkdir(out);
+      await writeJson("snapshot.json",base);
+      await writeJson("policy.json",template);
+      await writeJson("coverage.json",check);
+      console.log((check.issues.length?"review":"captured")+" "+join(out,"snapshot.json"));
+      process.exitCode=2; // A template never approves a design.
+      return;
+    }
+    auth=await get("--policy");
+    if (live) {
+      const {identifyEdaProject}=await import("./eda.ts");
+      const before=await Promise.all([at("--base"),at("--candidate")].map(identifyEdaProject));
+      base=await collectV4(at("--base"),at("--lceda"));
+      candidate=await collectV4(at("--candidate"),at("--lceda"));
+      const after=await Promise.all([at("--base"),at("--candidate")].map(identifyEdaProject));
+      assert(before.every((f,i)=>f.sha256===after[i].sha256 && f.sha256===[base,candidate][i].rawSha256),
+        "采集期间工程已变化，请重新验收");
+    } else [base,candidate]=await Promise.all([get("--base"),get("--candidate")]);
+    const result=reviewActive(base,candidate,auth);
+    const {v4Report}=await import("./v4-report.ts");
+    await mkdir(out);
+    await writeJson("base.json",base);
+    await writeJson("candidate.json",candidate);
+    await writeJson("policy.json",auth);
+    await writeJson("result.json",{...result,mode});
+    await writeFile(join(out,"report.html"),v4Report(result,live),{flag:"wx"});
+    console.log(result.status+" "+join(out,"report.html"));
+    process.exitCode={pass:0,block:1,review:2}[result.status];
+    return;
+  }
   if(mode==="review-batch"){
     const exe=at("--lceda");
     assert(isAbsolute(exe)&&/^lceda-pro(?:\.exe)?$/i.test(basename(exe)),"请指定官方 lceda-pro 可执行文件的绝对路径");
@@ -341,12 +394,8 @@ async function main(argv: string[]) {
     const exe = at("--lceda");
     assert(isAbsolute(exe) && /^lceda-pro(?:\.exe)?$/i.test(basename(exe)),"请指定官方 lceda-pro 可执行文件的绝对路径");
     const files = mode === "capture" || mode === "capture-pins" || mode === "drc" ? [at("--project")] : [at("--base"),at("--candidate")];
-    const outputParent = await realpath(dirname(resolve(out)));
-    for (const file of files) {
-      const root = dirname(await realpath(file));
-      const trail = relative(root,outputParent);
-      assert(isAbsolute(trail) || trail === ".." || trail.startsWith(".."+sep),"输出文件夹不得置于原始工程目录内");
-    }
+    await checkOutput(files);
+
     const adapter = await import("./eda.ts");
     if (mode === "drc") {
       const drc=await adapter.collectEdaDrc(files[0],exe);

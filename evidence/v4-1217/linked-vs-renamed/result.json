@@ -1,0 +1,27 @@
+{
+  "status": "pass",
+  "coverage": {
+    "pages": 2,
+    "parts": 2,
+    "devices": 2,
+    "pins": 4
+  },
+  "findings": [
+    {
+      "type": "net-rename",
+      "severity": "info",
+      "message": "连接端点未变，网络更名 BG_LINK → BG_DATA",
+      "before": "BG_LINK",
+      "after": "BG_DATA",
+      "uid": "10674e62e3cf2794",
+      "slot": "BoardGuard_R.1",
+      "primitive": "2fe4331850121551",
+      "ref": "R2",
+      "page": "038bd8419c89c281"
+    }
+  ],
+  "baseDigest": "bedc092835677a2897891f845364165dbfed5b86cb6322ee027801184cb2eb0d",
+  "candidateDigest": "eb79b16d105bac09e0d922d9c3a84bb9af823c8307094a9217f22148b6960878",
+  "policyDigest": "0a892a4ea8a721f19faea64fc0218a051aa6211a3cdd8955eadefc2cb2e63ee6",
+  "mode": "v4-review"
+}

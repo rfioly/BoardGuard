@@ -350,3 +350,23 @@ export async function collectEdaDrc(projectPath:string, executable:string, runne
     return {schemaVersion:1,sha256:null,...drcFailure()};
   }
 }
+
+/** V4 uses the same owned temporary session, independent manifest and two reads. */
+export async function readV4Copy(project:string, executable:string, code:string, runner?:Runner) {
+  return withCopy(project,executable,runner,async (file,manifest,rawSha256,run) => {
+    const {snapshot} = await readCopy(file,run,code,data => {
+      check(data.schemaVersion === 4 && id(data.project) && Array.isArray(data.issues) && data.issues.every(id) &&
+        Array.isArray(data.pages) && data.pages.length === manifest.ids.length, "V4 快照或图页清单无效");
+      const seen = new Set<string>();
+      for (const page of data.pages) {
+        check(object(page) && id(page.id) && !seen.has(page.id) && id(page.schematic) &&
+          manifest.owners.get(page.id) === page.schematic && Array.isArray(page.parts), "V4 图页与磁盘清单不一致");
+        seen.add(page.id);
+        page.title = manifest.labels.get(page.id)?.title ?? page.title;
+      }
+      const snapshot = {...data,issues:[...new Set([...data.issues,...manifest.issues])].sort(),rawSha256};
+      return {snapshot,signature:JSON.stringify(snapshot)};
+    },captureTimeout(manifest.ids.length));
+    return snapshot;
+  });
+}

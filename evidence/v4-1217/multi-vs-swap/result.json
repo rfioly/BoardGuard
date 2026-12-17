@@ -1,0 +1,51 @@
+{
+  "status": "pass",
+  "coverage": {
+    "pages": 2,
+    "parts": 2,
+    "devices": 2,
+    "pins": 4
+  },
+  "findings": [
+    {
+      "type": "renumber",
+      "severity": "info",
+      "message": "R1 · 位号调整 R2 → R1",
+      "before": "R2",
+      "after": "R1",
+      "uid": "10674e62e3cf2794",
+      "slot": "BoardGuard_R.1",
+      "primitive": "2fe4331850121551",
+      "ref": "R1",
+      "page": "038bd8419c89c281"
+    },
+    {
+      "type": "renumber",
+      "severity": "info",
+      "message": "R2 · 位号调整 R1 → R2",
+      "before": "R1",
+      "after": "R2",
+      "uid": "36bfc561428cc2b9",
+      "slot": "BoardGuard_R.1",
+      "primitive": "be523c3fc25510c7",
+      "ref": "R2",
+      "page": "e9f1122f3aa4596f"
+    },
+    {
+      "type": "authorized",
+      "severity": "info",
+      "message": "R2 · 授权改值 1kΩ → 2kΩ",
+      "before": "1kΩ",
+      "after": "2kΩ",
+      "uid": "36bfc561428cc2b9",
+      "slot": "BoardGuard_R.1",
+      "primitive": "be523c3fc25510c7",
+      "ref": "R2",
+      "page": "e9f1122f3aa4596f"
+    }
+  ],
+  "baseDigest": "c203e9edfc6fc91e04d3bc1baf5e6089b0112908bf469600112979afdf1e493f",
+  "candidateDigest": "4687d175622c954e6e37599493cd0b9c4f136cbed2f179b1dc0217698487ee0c",
+  "policyDigest": "dee5c4cc78e37030db89417b1d918a58796417581ed54d0a571600feddf5fa30",
+  "mode": "v4-review"
+}

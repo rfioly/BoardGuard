@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 4,
+  "project": "bd8df4132c1138dd366f38f16fc2c18c14d3b75a02308203e7be0bd310535532",
+  "issues": [],
+  "pages": [
+    {
+      "id": "038bd8419c89c281",
+      "title": "P2",
+      "schematic": "fac8553ed693586e",
+      "parts": [
+        {
+          "uid": "10674e62e3cf2794",
+          "slot": "BoardGuard_R.1",
+          "ref": "R2",
+          "primitive": "2fe4331850121551",
+          "device": "/7886ad424ee91997",
+          "value": "10kΩ",
+          "bom": {
+            "addIntoBom": true,
+            "manufacturer": "",
+            "manufacturerId": "",
+            "supplier": "",
+            "supplierId": ""
+          },
+          "attributes": {
+            "valuePresent": true,
+            "name": "={Value}",
+            "addIntoPcb": true,
+            "footprint": "",
+            "footprintName": ""
+          },
+          "pins": [
+            {
+              "number": "1",
+              "net": "BG_LINK"
+            },
+            {
+              "number": "2",
+              "net": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e9f1122f3aa4596f",
+      "title": "P1",
+      "schematic": "fac8553ed693586e",
+      "parts": [
+        {
+          "uid": "36bfc561428cc2b9",
+          "slot": "BoardGuard_R.1",
+          "ref": "R1",
+          "primitive": "be523c3fc25510c7",
+          "device": "/7886ad424ee91997",
+          "value": "1kΩ",
+          "bom": {
+            "addIntoBom": true,
+            "manufacturer": "",
+            "manufacturerId": "",
+            "supplier": "",
+            "supplierId": ""
+          },
+          "attributes": {
+            "valuePresent": true,
+            "name": "={Value}",
+            "addIntoPcb": true,
+            "footprint": "",
+            "footprintName": ""
+          },
+          "pins": [
+            {
+              "number": "1",
+              "net": null
+            },
+            {
+              "number": "2",
+              "net": "BG_LINK"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rawSha256": "48a12dcd8be8f0f4bc0004a39c75972122d1de659754b340ac3f4e8f6b69b566"
+}

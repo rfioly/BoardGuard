@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 4,
+  "baseDigest": "c203e9edfc6fc91e04d3bc1baf5e6089b0112908bf469600112979afdf1e493f",
+  "confirmed": true,
+  "required": [
+    {
+      "uid": "36bfc561428cc2b9",
+      "slot": "BoardGuard_R.1",
+      "from": "1kΩ",
+      "to": "2kΩ"
+    }
+  ]
+}

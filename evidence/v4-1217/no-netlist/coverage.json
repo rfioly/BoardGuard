@@ -1,0 +1,30 @@
+{
+  "coverage": {
+    "pages": 2,
+    "parts": 2,
+    "devices": 2,
+    "pins": 0
+  },
+  "issues": [
+    {
+      "severity": "review",
+      "type": "evidence",
+      "message": "基线 · 网表缺少器件或身份不符，请核对“转到 PCB”属性和 UID [netlist-identity-mismatch]"
+    },
+    {
+      "severity": "review",
+      "type": "evidence",
+      "message": "基线 · 部分引脚无法与网表对应 [unverified-pin]"
+    },
+    {
+      "severity": "review",
+      "type": "evidence",
+      "message": "基线 · R2 缺少引脚证据"
+    },
+    {
+      "severity": "review",
+      "type": "evidence",
+      "message": "基线 · R1 缺少引脚证据"
+    }
+  ]
+}

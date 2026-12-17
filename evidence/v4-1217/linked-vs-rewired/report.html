@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>BoardGuard · 原理图验收</title><style>
+body{max-width:970px;margin:5% auto;padding:20px;font:16px/1.65 system-ui;color:#1e3544;overflow-wrap:anywhere}
+.pass,.info{color:#007562}.review{color:#975200}.block{color:#b62b36}
+td,th{padding:12px;text-align:left;border-bottom:1px solid #d6e4e9}table{width:100%;border-collapse:collapse}
+code{display:block;font-size:13px;margin:.6em 0}p{color:#526679}
+</style><p>BoardGuard V4 · EDA 隔离副本双采</p>
+<h1 class="block">拦截</h1>
+<p>候选观测　2 页　2 个物理器件　2 个符号　4 个引脚</p>
+<table><thead><tr><th>结论</th><th>证据</th><th>UID / 槽位 / 页 / 图元</th></tr></thead>
+<tbody><tr><td class=block>拦截</td><td>R2 引脚 1 连接端点变化 BG_LINK (2 脚 · R2.1, R1.2) → 悬空</td><td>10674e62e3cf2794 / BoardGuard_R.1 / 038bd8419c89c281 / 2fe4331850121551</td></tr><tr><td class=block>拦截</td><td>R2 引脚 2 连接端点变化 悬空 → BG_LINK (2 脚 · R2.2, R1.2)</td><td>10674e62e3cf2794 / BoardGuard_R.1 / 038bd8419c89c281 / 2fe4331850121551</td></tr><tr><td class=block>拦截</td><td>R1 引脚 2 连接端点变化 BG_LINK (2 脚 · R2.1, R1.2) → BG_LINK (2 脚 · R2.2, R1.2)</td><td>36bfc561428cc2b9 / BoardGuard_R.1 / e9f1122f3aa4596f / be523c3fc25510c7</td></tr></tbody></table>
+<p>核对原理图器件、已采集属性与引脚端点。未核验 PCB、制造、DRC 或电气设计正确性。离线回放仅反映所给快照。</p>
+<code>基线　bedc092835677a2897891f845364165dbfed5b86cb6322ee027801184cb2eb0d</code><code>候选　d57ca4060010a392277be0855bc67ca68b52fdd9728ad23064e45384f7fa0d13</code><code>约定　0a892a4ea8a721f19faea64fc0218a051aa6211a3cdd8955eadefc2cb2e63ee6</code></html>

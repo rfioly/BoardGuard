@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BoardGuard · 原理图验收</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#162937;font:13px/1.55 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main{max-width:680px;margin:auto;padding:14px}header,.row,h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:14px}b{font-size:19px;letter-spacing:-.5px}b span{color:#08776d}small,#project{color:#566a78;font-size:12px}
+section,article{border:1px solid #dce4e8;background:white;border-radius:10px;padding:12px;margin:9px 0}
+h2{font-size:13px;margin:0 0 6px}h2 span{color:#08776d;font:600 12px monospace}
+p{margin:6px 0}button,input,select{font:inherit;max-width:100%;background:white;color:inherit;border:1px solid #c7d3dc;border-radius:6px;padding:7px 9px}
+button{font-weight:600;cursor:pointer}button:hover{border-color:#08776d}button:disabled{opacity:.5;cursor:default}
+.primary{width:100%;color:white;background:#076e64;border-color:#076e64;padding:10px;margin-top:7px}
+label{display:block;margin:8px 0}input[type=checkbox]{vertical-align:middle;accent-color:#08776d}
+select{width:100%}.row input{flex:1;min-width:80px}.row button{margin-left:auto}
+#notice{padding:8px 2px;color:#405666}#notice.error,.block{color:#a62832}.pass{color:#08776d}.review{color:#91530c}
+#summary{font-size:16px;font-weight:bold}article{border-left:3px solid currentColor}article p{color:#203746;white-space:pre-wrap}
+article button{padding:4px 7px}code{font-size:11px}details{margin-top:8px}summary{cursor:pointer}
+#rules>div{border-bottom:1px solid #e4ebef;padding:6px 0}#rules button{padding:2px 6px}
+</style>
+<main>
+<header><b>Board<span>Guard</span></b><small>V4 · 原理图验收</small></header>
+<div id="project"></div>
+<section>
+<h2><span>01</span>读取修改前的基准</h2>
+<p id="base">在同一工程的副本中操作，读取期间请暂停编辑。</p>
+<label id="overwriteRow" hidden><input id="overwrite" type="checkbox">确认用当前设计替换基准并清空约定</label>
+<button id="capture">读取全部图页</button>
+</section>
+<section id="policy" hidden>
+<h2><span>02</span>约定必须完成的改值</h2>
+<small>按 UID 和分体匹配，目标值需逐字一致。留空表示不允许改值。位号重排会单独列出。</small>
+<div id="rules"></div>
+<label>基准器件<select id="part"></select></label>
+<div class="row"><input id="value" aria-label="目标值" placeholder="目标值，如 10k"><button id="add">添加</button></div>
+<label><input id="confirm" type="checkbox">我已核对基准与全部约定</label>
+<button id="save">将基准与约定保存到 EDA 扩展配置</button>
+
+</section>
+<button id="run" class="primary" disabled>一键验收当前工程</button>
+<div role="status" aria-live="polite" id="notice">正在连接嘉立创 EDA…</div>
+<div id="summary"></div><div id="coverage"></div>
+<div id="findings"></div>
+<small>仅检查原理图采集范围。定位会切页并更改选中状态。未保存的基准随面板关闭丢失。</small>
+</main>
+<script>/* BOARDGUARD_PANEL */</script>
+</html>
