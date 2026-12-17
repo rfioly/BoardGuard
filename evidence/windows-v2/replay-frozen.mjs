@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const [archiveDir, outputDir, ...extra] = process.argv.slice(2);
@@ -10,7 +10,8 @@ if (!archiveDir || !outputDir || extra.length)
   throw new Error("用法: node evidence/windows-v2/replay-frozen.mjs 已解压的固定证据目录 新输出目录");
 
 const root = await realpath(archiveDir);
-const out = resolve(outputDir);
+const requested = resolve(outputDir);
+const out = join(await realpath(dirname(requested)), basename(requested));
 const rel = relative(root, out);
 assert(isAbsolute(rel) || rel === ".." || rel.startsWith(".." + sep), "输出不得写入原始证据目录");
 const paths = [
@@ -63,7 +64,9 @@ for (const [candidate, policy, exit, status] of paths) {
     assert.deepEqual(result.coverage[k], original.coverage[k]);
   const semantic = ({page,ref,field,before,after,type,severity,expected}) =>
     ({page,ref,field,before,after,type,severity,expected});
-  assert.deepEqual(result.findings.filter(f => f.field !== "bom").map(semantic), original.findings.map(semantic));
+  const isBom = f => f.field === "bom" || f.field?.startsWith("bom.");
+  assert.ok(result.findings.filter(isBom).every(f => f.severity === "info"), "V1 留档不得推断 BOM 变化");
+  assert.deepEqual(result.findings.filter(f => !isBom(f)).map(semantic), original.findings.map(semantic));
   const html = await readFile(join(dest,"report.html"), "utf8");
   assert.ok(html.includes("BoardGuard") && html.length > 1000);
   rows.push({name, status, exit, candidateSha256: result.inputs.candidateSha256,
