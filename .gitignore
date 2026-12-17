@@ -1,0 +1,4 @@
+out/
+local-eda/
+*.log
+node_modules/

@@ -1,0 +1,123 @@
+// Snapshot data is inserted only in text nodes. Keep all markup and styles local.
+import type { review } from "./review.ts";
+
+type Result = ReturnType<typeof review>;
+type Finding = Result["findings"][number];
+
+const verdict = {
+  block: ["拦截", "本次改版不符合授权要求，请核对拦截项后重新验收。"],
+  review: ["待复核", "尚不能确认改版符合授权，请先核对证据。"],
+  pass: ["通过", "本次改版在已检查范围内符合授权要求。"],
+};
+const sources = {
+  fixture: "模拟样例 · 非 EDA 实测",
+  eda: "EDA 快照 · 来源由输入声明，未在线核验",
+  mixed: "混合来源 · 含模拟样例，非完整 EDA 实测",
+};
+const levels = { block: "拦截", review: "待复核", info: "记录" };
+
+function escape(text: string): string {
+  // Expose hidden direction overrides and controls rather than disguising an ID in the UI.
+  return text.replace(/[\u0000-\u001F\u007F\u061C\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,
+    c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"))
+    .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+}
+
+function details(f: Finding, index: number): string {
+  const fields = [
+    ["图页", f.page], ["位号", f.ref], ["字段", f.field],
+    ["改前", f.before], ["改后", f.after], ["预期", f.expected],
+  ] as const;
+  const values = fields.map(([key, value]) => value === undefined ? "" :
+    "<div><dt>" + key + "</dt><dd><bdi>" + (value === "" ? "<em>空字符串</em>" : escape(value)) +
+    "</bdi></dd></div>").join("");
+  return `<article class="${f.severity}">
+    <header><strong class="tag">${levels[f.severity]}</strong>
+    <code><bdi>${escape(f.type)}</bdi></code><span class="index">#${index + 1}</span></header>
+    <h3><bdi>${escape(f.message)}</bdi></h3>
+    ${values ? "<dl>" + values + "</dl>" : ""}
+  </article>`;
+}
+
+function pages(ids: string[]) {
+  return ids.map(id => "<code><bdi>" + escape(id) + "</bdi></code>").join("、") || "无";
+}
+
+export function renderReport(result: Result): string {
+  const { status, evidence, findings, coverage } = result;
+  const { expectedPages, comparedPages } = coverage;
+  const seen = new Set(comparedPages);
+  const missing = expectedPages.filter(page => !seen.has(page));
+  const order = ["block", "review", "info"] as const;
+  // Never render a misleading success if the upstream contract changes.
+  if (result.schemaVersion !== 1 || coverage.pins !== "not-checked" ||
+      !Object.hasOwn(verdict, status) || !Object.hasOwn(sources, evidence) ||
+      findings.some(f => !Object.hasOwn(levels, f.severity)) ||
+      (status === "pass" && (!expectedPages.length || missing.length ||
+        findings.some(f => f.severity !== "info")))) {
+    throw new Error("审查结果与报告格式不一致");
+  }
+  const [label, summary] = verdict[status];
+  const entries = findings.map((finding, index) => ({ finding, index }));
+  const groups = order.map(level => ({
+    level, rows: entries.filter(row => row.finding.severity === level),
+  }));
+  const counts = groups.map(({ level, rows }) =>
+    `<span class="${level}">${levels[level]} <strong>${rows.length}</strong></span>`).join("");
+  const records = groups.map(({ rows }) =>
+    rows.map(({ finding, index }) => details(finding, index)).join("")).join("");
+
+  return `<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${label} · 原理图改版验收 | BoardGuard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#172832;background:#f3f6f7;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main{max-width:990px;margin:auto;padding:32px 5% 64px}
+header,.counts{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:1.05rem;font-weight:600}
+.brand{font-size:1.25rem;font-weight:800;letter-spacing:-.04em;color:#075956}
+.index,footer,dt,code,.eyebrow{color:#4c606a;font-size:.875rem}
+.index{margin-left:auto}
+.pass,.info{--ink:#075b54;--tint:#e0f4ee}
+.block{--ink:#a3221a;--tint:#fce9e7}
+.review{--ink:#814600;--tint:#fff0d4}
+section,article{background:white;border:1px solid #d6dfe3;border-radius:12px;margin-top:14px;padding:20px 24px}
+section{border-top:5px solid var(--ink);margin-top:20px}
+h2{font-size:1.2rem;margin-top:28px}
+section h2{font-size:2rem;color:var(--ink);margin:0}
+.source{font-size:.95rem;font-weight:600}
+.counts{gap:8px 22px;margin:16px 0;padding-bottom:16px;border-bottom:1px solid #d6dfe3}
+.counts span,.tag{color:var(--ink);font-variant-numeric:tabular-nums}
+.counts strong{font-size:1.15rem}
+.scope{margin-top:8px;font-size:.92rem;color:#354e59}
+.tag{font-size:.85rem;background:var(--tint);padding:2px 10px;border-radius:5px}
+h3{margin-top:12px;font-size:1.05rem}
+dl{margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+dd,code{font-family:ui-monospace,Consolas,monospace}
+bdi{white-space:pre-wrap}
+footer{margin-top:20px}
+@media(max-width:560px){main{padding:18px 12px}article,section{padding:16px}dl{grid-template-columns:repeat(2,minmax(0,1fr))}.source{width:100%}}
+@media print{body{background:white}main{max-width:none;padding:0}article{break-inside:avoid}h2{break-after:avoid}}
+</style></head><body><main>
+<header><span class="brand">BoardGuard</span><h1>原理图改版验收</h1><span class="index">离线报告 / v1</span></header>
+<section class="${status}" aria-labelledby="verdict">
+  <header><h2 id="verdict">${label}</h2><span class="source">${sources[evidence]}</span></header>
+  <p>${summary}</p>
+  <div class="counts">${counts}<span>已比对 ${comparedPages.length} / ${expectedPages.length} 页</span></div>
+  <p>已比对图页：${pages(comparedPages)}</p>
+  ${!expectedPages.length ? "<p><strong>未提供预期图页清单。</strong></p>" : ""}
+  ${missing.length ? "<p><strong>未比对图页：</strong>" + pages(missing) + "（不视为器件删除）</p>" : ""}
+  <p class="scope">范围：器件增删、类型与参数值。<strong>未检查引脚和网络连接。</strong>本报告不能替代电气规则检查。</p>
+</section>
+<h2>验收明细</h2>
+<p class="eyebrow">按严重程度排序，编号对应 result.json 中的原始顺序，从 1 起计。</p>
+${records || "<p>无明细记录。</p>"}
+<footer>BoardGuard · 只读快照回放，未修改原工程。</footer>
+</main></body></html>`;
+}

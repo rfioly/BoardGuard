@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "source": "fixture",
+  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "expectedPages": [
+    "P1",
+    "P2"
+  ],
+  "pages": [
+    {
+      "id": "P1",
+      "components": [
+        {
+          "ref": "R1",
+          "kind": "resistor",
+          "value": "1kΩ"
+        },
+        {
+          "ref": "C1",
+          "kind": "capacitor",
+          "value": "100nF"
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "components": [
+        {
+          "ref": "R2",
+          "kind": "resistor",
+          "value": "10kΩ"
+        }
+      ]
+    }
+  ]
+}

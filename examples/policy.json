@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "baseSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "confirmed": true,
+  "required": [
+    {
+      "page": "P1",
+      "ref": "R1",
+      "field": "value",
+      "from": "1kΩ",
+      "to": "2kΩ"
+    }
+  ],
+  "allow": []
+}
