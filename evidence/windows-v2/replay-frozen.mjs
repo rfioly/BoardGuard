@@ -69,8 +69,9 @@ for (const [candidate, policy, exit, status] of paths) {
   assert.deepEqual(result.findings.filter(f => !isBom(f)).map(semantic), original.findings.map(semantic));
   const html = await readFile(join(dest,"report.html"), "utf8");
   assert.ok(html.includes("BoardGuard") && html.length > 1000);
-  rows.push({name, status, exit, candidateSha256: result.inputs.candidateSha256,
-    diffSha256: sha(await readFile(join(dest, "diff.json")))});
+  rows.push({name, status, exit, baseSha256: result.inputs.baseSha256, candidateSha256: result.inputs.candidateSha256,
+    policySha256: manifest[policy + ".json"], resultSha256: sha(await readFile(join(dest, "result.json"))),
+    reportSha256: sha(await readFile(join(dest, "report.html"))), diffSha256: sha(await readFile(join(dest, "diff.json")))});
 }
 assert.equal(rows[0].diffSha256, rows[1].diffSha256, "同一份候选换规则不得改变独立差异");
 await writeFile(join(out,"replay-proof.json"), JSON.stringify({
