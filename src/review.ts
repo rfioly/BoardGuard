@@ -59,6 +59,14 @@ function ambiguous(parts: Map<string, Component | null>) {
   return false;
 }
 
+function canonicalProjection(snapshot: Snapshot): string {
+  const rows = snapshot.pages.map(page => JSON.stringify([
+    page.id,
+    page.components.map(c => JSON.stringify([c.ref,c.kind,c.value])).sort(),
+  ])).sort();
+  return JSON.stringify([[...snapshot.expectedPages].sort(), rows]);
+}
+
 export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Result {
   const evidence = base.source === candidate.source ? base.source : "mixed";
   const findings: Finding[] = [];
@@ -79,6 +87,11 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
   if (evidence === "mixed") {
     trusted = false;
     findings.push({type:"mixed-source", severity:"review", message:"演示数据和 EDA 快照混用，不能据此验收。"});
+  }
+  if (evidence === "eda" && base.sha256 === candidate.sha256 && canonicalProjection(base) !== canonicalProjection(candidate)) {
+    trusted = false;
+    findings.push({type:"inconsistent-same-digest", severity:"review",
+      message:"两份 EDA 快照的工程摘要相同但读取结果不同，可能有快照缺失或采集不一致。请重新采集。"});
   }
   for (const rule of [...policy.required, ...policy.allow]) {
     const {page, ref} = rule;
@@ -176,6 +189,12 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
           message:"器件类型变化，改值授权不包含更换类型。"});
         if (before !== after || rule) findings.push({...diff, type:"kind-value", severity:"review",
           message:"类型变化后无法按同类器件核对参数。"});
+        continue;
+      }
+      if (evidence === "eda" && oldPart.kind === "resistor" && (!before.trim() || !after.trim())) {
+        complete = false;
+        findings.push({...diff, type:"missing-value", severity:"review",
+          message:"真实采集未提供电阻值，不能据此证明该字段保持不变。"});
         continue;
       }
       if (rule) {

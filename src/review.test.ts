@@ -68,3 +68,22 @@ test("候选删件或漏页仍须检查基线前提，不用失效的授权判�
     assert.ok(result.findings.some(f => f.ref === "R2" && f.after === "3k"));
   }
 });
+
+test("same real full-project digest cannot prove contradictory snapshots", () => {
+  const sha256 = "a".repeat(64);
+  const base = {schemaVersion:1 as const,source:"eda" as const,sha256,expectedPages:["P"],pages:[{id:"P",components:[{ref:"R1",kind:"resistor",value:"1k"}]}]};
+  const candidate = structuredClone(base);
+  candidate.pages[0].components[0].value = "2k";
+  const p = {schemaVersion:1 as const,baseSha256:sha256,confirmed:true,allow:[],required:[{page:"P",ref:"R1",field:"value" as const,from:"1k",to:"2k"}]};
+  const r = review(base,candidate,p);
+  assert.equal(r.status,"review");
+  assert.ok(r.findings.some(x=>x.type==="inconsistent-same-digest"));
+});
+
+test("absent Value on a captured resistor needs review, not a clean pass", () => {
+  const sha256="a".repeat(64);
+  const a={schemaVersion:1 as const,source:"eda" as const,sha256,expectedPages:["P"],pages:[{id:"P",components:[{ref:"R1",kind:"resistor",value:""}]}]};
+  const r=review(a,structuredClone(a),{schemaVersion:1,baseSha256:sha256,confirmed:true,allow:[],required:[]});
+  assert.equal(r.status,"review");
+  assert.ok(r.findings.some(x=>x.type==="missing-value"));
+});

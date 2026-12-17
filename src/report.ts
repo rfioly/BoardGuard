@@ -44,7 +44,7 @@ function pages(ids: string[]) {
   return ids.map(id => "<code><bdi>" + escape(id) + "</bdi></code>").join("、") || "无";
 }
 
-export function renderReport(result: Result): string {
+export function renderReport(result: Result, options: {live?: boolean; digests?: [string,string]} = {}): string {
   const { status, evidence, findings, coverage } = result;
   const { expectedPages, comparedPages } = coverage;
   const seen = new Set(comparedPages);
@@ -107,17 +107,18 @@ footer{margin-top:20px}
 </style></head><body><main>
 <header><span class="brand">BoardGuard</span><h1>原理图改版验收</h1><span class="index">离线报告 / v1</span></header>
 <section class="${status}" aria-labelledby="verdict">
-  <header><h2 id="verdict">${label}</h2><span class="source">${sources[evidence]}</span></header>
+  <header><h2 id="verdict">${label}</h2><span class="source">${options.live && evidence === "eda" ? "EDA · 本次从独立工程副本采集" : sources[evidence]}</span></header>
   <p>${summary}</p>
   <div class="counts">${counts}<span>已比对 ${comparedPages.length} / ${expectedPages.length} 页</span></div>
   <p>已比对图页：${pages(comparedPages)}</p>
   ${!expectedPages.length ? "<p><strong>未提供预期图页清单。</strong></p>" : ""}
   ${missing.length ? "<p><strong>未比对图页：</strong>" + pages(missing) + "（不视为器件删除）</p>" : ""}
+  ${options.digests?.every(x=>/^[a-f0-9]{64}$/.test(x)) ? "<details><summary>本报告对应的两个工程摘要</summary><p>基线 <code>" + options.digests[0] + "</code></p><p>候选 <code>" + options.digests[1] + "</code></p><p>只代表采集时这一对版本，不随文件后来改动更新。</p></details>" : ""}
   <p class="scope">范围：器件增删、类型与参数值。<strong>未检查引脚和网络连接。</strong>本报告不能替代电气规则检查。</p>
 </section>
 <h2>验收明细</h2>
 <p class="eyebrow">按严重程度排序，编号对应 result.json 中的原始顺序，从 1 起计。</p>
 ${records || "<p>无明细记录。</p>"}
-<footer>BoardGuard · 只读快照回放，未修改原工程。</footer>
+<footer>BoardGuard · ${options.live && evidence === "eda" ? "从隔离副本读取，未修改原工程。" : "只读快照回放，未修改原工程。"}</footer>
 </main></body></html>`;
 }

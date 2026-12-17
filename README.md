@@ -23,7 +23,23 @@ node src/cli.ts replay --base examples/base.json --candidate examples/unchanged.
 | 第二页未导出 | 待复核 | 合成缺页 |
 | R1 未达到必改目标 | 拦截 | 合成快照 |
 
+## 嘉立创 EDA 专业版真实采集
+
+建议先用和实测一致的 Windows 嘉立创 EDA 专业版 4.1.128。网页编辑器不能代替桌面 CLI：
+[官方下载](https://lceda.cn/page/download) · [官方 CLI 文档](https://prodocs.lceda.cn/cn/api/guide/cli.html)。
+
+每份 `.eprj3` 应在自己的完整工程目录中。不要把基线和候选放在同一个工程目录，也不要只复制入口文件。测试输出目录应与原工程目录分离。
+运行时由 BoardGuard 复制工程，在独立隐藏会话中依次采集，结束后关闭自己的会话。建议关闭正在编辑这两份待审文件的窗口，以固定输入版本；其他用户窗口不需要关闭。
+
+```powershell
+$eda = 'C:\Program Files\lceda-pro\lceda-pro.exe'  # 换成你自己的安装位置
+node src/cli.ts capture --project .\baseline\Example.eprj3 --lceda $eda --out .\capture-baseline
+node src/cli.ts review --base .\baseline\Example.eprj3 --candidate .\candidate\Example.eprj3 --policy .\policy.json --lceda $eda --out .\live-review
+```
+
+在 `capture-baseline/snapshot.json` 找到基线 `sha256`、图页 ID 和器件位号，核对后填入授权。给不同基线设置的授权不能复用。采集失败须单独显示为执行错误，不以旧快照代替。报告仅覆盖位号与明确读取的器件 `Value`，不能当作全量器件属性、PCB、连线或 DRC 审查。
+
 ## 当前边界
-- 这是可运行的离线回放开发版，不是赛事交付候选；真实 EDA 接入、引脚连线和模型兼容尚未验收。
+- 这是开发版，不是赛事交付候选。真机版本、样例与未测项以 `docs/real-eda-check.md` 为准。
 - 支持图页范围内的器件身份、增删和参数核对。遇到缺页、身份不确定或基线摘要不匹配，不自动放行。报告的“通过”不表示整板 DRC、连线或生产安全通过。
 - 参赛样例只允许公开许可素材或自建的受控工程，实际操作只用副本。暂未公开或投稿。
