@@ -50,10 +50,12 @@ test("阻值精确到十进制末位，前导零、尾零及零欧姆不改变�
 
 test("只对完整阻值做等价判定，未知表示不能截断后放行", () => {
   const {base, next, policy} = project([["A","R1","2000"]]);
-  for (const text of ["2k 5%", "2e3", "2K0", "2000 Ω/1W", "2\nkΩ", "2000\u200bΩ"]) {
+  for (const text of ["2k 5%", "2e3", "2000 Ω/1W", "2\nkΩ", "2000\u200bΩ"]) {
     next.pages[0].components[0].value = text;
     assert.equal(review(base, next, policy).status, "review", text);
   }
+  next.pages[0].components[0].value = "2K0";
+  assert.equal(review(base, next, policy).status, "pass");
 });
 
 test("候选删件或漏页仍须检查基线前提，不用失效的授权判定违规", () => {

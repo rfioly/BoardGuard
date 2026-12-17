@@ -1,3 +1,4 @@
+import { ratingKeys } from "./device-capture.ts";
 /**
  * Fixed async function body for lceda-pro invoke. Never interpolate a path,
  * designator, policy or any other user or project data here.
@@ -72,7 +73,7 @@ const readBom = c => {
 };
 // Documented optional getters can distinguish an absent association ('')
 // from a missing getter/invalid response (null). Do not infer a PCB flag.
-const deviceObservation = (c, valuePresent) => {
+const deviceObservation = (c, valuePresent, props) => {
   const bounded = v => typeof v === 'string' && v.length <= 2048 ? v : null;
   const get = (f,normalize) => {try {return normalize(f());} catch {return null;}};
   const text = f => get(f,v=>v === undefined ? '' : bounded(v));
@@ -81,12 +82,13 @@ const deviceObservation = (c, valuePresent) => {
     : v && !Array.isArray(v) && libId(v.libraryUuid) && libId(v.uuid)
       ? {libraryUuid:v.libraryUuid,uuid:v.uuid,name:v.name === undefined ? '' : bounded(v.name)}
       : null);
+  const ratings = Object.fromEntries(${JSON.stringify(ratingKeys)}.filter(k=>Object.hasOwn(props,k)).map(k=>[k,bounded(props[k])]));
   const component = assoc(()=>c.getState_Component());
   const fp = assoc(()=>c.getState_Footprint());
   return {name:text(()=>c.getState_Name()),addIntoPcb:get(()=>c.getState_AddIntoPcb(),v=>typeof v === 'boolean'?v:null),
     footprint:fp ? (fp.uuid === '' ? '' : fp.libraryUuid+'/'+fp.uuid) : null,footprintName:fp?.name ?? null,
     deviceUuid:component?.uuid ?? null,deviceLibraryUuid:component?.libraryUuid ?? null,
-    uniqueId:text(()=>c.getState_UniqueId()),subPartName:text(()=>c.getState_SubPartName()),valuePresent};
+    uniqueId:text(()=>c.getState_UniqueId()),subPartName:text(()=>c.getState_SubPartName()),valuePresent,ratings};
 };
 const pages = [];
 for (const uuid of expectedPages.sort()) {
@@ -121,7 +123,7 @@ for (const uuid of expectedPages.sort()) {
       issues.add('unreadable-value'); value = '';
     }
     parts.push({ref:c.getState_Designator(), primitive:c.getState_PrimitiveId(), value, bom:readBom(c),
-      ...(deviceAware ? {device:deviceObservation(c,valuePresent)} : {})});
+      ...(deviceAware ? {device:deviceObservation(c,valuePresent,props)} : {})});
   }
   // An empty return alone is insufficient: verify ready/context before and
   // after the separately scoped component-ID read, or observe a sheet frame.

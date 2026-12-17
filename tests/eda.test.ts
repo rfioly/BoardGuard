@@ -76,10 +76,10 @@ async function probe(values:string[], fault="", deviceAware=false) {
         getState_Manufacturer:() => fault === "missing-getter" ? (()=>{throw new Error("absent");})() : "",
         getState_ManufacturerId:() => undefined,
         getState_Supplier:() => "",
-        getState_SupplierId:() => "C123",
+        getState_SupplierId:() => fault==="unbound-material"?"":"C123",
         getState_PrimitiveId:() => fault === "no-id" ? "" : "e"+active,
         getState_Designator:() => fault === "no-ref" ? "" : "R"+(page()+1),
-        getState_OtherProperty:() => fault === "no-map" ? undefined : fault === "absent-value" ? {} : {Value:values[page()]},
+        getState_OtherProperty:() => fault === "no-map" ? undefined : fault === "absent-value" ? {} : {Value:values[page()],Voltage:"50 V",UnrelatedPrivateField:"not collected"},
         getState_Name:() => fault === "name-unknown" ? null : "Design label",
         getState_AddIntoPcb:() => false,
         getState_Component:() => ({uuid:"device-uuid",libraryUuid:"actual-lib"}),
@@ -207,7 +207,9 @@ test("simulated EDA subprocess: capture → fresh live review, block, no stale f
   {skip:process.platform==="win32"}, async t => {
   const w = workspace(t);
   const base = w.base, candidate = w.create("候选");
-  const data = async (values:string[]) => JSON.stringify(await probe(values));
+  // Positive control is explicitly unbound; a distinct material test covers
+  // changing a nominal value while leaving a populated part ID unchanged.
+  const data = async (values:string[]) => JSON.stringify(await probe(values,"unbound-material"));
   const baseData = await data(["1kΩ","10kΩ"]);
   const good = await data(["2kΩ","10kΩ"]);
   const bad = await data(["2kΩ","5kΩ"]);
@@ -295,7 +297,7 @@ test("device-aware capture uses editable aliases only for display; preserves clo
     ["p1","P1","Schematic1",[]],["p2","P2","Schematic1",[]]]);
   assert.deepEqual(s.pages[0].components[0].device,{
     name:"Design label",addIntoPcb:false,footprint:"fp-lib/footprint-uuid",footprintName:"R0402",
-    deviceUuid:"device-uuid",deviceLibraryUuid:"actual-lib",uniqueId:"uid-p1",subPartName:"UnitA",valuePresent:true});
+    deviceUuid:"device-uuid",deviceLibraryUuid:"actual-lib",uniqueId:"uid-p1",subPartName:"UnitA",valuePresent:true,ratings:{Voltage:"50 V"}});
   assert.equal((await capture("name-unknown")).pages[0].components[0].device?.name,null);
   assert.equal((await capture("no-footprint")).pages[0].components[0].device?.footprint,"");
   assert.equal((await capture("absent-value")).pages[0].components[0].device?.valuePresent,false);

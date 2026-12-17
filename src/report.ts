@@ -29,9 +29,9 @@ function escape(text: string): string {
     .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
 
-function details(f: Finding, index: number): string {
+function details(f: Finding, index: number, labels:Record<string,string>): string {
   const fields = [
-    ["图页", f.page], ["位号", f.ref], ["字段", f.field],
+    ["图页", f.page&&Object.hasOwn(labels,f.page)?labels[f.page]+" ("+f.page+")":f.page], ["位号", f.ref], ["字段", f.field],
     ["改前", f.before], ["改后", f.after], ["预期", f.expected],
   ] as const;
   const values = fields.map(([key, value]) => value === undefined ? "" :
@@ -51,7 +51,7 @@ function pages(ids: string[]) {
 
 type Clause = {page:string; ref:string; field:"value"};
 type Authorization = {sha256:string; baseSha256:string; confirmed:boolean;
-  required:(Clause & {from:string; to:string})[]; allow:Clause[]};
+  required:(Clause & {from:string; to:string})[]; allow:Clause[]; replacements?:{page:string;ref:string;from:unknown;to:unknown}[]};
 
 function authorizationDetails(a:Authorization):string {
   const code = (s:string) => "<code><bdi>" + escape(s) + "</bdi></code>";
@@ -63,10 +63,11 @@ function authorizationDetails(a:Authorization):string {
     <p>文件内确认标记：${a.confirmed ? "是" : "否"}。摘要用于核对文件，不代表签名或操作人身份。</p>
     <p><strong>必达目标</strong></p>${list(a.required.map(r=>where(r)+"："+code(r.from)+" → "+code(r.to)))}
     <p><strong>额外允许改值（不指定目标）</strong></p>${list(a.allow.map(where))}
-    <p>额外允许改值不等于验证电气适用性；无法解析的电阻改值须复核。</p></details>`;
+    ${a.replacements?.length?"<p><strong>精确联动换料</strong></p>"+list(a.replacements.map(r=>code(r.page)+" / "+code(r.ref)+"："+code(JSON.stringify(r.from))+" → "+code(JSON.stringify(r.to)))):""}
+    <p>允许改值不等于验证电气适用性；无法解析的标称值须复核。</p></details>`;
 }
 
-export function renderReport(result: Result, options: {live?: boolean; digests?: [string,string]; authorization?:Authorization} = {}): string {
+export function renderReport(result: Result, options: {live?: boolean; digests?: [string,string]; authorization?:Authorization; devices?:{coverage:string;pageLabels:Record<string,string>;baseCanonicalSha256:string;candidateCanonicalSha256:string}} = {}): string {
   const { status, evidence, findings, coverage } = result;
   const { expectedPages, comparedPages, bom = "not-checked" } = coverage;
   const seen = new Set(comparedPages);
@@ -88,7 +89,7 @@ export function renderReport(result: Result, options: {live?: boolean; digests?:
   const counts = groups.map(({ level, rows }) =>
     `<span class="${level}">${levels[level]} <strong>${rows.length}</strong></span>`).join("");
   const records = groups.map(({ rows }) =>
-    rows.map(({ finding, index }) => details(finding, index)).join("")).join("");
+    rows.map(({ finding, index }) => details(finding, index, options.devices?.pageLabels??{})).join("")).join("");
 
   return `<!doctype html>
 <html lang="zh-CN"><head>
@@ -138,6 +139,8 @@ footer{margin-top:20px}
   ${options.digests?.every(x=>/^[a-f0-9]{64}$/.test(x)) ? "<details><summary>本报告对应的两个工程摘要</summary><p>基线 <code>" + options.digests[0] + "</code></p><p>候选 <code>" + options.digests[1] + "</code></p><p>只代表采集时这一对版本，不随文件后来改动更新。</p></details>" : ""}
   ${options.authorization ? authorizationDetails(options.authorization) : ""}
   <p class="scope"><strong>${bomScopes[bom]}</strong>不等同于导出的生产物料清单。</p>
+  ${options.devices?`<p class="scope">器件身份观测：${options.devices.coverage==="checked"?"已检查":"部分可核实"}。不等同于生产文件或完整网表检查。</p>
+    <details><summary>语义观测摘要（仅对照，不是授权锚）</summary><p>基线 <code>${escape(options.devices.baseCanonicalSha256)}</code></p><p>候选 <code>${escape(options.devices.candidateCanonicalSha256)}</code></p></details>`:""}
   <p class="scope">范围：器件增删、类型与参数值。<strong>未检查引脚和网络连接。</strong>本报告不能替代电气规则检查。</p>
 </section>
 <h2>验收明细</h2>

@@ -4,3 +4,6 @@ examples/eda-original/**/*.esch2 -text
 examples/eda-original/**/*.ecfg -text
 # Preserve a normal Excel-friendly working copy and normalized Git diff.
 evaluation/sample/*.csv text eol=crlf
+
+# ECO fixture source spans and digest are byte-bound.
+examples/eco/request.txt text eol=lf

@@ -7,16 +7,22 @@ import { renderReport } from "./report.ts";
 import { diffSnapshots } from "./diff.ts";
 
 import { isBom } from "./bom.ts";
+import { validateMaterialPolicy } from "./material-policy.ts";
+import { applyDeviceReview, inspectDevicePair, isDevice, isPageMeta } from "./device-review.ts";
 
 const help = [
+  "node src/cli.ts drc-diff --base baseline-drc.json --candidate candidate-drc.json --out NEW_DIR",
+  "node src/cli.ts eco-input --base base.json --request request.txt --out NEW_DIR",
+  "node src/cli.ts eco-draft --base base.json --request request.txt --model-output output.json --out NEW_DIR",
+  "node src/cli.ts eco-confirm --base base.json --draft draft.json --reviewed-sha256 DIGEST --confirm yes --out NEW_DIR",
   "node src/cli.ts drc --project X.eprj3 --lceda ABS_EXE --out NEW_DIR",
   "node src/cli.ts model-input --base base.json --request request.txt --out NEW_DIR",
   "node src/cli.ts draft --base base.json --request request.txt --model-output output.json --out NEW_DIR",
   "node src/cli.ts confirm-draft --base base.json --draft draft.json --reviewed-sha256 DIGEST --confirm yes --out NEW_DIR",
   "node src/cli.ts capture-pins --project project.eprj3 --lceda /absolute/path/lceda-pro --out new-pin-snapshot-dir",
   "node src/cli.ts check-pins --base base-pins.json --candidate candidate-pins.json --policy pin-policy.json --out new-pin-report-dir",
-  "node src/cli.ts capture --project project.eprj3 --lceda /absolute/path/lceda-pro --out new-snapshot-dir",
-  "node src/cli.ts review --base base.eprj3 --candidate candidate.eprj3 --policy policy.json --lceda /absolute/path/lceda-pro --out new-report-dir",
+  "node src/cli.ts capture --project project.eprj3 --lceda /absolute/path/lceda-pro --out new-snapshot-dir [--capture-profile device]",
+  "node src/cli.ts review --base base.eprj3 --candidate candidate.eprj3 --policy policy.json --lceda /absolute/path/lceda-pro --out new-report-dir [--capture-profile device]",
   "node src/cli.ts replay --base base.json --candidate candidate.json --policy policy.json --out new-report-dir",
 ].join("\n");
 
@@ -30,6 +36,10 @@ const flags = {
   capture: ["--project","--lceda","--out"],
   review: ["--base","--candidate","--policy","--lceda","--out"],
   replay: ["--base","--candidate","--policy","--out"],
+  "drc-diff": ["--base","--candidate","--out"],
+  "eco-input": ["--base","--request","--out"],
+  "eco-draft": ["--base","--request","--model-output","--out"],
+  "eco-confirm": ["--base","--draft","--reviewed-sha256","--confirm","--out"],
 } as const;
 
 type Obj = Record<string, unknown>;
@@ -48,30 +58,20 @@ function arr(x: unknown, label: string): unknown[] {
 }
 function snapshot(x: unknown, label: string): void {
   const s = obj(x, ["schemaVersion","source","sha256","expectedPages","pages"], label);
-  assert((s.schemaVersion === 1 || s.schemaVersion === 2) && (s.source === "fixture" || s.source === "eda") && hash(s.sha256), label + "：版本、来源或摘要不合法");
+  assert((s.schemaVersion === 1 || s.schemaVersion === 2 || s.schemaVersion === 3) && (s.source === "fixture" || s.source === "eda") && hash(s.sha256), label + "：版本、来源或摘要不合法");
   assert(arr(s.expectedPages,label+".expectedPages").every(id), label + "：图页清单不合法");
   for (const x of arr(s.pages,label+".pages")) {
-    const p = obj(x,["id","components"],"图页");
-    assert(id(p.id),"图页 ID 不合法");
+    const p = obj(x,s.schemaVersion===3?["id","components","title","schematicName","issues"]:["id","components"],"图页");
+    assert(id(p.id) && (s.schemaVersion!==3||isPageMeta(p)),"图页 ID 或器件采集元数据不合法");
     for (const y of arr(p.components,"components")) {
-      const c = obj(y,s.schemaVersion === 2 ? ["ref","kind","value","bom"] : ["ref","kind","value"],"器件");
-      if (s.schemaVersion === 2) assert(isBom(c.bom),"器件 BOM 字段缺失、类型错误或包含未知字段");
+      const c = obj(y,s.schemaVersion===3?["ref","kind","value","bom","device"]:s.schemaVersion===2?["ref","kind","value","bom"]:["ref","kind","value"],"器件");
+      if (s.schemaVersion!==1) assert(isBom(c.bom),"器件 BOM 字段缺失、类型错误或包含未知字段");
+      if (s.schemaVersion===3) assert(isDevice(c.device),"器件身份观测字段不合法");
       assert(id(c.ref) && id(c.kind) && typeof c.value === "string" && c.value.length <= 2048, "器件位号、类型或参数不合法");
     }
   }
 }
-function policy(x: unknown): void {
-  const p = obj(x,["schemaVersion","baseSha256","confirmed","required","allow"],"授权");
-  assert(p.schemaVersion === 1 && hash(p.baseSha256) && typeof p.confirmed === "boolean","授权版本、基线摘要或确认标记不合法");
-  for (const name of ["required","allow"]) {
-    for (const x of arr(p[name],"授权 "+name)) {
-      const keys = ["page","ref","field",...(name === "required" ? ["from","to"] : [])];
-      const i = obj(x, keys, "授权条目");
-      assert(id(i.page) && id(i.ref) && i.field === "value","授权图页、器件或字段不合法");
-      if (name === "required") assert(id(i.from) && id(i.to),"授权前后值不能为空");
-    }
-  }
-}
+const policy = validateMaterialPolicy;
 async function main(argv: string[]) {
   if (argv.length === 0 || argv[0] === "--help") { console.log(help); return; }
   const [mode, ...args] = argv;
@@ -80,10 +80,11 @@ async function main(argv: string[]) {
   const opts = new Map<string,string>();
   for (let i=0;i<args.length;i+=2) {
     const k=args[i],v=args[i+1];
-    assert(expected.includes(k) && !!v && !opts.has(k),"参数无效或重复");
+    assert((expected.includes(k)||((mode==="capture"||mode==="review")&&k==="--capture-profile"&&v==="device")) && !!v && !opts.has(k),"参数无效或重复");
     opts.set(k,v);
   }
-  assert(opts.size === expected.length,help);
+  assert(expected.every(k=>opts.has(k)),help);
+  const deviceAware=opts.get("--capture-profile")==="device";
   const at = (p:string) => opts.get(p)!;
   const readInput = async (p:string) => { const bytes=await readFile(at(p)); assert(bytes.length<=16_000_000,"输入文件超过 16 MB"); return bytes; };
   const get = async (p:string) => parseStrictJson(await readInput(p));
@@ -98,6 +99,41 @@ async function main(argv: string[]) {
   };
   const out = at("--out");
   const writeJson = (name:string, value:unknown)=>writeFile(join(out,name),JSON.stringify(value,null,2)+"\n",{flag:"wx"});
+  if (mode==="drc-diff") {
+    const {compareDrc}=await import("./drc.ts");
+    const result=compareDrc(await get("--base"),await get("--candidate"));
+    await mkdir(out,{recursive:false});
+    await writeJson("drc-diff.json",result);
+    console.log(result.status+" "+join(out,"drc-diff.json"));
+    process.exitCode={pass:0,block:1,review:2}[result.status];
+    return;
+  }
+  if (mode==="eco-input"||mode==="eco-draft"||mode==="eco-confirm") {
+    const eco=await import("./eco-assist.ts");
+    base=await get("--base"); snapshot(base,"基线");
+    if(mode==="eco-confirm"){
+      assert(at("--confirm")==="yes","人工审核草稿后才能确认");
+      const confirmed=eco.confirmEcoDraft(base,await get("--draft"),at("--reviewed-sha256"),true);
+      policy(confirmed.policy);
+      await mkdir(out,{recursive:false});
+      await writeJson("policy.json",confirmed.policy);
+      await writeJson("confirmation.json",confirmed.record);
+      console.log(join(out,"policy.json"));
+      return;
+    }
+    const bytes=await readFile(at("--request"));
+    assert(bytes.length<=16384,"改版请求文件过大");
+    const request=decodeUtf8(bytes);
+    const payload=mode==="eco-input"?eco.prepareEcoModelInput(base,request):eco.prepareEcoDraft(base,request,await get("--model-output"));
+    const file=mode==="eco-input"?"model-input.json":"draft.json";
+    await mkdir(out,{recursive:false});
+    await writeJson(file,payload);
+    if(mode==="eco-draft"){
+      process.exitCode=(payload as Awaited<ReturnType<typeof eco.prepareEcoDraft>>).status==="clarify"?2:0;
+    }
+    console.log(join(out,file));
+    return;
+  }
   if (mode === "model-input" || mode === "draft" || mode === "confirm-draft") {
     const assist=await import("./assist.ts");
     base=await get("--base");
@@ -173,7 +209,7 @@ async function main(argv: string[]) {
       return;
     }
     const {collectEda} = adapter;
-    base = await collectEda(files[0],exe);
+    base = await collectEda(files[0],exe,undefined,{deviceAware});
     snapshot(base,"基线");
     assert(base.source === "eda","真实采集未返回 EDA 证据");
     if (mode === "capture") {
@@ -182,19 +218,24 @@ async function main(argv: string[]) {
       console.log(join(out,"snapshot.json"));
       return;
     }
-    candidate = await collectEda(files[1],exe);
+    candidate = await collectEda(files[1],exe,undefined,{deviceAware});
     assert(candidate.source === "eda","真实采集未返回 EDA 证据");
   }
   snapshot(base,"基线"); snapshot(candidate,"候选");
   if (!policySha256) throw new Error("未获得本次验收授权文件摘要");
-  const result = review(base,candidate,auth);
+  const core = review(base,candidate,auth);
+  const authorizedLocations = new Set(core.findings.filter(f=>f.type==="replacement-target-met"&&f.severity==="info").map(f=>JSON.stringify([f.page,f.ref])));
+  const dev = inspectDevicePair(base,candidate,{...auth,replacements:auth.replacements?.filter((x:any)=>authorizedLocations.has(JSON.stringify([x.page,x.ref])))});
+  const result = applyDeviceReview(core,dev,base,candidate,auth);
+  const devices = dev.mode==="not-checked"?undefined:{coverage:dev.mode,pageLabels:dev.pageLabels,
+    baseCanonicalSha256:dev.baseCanonicalSha256,candidateCanonicalSha256:dev.candidateCanonicalSha256};
   const inputs = { mode, baseSha256:base.sha256, candidateSha256:candidate.sha256, policySha256 };
-  const authorization = { confirmed:auth.confirmed, baseSha256:auth.baseSha256, required:auth.required, allow:auth.allow };
+  const authorization = { confirmed:auth.confirmed, baseSha256:auth.baseSha256, required:auth.required, allow:auth.allow, ...(auth.schemaVersion===2?{replacements:auth.replacements}:{}) };
   const html = renderReport(result, { live: mode === "review", digests:[inputs.baseSha256,inputs.candidateSha256],
-    authorization:{...authorization,sha256:policySha256} });
+    authorization:{...authorization,sha256:policySha256}, devices });
   await mkdir(out,{recursive:false});
   await writeFile(join(out,"report.html"),html,{flag:"wx"});
-  await writeJson("result.json",{...result,inputs,authorization});
+  await writeJson("result.json",{...result,inputs,authorization,...(devices?{devices}:{})});
   await writeJson("diff.json",diffSnapshots(base,candidate));
   console.log(result.status+" "+join(out,"report.html"));
   process.exitCode = {pass:0,block:1,review:2}[result.status];

@@ -1,11 +1,12 @@
 import { equivalentValue } from "./review.ts";
+import { inspectDevicePair, type DeviceSnapshot } from "./device-review.ts";
 
 import { bomProjection, compareBom, type Bom, type BomPath, type BomCoverage } from "./bom.ts";
 type Part = {ref:string,kind:string,value:string,bom?:Bom};
 type Page = {id:string,components:Part[]};
-type Snap = {schemaVersion:1|2,source:"eda"|"fixture",sha256:string,expectedPages:string[],pages:Page[]};
-type Change = {page:string,ref:string,field:"presence"|"kind"|"value"|BomPath,change:string,before?:string,after?:string};
-type Gap = {page?:string,ref?:string,field?:BomPath,reason:string};
+type Snap = DeviceSnapshot & {schemaVersion:1|2|3,source:"eda"|"fixture",pages:(Page & DeviceSnapshot["pages"][number])[]};
+type Change = {page:string,ref:string,field:"presence"|"kind"|"value"|BomPath|`device.${string}`,change:string,before?:string,after?:string};
+type Gap = {page?:string,ref?:string,field?:BomPath|`device.${string}`,reason:string};
 const grouped=(parts:Part[])=>{
  const m=new Map<string,Part[]>();
  for(const p of parts){const old=m.get(p.ref);if(old)old.push(p);else m.set(p.ref,[p]);}
@@ -22,9 +23,11 @@ export function diffSnapshots(a:Snap,b:Snap){
  const gaps:Gap[]=[];
  const checkedPages:string[]=[];
  const expectedPages=union(a.expectedPages,b.expectedPages);
- const checkBom = a.schemaVersion===2 || b.schemaVersion===2;
+ const checkBom = a.schemaVersion>=2 || b.schemaVersion>=2;
+ const device = (a.schemaVersion===3||b.schemaVersion===3)?inspectDevicePair(a,b):undefined;
+ const deviceGaps:Gap[]=[];
  let comparedBom=0;
- if (a.schemaVersion!==b.schemaVersion) gaps.push({reason:"bom-snapshot-version"});
+ if ((a.schemaVersion===1)!==(b.schemaVersion===1)) gaps.push({reason:"bom-snapshot-version"});
  if (a.source!==b.source) gaps.push({reason:"mixed-source"});
  if (a.source==="eda" && b.source==="eda" && a.sha256===b.sha256 && sorted(a)!==sorted(b)) gaps.push({reason:"same-digest-different-read"});
  if (!expectedPages.length) gaps.push({reason:"no-page-manifest"});
@@ -36,7 +39,10 @@ export function diffSnapshots(a:Snap,b:Snap){
   const refsA=x.components.map(p=>p.ref),refsB=y.components.map(p=>p.ref);
   const partsA=grouped(x.components),partsB=grouped(y.components);
   const uncertain=duplicates(refsA)||duplicates(refsB)||[...refsA,...refsB].some(r=>/[?？]/u.test(r));
-  if (!refsA.length && !refsB.length) {gaps.push({page,reason:"empty-page"});continue;}
+  if (!refsA.length && !refsB.length) {
+   if(a.schemaVersion===3&&b.schemaVersion===3&&x.issues?.length===0&&y.issues?.length===0){checkedPages.push(page);continue;}
+   gaps.push({page,reason:"empty-page"});continue;
+  }
   if (uncertain) gaps.push({page,reason:"uncertain-part-identities"});
   else checkedPages.push(page);
   for (const ref of union(refsA,refsB)){
@@ -45,6 +51,7 @@ export function diffSnapshots(a:Snap,b:Snap){
    if (uncertain && (!aa.length || !bb.length)) {gaps.push({page,ref,reason:"unpaired-with-ambiguous-peers"});continue;}
    const [old]=aa,[next]=bb;
    if (!old || !next){
+    if(device?.suppressPresencePages.includes(page)){gaps.push({page,ref,reason:"unpaired-with-incomplete-page"});continue;}
     changes.push({page,ref,field:"presence",change:old?"removed":"added",...(old?{before:old.kind}:{after:next.kind})}); continue;
    }
    if (checkBom) {
@@ -61,9 +68,16 @@ export function diffSnapshots(a:Snap,b:Snap){
    }
   }
  }
+ if(device) for(const f of device.findings){
+  const {page,ref}=f;
+  const field=f.field?.startsWith("device.")?f.field as `device.${string}`:undefined;
+  if(f.type==="device-field-changed"&&page&&ref&&field)
+   changes.push({page,ref,field,change:"modified",before:f.before,after:f.after});
+  else if(f.severity==="review") deviceGaps.push({page,ref,field,reason:f.type});
+ }
  const bom:BomCoverage = !checkBom ? "not-checked" :
   !comparedBom || changes.some(c=>c.field==="presence") ||
   gaps.some(g=>g.reason!=="value-equivalence-unknown") ? "partial" : "checked";
  return {schemaVersion:1,mode:"semantic-diff",source: a.source===b.source?a.source:"mixed",
-  baseSha256:a.sha256,candidateSha256:b.sha256,coverage:{expectedPages,checkedPages,pins:"not-checked",bom},changes,gaps};
+  baseSha256:a.sha256,candidateSha256:b.sha256,coverage:{expectedPages,checkedPages,pins:"not-checked",bom,...(device?{device:device.mode}:{})},changes,gaps:[...gaps,...deviceGaps]};
 }

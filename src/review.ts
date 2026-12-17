@@ -1,6 +1,8 @@
 /** Pure comparison. The CLI validates the JSON schema before calling review. */
 import { bomProjection, compareBom, type Bom, type BomCoverage, type BomPath } from "./bom.ts";
 import { materialFields, replacementDeviceFields, type MaterialEndpoint, type MaterialReplacement, type Policy, type Required, type Target } from "./material-policy.ts";
+import { equivalentValue, isQuantityKind, normalizeQuantity } from "./quantities.ts";
+export { equivalentValue, ohms } from "./quantities.ts";
 type Component = {ref: string; kind: string; value: string; bom?: Bom; device?: {
   name:string|null; deviceUuid:string|null; deviceLibraryUuid:string|null; valuePresent:boolean;
 }};
@@ -18,26 +20,8 @@ type Result = {
   schemaVersion: 1; status: "pass" | "review" | "block";
   coverage: {expectedPages: string[]; comparedPages: string[]; pins: "not-checked"; bom?: BomCoverage};
   evidence: "fixture" | "eda" | "mixed"; findings: Finding[];
+  authorizationPrerequisitesMet?:boolean;
 };
-
-// Canonical coefficient + base-ten exponent; no floats, rounding or tolerance.
-// Require a whole token: never parse just the numeric prefix of "2k ±1%".
-const exponent: Record<string, number> = {"": 0, m: -3, k: 3, K: 3, M: 6, G: 9};
-export function ohms(text: string): string | undefined {
-  const parsed = /^(\d+)(?:\.(\d+))?(?:[ \t]*([mkKMG]))?(?:[ \t]*(?:Ω|Ω|[oO][hH][mM][sS]?))?$/.exec(text.trim());
-  if (!parsed) return undefined;
-  const [, whole, fraction = "", unit = ""] = parsed;
-  const digits = (whole + fraction).replace(/^0+/, "");
-  if (!digits) return "0";
-  let end = digits.length;
-  while (digits[end - 1] === "0") end--;
-  return digits.slice(0, end) + "e" + (exponent[unit] - fraction.length + digits.length - end);
-}
-export function equivalentValue(kind: string, left: string, right: string): boolean | undefined {
-  if (kind !== "resistor") return left === right;
-  const a = ohms(left), b = ohms(right);
-  return a === undefined || b === undefined ? undefined : a === b;
-}
 
 // A duplicate key is ambiguous, never "last entry wins". Map also permits
 // literal identifiers like "__proto__"; tuple keys avoid separator collisions.
@@ -190,7 +174,7 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
           findings.push({...target, type:start === false ? "from-mismatch" : "unknown-quantity",
             severity:"review", before:original.value, ...(current ? {after:current.value} : {}), expected:rule.from,
             message:start === false ? "基线值与授权的起始值不符，请重新确认授权。"
-              : "无法复核授权的起始电阻值，不能据此作违规裁决。"});
+              : "无法复核授权的起始标称值，不能据此作违规裁决。"});
         }
       }
     }
@@ -291,10 +275,10 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
           message:"类型变化后无法按同类器件核对参数。"});
         continue;
       }
-      if (evidence === "eda" && oldPart.kind === "resistor" && (!before.trim() || !after.trim())) {
+      if (evidence === "eda" && isQuantityKind(oldPart.kind) && (!before.trim() || !after.trim())) {
         complete = false;
         findings.push({...diff, type:"missing-value", severity:"review",
-          message:"真实采集未提供电阻值，不能据此证明该字段保持不变。"});
+          message:"真实采集未提供已分类器件的标称值，不能据此证明该字段保持不变。"});
         continue;
       }
       if (equivalentValue(oldPart.kind, before, after) === false && sameBoundPart(oldPart.bom,newPart.bom)) {
@@ -315,21 +299,28 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
         const start = equivalentValue(oldPart.kind, before, rule.from), end = equivalentValue(newPart.kind, after, rule.to);
         if (start === undefined || end === undefined) {
           findings.push({...diff, type:"unknown-quantity", severity:"review", expected:rule.to,
-            message:"无法精确解析必改项的电阻值，不猜测单位。"});
+            message:"无法精确解析必改项的标称值，不猜测单位。"});
         } else {
           findings.push({...diff, type:end ? "target-met" : "target-missed", severity:end ? "info" : "block",
             expected:rule.to, message:end ? "观察值符合指定的前后值。" : "未达到必改目标。"});
         }
       } else if (before !== after) {
         const same = equivalentValue(oldPart.kind, before, after);
+        // Explicitly labeled wrong dimensions on a protected part remain a
+        // definite raw field change; malformed or ambiguous text is only review.
+        const wrongDimension = oldPart.kind!=="resistor" && isQuantityKind(oldPart.kind) &&
+          /(?:[ΩΩω]|ohms?)$/iu.test(after.trim()) &&
+          normalizeQuantity("resistor",after)!==undefined;
         if (same === true) {
-          findings.push({...diff, type:"equivalent", severity:"info", message:"电阻值等价，仅写法变化。"});
+          findings.push({...diff, type:"equivalent", severity:"info", message:"标称值等价，仅写法变化。"});
+        } else if (same === undefined && wrongDimension && !allowed.has(key)) {
+          findings.push({...diff,type:"unauthorized",severity:"block",message:"受保护器件的文字改动明确使用了不匹配的量纲。"});
         } else if (same === undefined) {
           const authorized = allowed.has(key);
           if (authorized) complete = false;
           findings.push({...diff, type:"unknown-quantity", severity:"review",
-            message: authorized ? "该电阻在允许改值清单内，但无法解析前后阻值，不能据此通过验收。"
-              : "受保护电阻的文字改变，无法判明数值是否等价。"});
+            message: authorized ? "该器件在允许改值清单内，但无法解析前后标称值，不能据此通过验收。"
+              : "受保护器件的标称值文字改变，无法判明数值是否等价。"});
         } else if (allowed.has(key)) {
           findings.push({...diff, type:"allowed", severity:"info", message:"该字段在允许改值清单内；未指定目标阻值。"});
         } else {
@@ -352,5 +343,5 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
     "inconsistent-same-digest","unpaired","uncertain-identity","removed","added"]);
   const bom:BomCoverage = !checkBom ? "not-checked" :
     missingBom || !comparedBom || findings.some(f=>bomGaps.has(f.type)) ? "partial" : "checked";
-  return {schemaVersion:1, status, coverage:{expectedPages, comparedPages, pins:"not-checked",bom}, findings, evidence};
+  return {schemaVersion:1, status, coverage:{expectedPages, comparedPages, pins:"not-checked",bom}, findings, evidence, ...(base.schemaVersion===3||candidate.schemaVersion===3?{authorizationPrerequisitesMet:trusted}:{})};
 }
