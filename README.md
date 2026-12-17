@@ -1,8 +1,8 @@
 # 板上有据 · BoardGuard
 
-**V4 Step 2 / 3**　[安装、演示与 CLI 复现](docs/v4-acceptance.md) · [本地扩展](extension/boardguard_v4.0.0.eext) · [Windows 真机记录](evidence/v4-1217/README.md)
+**V4 Step 2 / 3**　[安装、演示与 CLI 复现](docs/v4-acceptance.md) · [本地扩展](extension/boardguard_v4.0.1.eext) · [4.0.1 图形界面验收](evidence/v4-1217/GUI-4.0.1.md) · [4.0.0 历史脚本记录](evidence/v4-1217/README.md)
 
-V4 用 Unique ID 和分体名对照跨页器件，核对完整网表的引脚连接。使用扩展或 `v4-capture`、`v4-review`、`v4-replay`。以下早期版本命令和边界仅适用于相应版本。
+V4 用 Unique ID 和分体名对照跨页器件，核对完整网表的引脚连接。使用扩展或 `v4-capture`、`v4-review`、`v4-replay`。以下早期版本命令和边界仅适用于相应版本。4.1.128 已实测真实扩展导入、面板采集、同会话切工程后恢复约束和跨页定位，并用公开 USB-C 单页工程验证可完成采集、自比较（126 器件 / 472 引脚）。未验证退出重启、4.2 原生停靠和实际重复引脚号。L1 是预检，不与 V4 权威验收比较为「100 倍」；精确换料、RKM 与 DRC 仍使用 V3。
 
 实验性的快速预检、未确认策略模板和独立报告入口见 [快速预检候选说明](docs/accelerated-preview-status.md)。预检不能签核。
 

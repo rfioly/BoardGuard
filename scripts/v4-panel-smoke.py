@@ -7,7 +7,8 @@ import json, os, re, shutil, subprocess, sys, tempfile, zipfile, hashlib
 root = Path(__file__).resolve().parents[1]
 exe = Path(sys.argv[1]).resolve()
 assert exe.name.lower() in ("lceda-pro","lceda-pro.exe")
-bundle = root / "extension/boardguard_v4.0.0.eext"
+version = json.loads((root / "extension/extension.json").read_text(encoding="utf-8-sig"))["version"]
+bundle = root / f"extension/boardguard_v{version}.eext"
 with zipfile.ZipFile(bundle) as z:
     assert z.testzip() is None
     html = z.read("iframe/index.html").decode()
@@ -63,14 +64,14 @@ async function click(id){
  if(get('notice').className==='error')throw Error(id+' '+get('notice').textContent);
 }
 await click('capture');
-get('confirm').checked=true;get('confirm').onchange();
+get('confirm').checked=true;await get('confirm').onchange();
 await click('run');
 const initial=get('summary').className;
 const option=Array.from(get('part').children).find(o=>o.textContent.includes('BoardGuard_R.2'));
 get('part').value=option.value;get('part').onchange();
 get('value').value='2kΩ';get('value').oninput();
 await click('add');
-get('confirm').checked=true;get('confirm').onchange();
+get('confirm').checked=true;await get('confirm').onchange();
 await click('run');
 const status=get('summary').className,coverage=get('coverage').textContent;
 const origin=(await eda.dmt_SelectControl.getCurrentDocumentInfo()).uuid;

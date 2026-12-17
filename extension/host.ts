@@ -1,3 +1,5 @@
+import type { CaptureProgress, StableProgress } from "./scale.ts";
+
 type Target = {page?:string, primitive?:string, uid?:string, slot?:string, ref?:string};
 
 export async function currentPage(host:any) {
@@ -13,12 +15,12 @@ async function checkFocus(host:any, project:string, page:string, tab:string) {
     throw new Error("当前工程或图页已切换，请重新操作。");
 }
 
-export async function captureStable<T extends {project:string}>(host:any, project:string, read:(host:any)=>Promise<T>) {
+export async function captureStable<T extends {project:string}>(host:any, project:string, read:(host:any, progress?:(p:CaptureProgress)=>void)=>Promise<T>, progress?:(p:StableProgress)=>void) {
   const origin = await currentPage(host);
   if (origin.parentProjectUuid !== project) throw new Error("工程已切换，请重新打开验收面板。");
   try {
-    const a = await read(host);
-    const b = await read(host);
+    const a = await read(host, progress && (p=>progress({...p,pass:1})));
+    const b = await read(host, progress && (p=>progress({...p,pass:2})));
     if (a.project !== project || JSON.stringify(a) !== JSON.stringify(b))
       throw new Error("两次读取不一致，请停止编辑、等待同步后重试。");
     return b;

@@ -1,5 +1,6 @@
 import { captureActive, makePolicy, reviewActive, type Snapshot, type Result, type Policy } from "../src/v4-host.ts";
 import { captureStable, currentPage, locate } from "./host.ts";
+import { CLI_REVIEW_FALLBACK, panelStorageRecord, showCaptureProgress } from "./scale.ts";
 
 declare const eda:any;
 const el = (id:string) => document.getElementById(id)!;
@@ -7,9 +8,31 @@ const input = (id:string) => el(id) as HTMLInputElement;
 const button = (id:string) => el(id) as HTMLButtonElement;
 const part = el("part") as HTMLSelectElement;
 const labels = {pass:"范围内通过",block:"拦截",review:"需复核",info:"提示"};
-let project:string, key:string, base:Snapshot, policy:Policy;
-let parts:Snapshot["pages"][number]["parts"];
-let busy = false;
+let project = "";
+let base:Snapshot|undefined, policy:Policy|undefined;
+let parts:Snapshot["pages"][number]["parts"] = [];
+let busy = false, stale = true;
+const configKey = (id:string) => "boardguard-v4-"+id;
+const baseHint = el("base").textContent;
+const captureLabel = button("capture").textContent;
+
+function renderProject() {
+  el("project").textContent = project ? "工程 · "+project.slice(0,12)+(stale ? "（需刷新）" : "") : "未连接工程";
+  el("project").title = project;
+}
+
+async function checkProject() {
+  try {
+    if (!project || (await currentPage(eda)).parentProjectUuid !== project)
+      throw new Error("工程已切换。请先刷新当前工程；旧工程的未保存内容不会带入。");
+  } catch (error) {
+    stale = true;
+    clearReport();
+    renderProject();
+    throw error;
+  }
+}
+
 
 function message(text:string, error=false) {
   el("notice").textContent = text;
@@ -18,13 +41,14 @@ function message(text:string, error=false) {
 
 function update() {
   for (const control of document.querySelectorAll<HTMLInputElement|HTMLButtonElement|HTMLSelectElement>("button,input,select"))
-    control.disabled = busy;
+    control.disabled = busy || stale;
+  button("refresh").disabled = busy;
   const pending = !!part.value || !!input("value").value || input("overwrite").checked;
-  input("confirm").disabled = busy || pending;
-  button("run").disabled = busy || pending || !policy?.confirmed;
-  button("capture").disabled = busy || !project || (!!base && !input("overwrite").checked);
-  button("save").disabled = busy || pending || !policy?.confirmed;
-  button("add").disabled = busy || !part.value;
+  input("confirm").disabled = busy || stale || pending || !policy;
+  button("run").disabled = busy || stale || pending || !policy?.confirmed;
+  button("capture").disabled = busy || stale || !project || (!!base && !input("overwrite").checked);
+  button("save").disabled = busy || stale || pending || !policy?.confirmed;
+  button("add").disabled = busy || stale || !part.value || !policy;
 }
 
 async function work(status:string, action:()=>Promise<void>) {
@@ -42,6 +66,7 @@ function clearReport() {
 }
 
 function edit() {
+  if (!policy) return;
   clearReport();
   policy.confirmed = false;
   input("confirm").checked = false;
@@ -51,23 +76,44 @@ function edit() {
 
 function renderRules() {
   el("rules").replaceChildren();
-  for (const [i,rule] of policy.required.entries()) {
-    const p = parts.find(p=>p.uid === rule.uid && p.slot === rule.slot)!;
+  const contract = policy;
+  if (!contract) return;
+  for (const [i,rule] of contract.required.entries()) {
+    const p = parts.find(p=>p.uid === rule.uid && p.slot === rule.slot);
     const row = document.createElement("div");
     row.className = "row";
     const remove = document.createElement("button");
     remove.textContent = "移除";
-    remove.onclick = ()=>{ policy.required.splice(i,1); edit(); };
-    row.append(p.ref+" "+rule.slot+" · "+rule.from+" → "+rule.to, remove);
+    remove.onclick = ()=>work("正在核对工程…",async()=>{
+      await checkProject();
+      if (policy !== contract || contract.required[i] !== rule) throw new Error("约束已刷新，请重新操作。");
+      contract.required.splice(i,1);
+      edit();
+    });
+    row.append((p?.ref ?? ("未找到器件 "+rule.uid))+" "+rule.slot+" · "+rule.from+" → "+rule.to, remove);
     el("rules").append(row);
   }
   part.replaceChildren(new Option("选择器件…",""));
   parts.forEach((p,i)=>{
-    if (p.attributes?.valuePresent !== false && !policy.required.some(r=>r.uid === p.uid && r.slot === p.slot))
+    if (p.attributes?.valuePresent !== false && !contract.required.some(r=>r.uid === p.uid && r.slot === p.slot))
       part.add(new Option(p.ref+" "+p.slot+" · "+(p.value || "空值")+" · "+p.uid,String(i)));
   });
   input("value").value = "";
   update();
+}
+
+function resetProject(id:string) {
+  project = id;
+  base = policy = undefined;
+  parts = [];
+  clearReport();
+  el("base").textContent = baseHint;
+  button("capture").textContent = captureLabel;
+  el("policy").hidden = el("overwriteRow").hidden = true;
+  input("overwrite").checked = input("confirm").checked = false;
+  el("rules").replaceChildren();
+  part.replaceChildren();
+  input("value").value = "";
 }
 
 function setup(snapshot:Snapshot, contract:Policy) {
@@ -108,7 +154,9 @@ function report(result:Result, candidate:Snapshot) {
       const jump = document.createElement("button");
       jump.textContent = "定位到画布 ↗";
       jump.onclick = ()=>work("核对图元身份…", async()=>{
+        await checkProject();
         await locate(eda,project,f);
+        await checkProject();
         message("已定位到 "+f.ref+" "+f.slot+"。结果为上次验收时的快照。");
       });
       item.append(jump);
@@ -132,43 +180,78 @@ input("overwrite").onchange = part.onchange = input("value").oninput = ()=>{
 };
 button("capture").onclick = ()=>work("双次读取全部图页…",async()=>{
   clearReport();
-  const snapshot = await captureStable(eda,project,captureActive);
+  await checkProject();
+  const snapshot = await captureStable(eda,project,captureActive,p=>message(showCaptureProgress(p)));
+  await checkProject();
   setup(snapshot,makePolicy(snapshot));
   message("基准已采集。请设置验收约定，未保存时请保持面板打开。");
 });
-button("add").onclick = ()=>{
+button("add").onclick = ()=>work("正在核对工程…",async()=>{
+  await checkProject();
   const p = parts[Number(part.value)], to = input("value").value.trim();
+  if (!p || !policy) throw new Error("请先选中可核验的基准器件。");
   if (!to || to === p.value) return message("请输入与原值不同的目标值。",true);
   policy.required.push({uid:p.uid,slot:p.slot,from:p.value,to});
   edit();
-};
-input("confirm").onchange = ()=>{
-  policy.confirmed = input("confirm").checked;
+});
+input("confirm").onchange = ()=>work("正在核对工程…",async()=>{
+  const checked = input("confirm").checked;
+  input("confirm").checked = policy?.confirmed ?? false;
+  await checkProject();
+  if (!policy) throw new Error("请先采集基准。");
+  policy.confirmed = input("confirm").checked = checked;
   clearReport();
   message(policy.confirmed ? "准备就绪。修改设计后，点击一键验收。" : "请核对约定。");
   update();
-};
+});
 button("save").onclick = ()=>work("保存中…",async()=>{
-  const raw = JSON.stringify({base,policy});
+  await checkProject();
+  if (!base || !policy?.confirmed) throw new Error("请先确认当前工程的约束。");
+  const key = configKey(project), raw = panelStorageRecord(JSON.stringify({base,policy}));
   if (!await eda.sys_Storage.setExtensionUserConfig(key,raw) || await eda.sys_Storage.getExtensionUserConfig(key) !== raw)
-    throw new Error("保存或回读失败。请保持面板打开，仍可在本次会话验收。");
+    throw new Error("保存或回读失败。请保持面板打开，仍可在本次会话验收。"+CLI_REVIEW_FALLBACK);
+  await checkProject();
   message("已保存到本工程对应的扩展配置。");
 });
 button("run").onclick = ()=>work("正在双次读取并对照基准…",async()=>{
   clearReport();
-  const candidate = await captureStable(eda,project,captureActive);
+  await checkProject();
+  if (!base || !policy?.confirmed) throw new Error("请先确认当前工程的约束。");
+  const candidate = await captureStable(eda,project,captureActive,p=>message(showCaptureProgress(p)));
+  await checkProject();
   report(reviewActive(base,candidate,policy),candidate);
   message("验收完成 · "+new Date().toLocaleTimeString()+"。继续编辑后请重新验收。");
 });
 
-void work("正在连接工程…",async()=>{
-  project = (await currentPage(eda)).parentProjectUuid;
-  el("project").textContent = "工程 · "+project.slice(0,12);
-  el("project").title = project;
-  key = "boardguard-v4-"+project;
-  const saved = await eda.sys_Storage.getExtensionUserConfig(key);
-  if (!saved) return message("请先采集修改前的基准。");
-  const record = JSON.parse(saved);
+async function refresh() {
+  const id = (await currentPage(eda)).parentProjectUuid;
+  if (project === id && base) {
+    stale = false;
+    renderProject();
+    clearReport();
+    message("已核对当前工程，保留本面板的基准和约束。");
+    return;
+  }
+  // Read the next project's record before binding. If the active project
+  // changes during I/O, keep the old state and disable its actions.
+  const saved = await eda.sys_Storage.getExtensionUserConfig(configKey(id));
+  if ((await currentPage(eda)).parentProjectUuid !== id)
+    throw new Error("刷新期间工程已切换，请重新刷新。");
+  resetProject(id);
+  stale = false;
+  renderProject();
+  if (saved === undefined || saved === null || saved === "") return message("请先采集修改前的基准。");
+  const record = JSON.parse(panelStorageRecord(saved));
   setup(record.base,record.policy);
-  message("已读取保存的基准与约定，请核对后验收。");
-});
+  message("已读取保存的基准和约束。请核对后再验收。");
+}
+
+function reconnect() {
+  return work("正在核对当前工程…",async()=>{
+    stale = true;
+    renderProject();
+    await refresh();
+  });
+}
+button("refresh").onclick = reconnect;
+void reconnect();

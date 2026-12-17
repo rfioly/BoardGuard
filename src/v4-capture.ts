@@ -6,7 +6,7 @@ import { parseStrictJson } from "./strict-json.ts";
  * The CLI sends the stripped function plus its two static dependencies, never
  * user-supplied data or code. Keep Node-specific logic in v4-native.ts.
  */
-export async function captureActive(eda:any):Promise<any> {
+export async function captureActive(eda:any, onProgress?:(p:{page:number,total:number,parts:number})=>void):Promise<any> {
   const id = (x:any) => typeof x === "string" && x.length > 0 && x.length < 256 && x === x.trim() &&
     !/[\p{Cc}\p{Cf}\p{Cs}]/u.test(x) && !/^(?:unknown|undefined|null|n\/?a|未知|未定义|[-?？]+)$/iu.test(x);
   const obj = (x:any) => !!x && typeof x === "object" && !Array.isArray(x);
@@ -57,7 +57,9 @@ export async function captureActive(eda:any):Promise<any> {
   const inventory = new Map<string,{ref:string,slots:Set<string>,numbers:Set<string>}>();
   const refs = new Map<string,string>();
   let first = 0;
+  let readParts = 0;
   for (const [index,page] of pages.entries()) {
+    onProgress?.({page:index+1,total:pages.length,parts:readParts});
     const tab = await eda.dmt_EditorControl.openDocument(page.id);
     if (!id(tab) || await eda.dmt_EditorControl.waitForDocumentReady(tab,12000) !== true)
       throw new Error("无法打开图页");
@@ -143,7 +145,9 @@ export async function captureActive(eda:any):Promise<any> {
       if (!device) issues.add("unbound-device");
       page.parts.push({uid,slot,ref,primitive,device,
         value:valuePresent ? text(props.Value) ?? "" : "",bom,attributes,numbers:numbers.sort(),pins:[]});
+      if (++readParts % 25 === 0) onProgress?.({page:index+1,total:pages.length,parts:readParts});
     }
+    onProgress?.({page:index+1,total:pages.length,parts:readParts});
     // Even a visible sheet frame does not prove the part inventory was complete.
     let ids;
     try { ids = await eda.sch_PrimitiveComponent.getAllPrimitiveId("part",false); } catch {}
