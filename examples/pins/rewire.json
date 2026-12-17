@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "source": "fixture",
+  "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "page": "P1",
+  "complete": true,
+  "components": [
+    {
+      "ref": "R1",
+      "pins": [
+        {
+          "number": "1",
+          "net": null
+        },
+        {
+          "number": "2",
+          "net": "SIG"
+        }
+      ]
+    },
+    {
+      "ref": "R2",
+      "pins": [
+        {
+          "number": "1",
+          "net": null
+        },
+        {
+          "number": "2",
+          "net": "SIG"
+        }
+      ]
+    },
+    {
+      "ref": "R3",
+      "pins": [
+        {
+          "number": "1",
+          "net": null
+        },
+        {
+          "number": "2",
+          "net": "CTRL"
+        }
+      ]
+    },
+    {
+      "ref": "R4",
+      "pins": [
+        {
+          "number": "1",
+          "net": "CTRL"
+        },
+        {
+          "number": "2",
+          "net": null
+        }
+      ]
+    }
+  ]
+}

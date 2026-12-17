@@ -4,12 +4,16 @@ import { review } from "./review.ts";
 import { renderReport } from "./report.ts";
 
 const help = [
+  "node src/cli.ts capture-pins --project project.eprj3 --lceda /absolute/path/lceda-pro --out new-pin-snapshot-dir",
+  "node src/cli.ts check-pins --base base-pins.json --candidate candidate-pins.json --policy pin-policy.json --out new-pin-report-dir",
   "node src/cli.ts capture --project project.eprj3 --lceda /absolute/path/lceda-pro --out new-snapshot-dir",
   "node src/cli.ts review --base base.eprj3 --candidate candidate.eprj3 --policy policy.json --lceda /absolute/path/lceda-pro --out new-report-dir",
   "node src/cli.ts replay --base base.json --candidate candidate.json --policy policy.json --out new-report-dir",
 ].join("\n");
 
 const flags = {
+  "capture-pins": ["--project","--lceda","--out"],
+  "check-pins": ["--base","--candidate","--policy","--out"],
   capture: ["--project","--lceda","--out"],
   review: ["--base","--candidate","--policy","--lceda","--out"],
   replay: ["--base","--candidate","--policy","--out"],
@@ -70,20 +74,43 @@ async function main(argv: string[]) {
   const get = async (p:string) => { const bytes=await readFile(at(p)); assert(bytes.length<=16_000_000,"输入文件超过 16 MB"); return JSON.parse(bytes.toString("utf8").replace(/^\uFEFF/,"")); };
   let base: any, candidate: any, auth: any;
   const out = at("--out");
+  if (mode === "check-pins") {
+    const {compareProtectedPins} = await import("./pins.ts");
+    const {renderPinReport} = await import("./pin-report.ts");
+    [base,candidate,auth] = await Promise.all([get("--base"),get("--candidate"),get("--policy")]);
+    const result = compareProtectedPins(base,candidate,auth);
+    const inputs = {mode,baseSha256:hash(base?.sha256)?base.sha256:null,candidateSha256:hash(candidate?.sha256)?candidate.sha256:null};
+    const html = renderPinReport(result, inputs);
+    await mkdir(out,{recursive:false});
+    await writeFile(join(out,"report.html"),html,{flag:"wx"});
+    await writeFile(join(out,"pin-result.json"),JSON.stringify({...result,inputs},null,2)+"\n",{flag:"wx"});
+    console.log(result.status+" "+join(out,"report.html"));
+    process.exitCode={pass:0,block:1,review:2}[result.status];
+    return;
+  }
   if (mode === "replay") {
     [base,candidate,auth] = await Promise.all([get("--base"),get("--candidate"),get("--policy")]);
   } else {
     if (mode === "review") { auth = await get("--policy"); policy(auth); }
     const exe = at("--lceda");
     assert(isAbsolute(exe) && /^lceda-pro(?:\.exe)?$/i.test(basename(exe)),"请指定官方 lceda-pro 可执行文件的绝对路径");
-    const files = mode === "capture" ? [at("--project")] : [at("--base"),at("--candidate")];
+    const files = mode === "capture" || mode === "capture-pins" ? [at("--project")] : [at("--base"),at("--candidate")];
     const outputParent = await realpath(dirname(resolve(out)));
     for (const file of files) {
       const root = dirname(await realpath(file));
       const trail = relative(root,outputParent);
       assert(isAbsolute(trail) || trail === ".." || trail.startsWith(".."+sep),"输出文件夹不得置于原始工程目录内");
     }
-    const {collectEda} = await import("./eda.ts");
+    const adapter = await import("./eda.ts");
+    if (mode === "capture-pins") {
+      const pinData=await adapter.collectEdaPins(files[0],exe);
+      assert(pinData?.source === "eda" && pinData.complete === true && hash(pinData.sha256),"未获得完整单页 EDA 引脚证据");
+      await mkdir(out,{recursive:false});
+      await writeFile(join(out,"pins.json"),JSON.stringify(pinData,null,2)+"\n",{flag:"wx"});
+      console.log(join(out,"pins.json"));
+      return;
+    }
+    const {collectEda} = adapter;
     base = await collectEda(files[0],exe);
     snapshot(base,"基线");
     assert(base.source === "eda","真实采集未返回 EDA 证据");

@@ -6,6 +6,8 @@ import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
 import { probeCode } from "./eda-probe.ts";
+import { pinProbeCode } from "./eda-pins-probe.ts";
+import { assignedPinIdentifier, pinIdentifier, type PinSnapshot } from "./pins.ts";
 
 type Obj = Record<string, unknown>;
 type Component = {ref: string; kind: string; value: string};
@@ -116,7 +118,10 @@ function projection(data: Obj, manifest: Manifest) {
   return {pages, signature:JSON.stringify(signature.sort())};
 }
 
-async function readCopy(file: string, manifest: Manifest, run: Runner): Promise<Page[]> {
+// Keep the two collectors on the same verified headless session lifecycle.
+async function readCopy<T extends {signature:string}>(
+  file: string, run: Runner, code: string, project: (data: Obj) => T,
+): Promise<T> {
   const state = await call(run, "doctor");
   check(state.connected === true && state.versionMatch === true && state.resultChannel === true &&
     id(state.bridgeVersion), "EDA 未连接、版本不匹配或结果通道未就绪");
@@ -127,11 +132,11 @@ async function readCopy(file: string, manifest: Manifest, run: Runner): Promise<
     /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(session),
     "无法确认临时副本会话归属，未读取或关闭未知会话");
   try {
-    const sample = async () => projection(
-      await call(run, "invoke", "--session", session, "--code", probeCode, "--timeout", "90000"), manifest);
+    const sample = async () => project(
+      await call(run, "invoke", "--session", session, "--code", code, "--timeout", "90000"));
     const first = await sample(), second = await sample();
     check(first.signature === second.signature, "同一工程两次采集结果不一致，拒绝生成快照");
-    return first.pages;
+    return first;
   } finally {
     const closed = await call(run, "session", "close", "--session", session, "--destroy");
     check(closed.sessionId === session && closed.status === "closed" && closed.headless === true,
@@ -158,7 +163,10 @@ async function diskManifest(file: string): Promise<Manifest> {
 }
 
 /** Only the path to the copied project reaches EDA. runner is a test seam. */
-export async function collectEda(projectPath: string, executable: string, runner?: Runner): Promise<Snapshot> {
+async function withCopy<T>(
+  projectPath: string, executable: string, runner: Runner | undefined,
+  inspect: (file:string, manifest:Manifest, sha256:string, run:Runner) => Promise<T>,
+): Promise<T> {
   const run: Runner = runner ?? (async args => {
     check(isAbsolute(executable) && /^lceda-pro(?:\.exe)?$/i.test(basename(executable)), "请指定官方 EDA CLI 绝对路径");
     const {stdout} = await exec(executable, args, {
@@ -182,8 +190,7 @@ export async function collectEda(projectPath: string, executable: string, runner
       const file = join(copy, entry);
       const manifest = await diskManifest(file);
       try {
-        const pages = await readCopy(file, manifest, run);
-        return {schemaVersion:1, source:"eda", sha256, expectedPages:manifest.ids, pages};
+        return await inspect(file, manifest, sha256, run);
       } finally {
         check(sha256 === await tree(root, entry), "采集期间源工程发生变化，本次快照已作废");
       }
@@ -194,4 +201,76 @@ export async function collectEda(projectPath: string, executable: string, runner
     if (e instanceof CaptureError) throw e;
     throw new CaptureError("工程读取、清单解析或临时副本清理失败，请检查格式、权限及文件占用");
   }
+}
+
+export async function collectEda(projectPath: string, executable: string, runner?: Runner): Promise<Snapshot> {
+  return withCopy<Snapshot>(projectPath, executable, runner, async (file, manifest, sha256, run) => {
+    const {pages} = await readCopy(file, run, probeCode, data => projection(data, manifest));
+    return {schemaVersion:1, source:"eda", sha256, expectedPages:manifest.ids, pages};
+  });
+}
+
+// Compare two independent inventories: the live symbol pins and the exported
+// netlist. Two identical but incomplete netlists alone are not proof of coverage.
+function pinProjection(data: Obj, manifest: Manifest) {
+  const live = projection(data, manifest);
+  check(Array.isArray(data.pages) && data.pages.length === 1 && pinIdentifier(live.pages[0].id),
+    "仅能核验单页原理图引脚");
+  const expected = new Map<string,Set<string>>();
+  const owners = new Map<string,string>();
+  for (const {ref, uid, pinNumbers} of data.pages[0].parts) {
+    check(assignedPinIdentifier(ref) && !expected.has(ref), "器件位号不明或重复");
+    check(id(uid) && !owners.has(uid), "器件唯一标识缺失或重复");
+    owners.set(uid, ref);
+    check(Array.isArray(pinNumbers) && pinNumbers.length && pinNumbers.every(assignedPinIdentifier) &&
+      new Set(pinNumbers).size === pinNumbers.length, "原理图引脚号缺失或重复");
+    expected.set(ref, new Set(pinNumbers));
+  }
+
+  check(typeof data.netlist === "string", "网表不是 JSON 文本");
+  let netlist: unknown;
+  try { netlist = JSON.parse(data.netlist); }
+  catch { throw new CaptureError("网表不是有效的 JSON"); }
+  check(object(netlist) && netlist.projectId === data.project && object(netlist.components),
+    "无法确认网表工程或器件清单");
+  const components: PinSnapshot["components"] = [];
+  const identities: string[] = [];
+  for (const [uid, part] of Object.entries(netlist.components)) {
+    check(id(uid) && object(part) && object(part.props) && object(part.pinInfoMap), "无法识别网表器件结构");
+    const ref = part.props.Designator;
+    check(assignedPinIdentifier(ref) && expected.has(ref) && owners.get(uid) === ref, "网表位号重复或与原理图不一致");
+    const remaining = expected.get(ref)!;
+    expected.delete(ref);
+    identities.push(JSON.stringify([uid,ref]));
+    const pins: PinSnapshot["components"][number]["pins"] = [];
+    for (const [number, pin] of Object.entries(part.pinInfoMap)) {
+      check(object(pin) && number === pin.number && remaining.delete(number),
+        "网表引脚重复或与原理图不一致");
+      if (pin.props !== undefined) {
+        check(object(pin.props) && (!Object.hasOwn(pin.props,"Pin Number") || pin.props["Pin Number"] === number),
+          "网表引脚编号冲突");
+      }
+      // In 4.1.128 an unattached pin exports net:"". A connected *unlabeled*
+      // wire still exports an identifier. Never infer this from noConnected,
+      // missing fields, null, whitespace, wire labels or the pin name.
+      const net = pin.net;
+      check(Object.hasOwn(pin,"net") && (net === "" || pinIdentifier(net)), "网表缺少有效的引脚网络观测");
+      pins.push({number,net:net === "" ? null : net});
+    }
+    check(remaining.size === 0, "网表未覆盖器件全部引脚");
+    pins.sort((a,b) => compare(a.number,b.number));
+    components.push({ref,pins});
+  }
+  check(expected.size === 0, "网表未覆盖图页全部器件");
+  components.sort((a,b) => compare(a.ref,b.ref));
+  return {components, signature:JSON.stringify([live.signature,identities.sort(),components])};
+}
+
+/** Opt-in, single-page pin capture. No change to the Value snapshot schema. */
+export async function collectEdaPins(projectPath: string, executable: string, runner?: Runner): Promise<PinSnapshot> {
+  return withCopy<PinSnapshot>(projectPath, executable, runner, async (file, manifest, sha256, run) => {
+    check(manifest.ids.length === 1, "引脚采集仅支持单页原理图，多页工程请人工复核");
+    const {components} = await readCopy(file, run, pinProbeCode, data => pinProjection(data, manifest));
+    return {schemaVersion:1, source:"eda", sha256, page:manifest.ids[0], complete:true, components};
+  });
 }

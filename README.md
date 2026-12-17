@@ -39,6 +39,10 @@ node src/cli.ts review --base .\baseline\Example.eprj3 --candidate .\candidate\E
 
 在 `capture-baseline/snapshot.json` 找到基线 `sha256`、图页 ID 和器件位号，核对后填入授权。给不同基线设置的授权不能复用。采集失败须单独显示为执行错误，不以旧快照代替。报告仅覆盖位号与明确读取的器件 `Value`，不能当作全量器件属性、PCB、连线或 DRC 审查。
 
+## 单页引脚审查
+
+另见[单页引脚审查](docs/pins-v1.md)。它和器件改值审查是不同的范围，默认不会替你检查引脚。
+
 ## 当前边界
 - 这是开发版，不是赛事交付候选。真机版本、样例与未测项以 `docs/real-eda-check.md` 为准。
 - 支持图页范围内的器件身份、增删和参数核对。遇到缺页、身份不确定或基线摘要不匹配，不自动放行。报告的“通过”不表示整板 DRC、连线或生产安全通过。
