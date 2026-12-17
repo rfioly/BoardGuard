@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "mode": "eco-extract",
+  "baseSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "requestSha256": "4bcf49cc8903337cb42b0e1dc49ab37d0febc2062277573e56c270bd3d3e0180",
+  "edits": [
+    {
+      "page": "P1",
+      "ref": {
+        "start": 30,
+        "end": 32,
+        "text": "R1"
+      },
+      "to": {
+        "start": 38,
+        "end": 42,
+        "text": "2 kΩ"
+      },
+      "pageAnchor": {
+        "start": 24,
+        "end": 26,
+        "text": "P1"
+      }
+    }
+  ],
+  "questions": []
+}
