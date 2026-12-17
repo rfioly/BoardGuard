@@ -5,6 +5,8 @@ import { review } from "./review.ts";
 import { renderReport } from "./report.ts";
 import { diffSnapshots } from "./diff.ts";
 
+import { isBom } from "./bom.ts";
+
 const help = [
   "node src/cli.ts drc --project X.eprj3 --lceda ABS_EXE --out NEW_DIR",
   "node src/cli.ts model-input --base base.json --request request.txt --out NEW_DIR",
@@ -45,13 +47,14 @@ function arr(x: unknown, label: string): unknown[] {
 }
 function snapshot(x: unknown, label: string): void {
   const s = obj(x, ["schemaVersion","source","sha256","expectedPages","pages"], label);
-  assert(s.schemaVersion === 1 && (s.source === "fixture" || s.source === "eda") && hash(s.sha256), label + "：版本、来源或摘要不合法");
+  assert((s.schemaVersion === 1 || s.schemaVersion === 2) && (s.source === "fixture" || s.source === "eda") && hash(s.sha256), label + "：版本、来源或摘要不合法");
   assert(arr(s.expectedPages,label+".expectedPages").every(id), label + "：图页清单不合法");
   for (const x of arr(s.pages,label+".pages")) {
     const p = obj(x,["id","components"],"图页");
     assert(id(p.id),"图页 ID 不合法");
     for (const y of arr(p.components,"components")) {
-      const c = obj(y,["ref","kind","value"],"器件");
+      const c = obj(y,s.schemaVersion === 2 ? ["ref","kind","value","bom"] : ["ref","kind","value"],"器件");
+      if (s.schemaVersion === 2) assert(isBom(c.bom),"器件 BOM 字段缺失、类型错误或包含未知字段");
       assert(id(c.ref) && id(c.kind) && typeof c.value === "string" && c.value.length <= 2048, "器件位号、类型或参数不合法");
     }
   }

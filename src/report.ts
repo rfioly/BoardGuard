@@ -14,6 +14,11 @@ const sources = {
   eda: "EDA 快照 · 来源由输入声明，未在线核验",
   mixed: "混合来源 · 含模拟样例，非完整 EDA 实测",
 };
+const bomScopes = {
+  "not-checked":"未检查 BOM：两份旧版快照不含这些字段。请重新采集以核对 BOM。",
+  partial:"BOM 证据不全，不能确认全部配对器件的五项属性。",
+  checked:"已核对配对器件的五项 BOM 属性：是否加入 BOM、制造商及编号、供应商及编号。",
+};
 const levels = { block: "拦截", review: "待复核", info: "记录" };
 
 function escape(text: string): string {
@@ -46,15 +51,15 @@ function pages(ids: string[]) {
 
 export function renderReport(result: Result, options: {live?: boolean; digests?: [string,string]} = {}): string {
   const { status, evidence, findings, coverage } = result;
-  const { expectedPages, comparedPages } = coverage;
+  const { expectedPages, comparedPages, bom = "not-checked" } = coverage;
   const seen = new Set(comparedPages);
   const missing = expectedPages.filter(page => !seen.has(page));
   const order = ["block", "review", "info"] as const;
   // Never render a misleading success if the upstream contract changes.
   if (result.schemaVersion !== 1 || coverage.pins !== "not-checked" ||
-      !Object.hasOwn(verdict, status) || !Object.hasOwn(sources, evidence) ||
+      !Object.hasOwn(bomScopes, bom) || !Object.hasOwn(verdict, status) || !Object.hasOwn(sources, evidence) ||
       findings.some(f => !Object.hasOwn(levels, f.severity)) ||
-      (status === "pass" && (!expectedPages.length || missing.length ||
+      (status === "pass" && (bom === "partial" || !expectedPages.length || missing.length ||
         findings.some(f => f.severity !== "info")))) {
     throw new Error("审查结果与报告格式不一致");
   }
@@ -114,6 +119,7 @@ footer{margin-top:20px}
   ${!expectedPages.length ? "<p><strong>未提供预期图页清单。</strong></p>" : ""}
   ${missing.length ? "<p><strong>未比对图页：</strong>" + pages(missing) + "（不视为器件删除）</p>" : ""}
   ${options.digests?.every(x=>/^[a-f0-9]{64}$/.test(x)) ? "<details><summary>本报告对应的两个工程摘要</summary><p>基线 <code>" + options.digests[0] + "</code></p><p>候选 <code>" + options.digests[1] + "</code></p><p>只代表采集时这一对版本，不随文件后来改动更新。</p></details>" : ""}
+  <p class="scope"><strong>${bomScopes[bom]}</strong>不等同于导出的生产物料清单。</p>
   <p class="scope">范围：器件增删、类型与参数值。<strong>未检查引脚和网络连接。</strong>本报告不能替代电气规则检查。</p>
 </section>
 <h2>验收明细</h2>

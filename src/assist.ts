@@ -4,6 +4,8 @@ import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { ohms, type review } from "./review.ts";
 
+import { isBom } from "./bom.ts";
+
 type Snapshot = Parameters<typeof review>[0];
 type Policy = Parameters<typeof review>[2];
 type Change = Policy["required"][number];
@@ -29,7 +31,7 @@ function text(x: unknown, length = 255): x is string {
 }
 function baseline(x: unknown): Snapshot {
   exact(x, ["schemaVersion","source","sha256","expectedPages","pages"]);
-  check(x.schemaVersion === 1 && (x.source === "fixture" || x.source === "eda")
+  check((x.schemaVersion === 1 || x.schemaVersion === 2) && (x.source === "fixture" || x.source === "eda")
     && typeof x.sha256 === "string" && /^[0-9a-f]{64}$/.test(x.sha256)
     && Array.isArray(x.expectedPages) && x.expectedPages.every(p => text(p))
     && Array.isArray(x.pages), "基线格式错误");
@@ -37,7 +39,8 @@ function baseline(x: unknown): Snapshot {
     exact(page, ["id","components"]);
     check(text(page.id) && Array.isArray(page.components), "基线图页格式错误");
     for (const c of page.components) {
-      exact(c, ["ref","kind","value"]);
+      exact(c, x.schemaVersion === 2 ? ["ref","kind","value","bom"] : ["ref","kind","value"]);
+      if (x.schemaVersion === 2) check(isBom(c.bom), "基线 BOM 字段格式错误");
       check(text(c.ref) && text(c.kind) && typeof c.value === "string" && c.value.length <= 2048,
         "基线器件格式错误");
     }

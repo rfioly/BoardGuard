@@ -3,6 +3,8 @@
  * designator, policy or any other user or project data here.
  *
  * Project.data may contain BOTH boards and standalone schematics.
+ * https://prodocs.lceda.cn/cn/api/reference/pro-api.isch_primitivecomponent.html
+ * https://prodocs.lceda.cn/cn/api/reference/pro-api.isch_primitivecomponent.getstate_addintobom.html
  * https://prodocs.lceda.cn/cn/api/reference/pro-api.idmt_projectitem.html
  * https://prodocs.lceda.cn/cn/api/reference/pro-api.esch_primitivecomponenttype.html
  * https://prodocs.lceda.cn/cn/api/reference/pro-api.sch_document.waitforalldocsconsistent.html
@@ -39,6 +41,26 @@ const assertFocus = async (uuid,tab) => {
   if (doc.tabId && doc.tabId !== tab) fail('tab');
 };
 const marks = new Set(['diffPairsFlag','sheet','netflag','netport','nonElectrical_symbol','offPageConnector','short_symbol']);
+// Only the five documented getters are consulted. Never use truthiness:
+// false explicitly excludes a part; null means the field was not observed.
+// Optional native text getters on blank components can return '' or undefined.
+const readBom = c => {
+  const read = (get,flag=false) => {
+    try {
+      const v = get();
+      if (flag) return typeof v === 'boolean' ? v : null;
+      if (v === undefined) return '';
+      return typeof v === 'string' && v.length <= 2048 ? v : null;
+    } catch { return null; }
+  };
+  return {
+    addIntoBom:read(()=>c.getState_AddIntoBom(),true),
+    manufacturer:read(()=>c.getState_Manufacturer()),
+    manufacturerId:read(()=>c.getState_ManufacturerId()),
+    supplier:read(()=>c.getState_Supplier()),
+    supplierId:read(()=>c.getState_SupplierId())
+  };
+};
 const pages = [];
 for (const uuid of expectedPages.sort()) {
   const tab = await eda.dmt_EditorControl.openDocument(uuid);
@@ -59,7 +81,7 @@ for (const uuid of expectedPages.sort()) {
     if (!props || typeof props !== 'object' || Array.isArray(props)) fail('property map');
     const value = Object.hasOwn(props,'Value') ? props.Value : '';
     if (typeof value !== 'string') fail('Value');
-    parts.push({ref:c.getState_Designator(), primitive:c.getState_PrimitiveId(), value});
+    parts.push({ref:c.getState_Designator(), primitive:c.getState_PrimitiveId(), value, bom:readBom(c)});
   }
   pages.push({id:uuid, schematic:owners.get(uuid), total:primitives.length, skipped, parts});
 }

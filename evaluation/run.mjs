@@ -30,7 +30,7 @@ function validate(result,t,mode,dir,exit) {
   assert.equal(result.inputs.candidateSha256,digest(join(dir,'source-b.json')));
   if (!pins) {
     assert.deepEqual(order(result.findings.map(strip)),order(t.findings));
-    assert.deepEqual(result.coverage,{expectedPages:[t.page],comparedPages:t.value==='review'?[]:[t.page],pins:'not-checked'});
+    assert.deepEqual(result.coverage,{expectedPages:[t.page],comparedPages:t.value==='review'?[]:[t.page],pins:'not-checked',bom:'not-checked'});
   } else if (t.pin === 'review') {
     assert.deepEqual(result.coverage,{requested:1,checked:0});
     assert.deepEqual(result.findings.map(strip),[{code:t.pins.code,severity:'review'}]);
@@ -66,7 +66,7 @@ function verifyDiff(diff,t,inputs) {
   assert.deepEqual(diff,{
     schemaVersion:1,mode:'semantic-diff',source:'fixture',
     baseSha256:inputs.baseSha256,candidateSha256:inputs.candidateSha256,
-    coverage:{expectedPages:[t.page],checkedPages:gaps.length?[]:[t.page],pins:'not-checked'},
+    coverage:{expectedPages:[t.page],checkedPages:gaps.length?[]:[t.page],pins:'not-checked',bom:'not-checked'},
     changes,gaps,
   });
 }

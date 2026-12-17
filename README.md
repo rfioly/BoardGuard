@@ -2,6 +2,34 @@
 
 BoardGuard 不是替代嘉立创 EDA 原生差异查看。它把原理图的变更和这次批准的目标、限制逐项对照：R1 达标不表示其他器件也可以随意改。审查程序不改原理图，不依赖模型。
 
+#嘉立创EDA AI生态热身赛
+
+## 目标验收表（按当前执行计划，非立项回执原文）
+
+| 目标 | 可复核结果 | 边界 |
+| --- | --- | --- |
+| G1 工程语义差异 | [双页参数](examples/eda-original/CASE-MATRIX.md)有改值与漏页对照；[单页引脚](docs/pins-v1.md)区分纯改名和同名改接。另有[五项 BOM 属性检查](docs/bom-scope.md)。 | 引脚为独立审查；旧版归档无 BOM 数据。 |
+| G2 授权与意图 | [同一候选换预设授权](evidence/windows-v2/README.md)：P 拦截，Q 通过；同一份参数差异，不同验收目标。歧义授权 JSON 拒绝读取。 | 两份测试授权不等于用户对真实改版的批准。 |
+| G3 风险检查 | 缺页待复核；[原理图 DRC](evidence/windows-v2/README.md)确实运行并返回 3 条问题。 | DRC 严格检查未通过；不判断 PCB 或量产安全。 |
+| G4 回归报告 | T1-P 拦截，修正候选后 T3-P 通过；六条快照回放有逐案 HTML 和 JSON。 | [合成评测](evaluation/README.md)不等于独立工程盲测；没有真人节时结论。 |
+| G5 模型辅助 | [外部模型输出导入](evidence/model-20261217/README.md)：一条待人工确认，两条需澄清。 | 未直连厂商 API，未主张兼容性加分。 |
+
+## 用实机留档复跑，再打开 16:9 对照页
+
+安装 Node.js 24，解压源码后在仓库根目录执行。下列命令使用 PowerShell，只读取仓库中的已归档快照，不启动 EDA 或模型。每次使用新目录，避免覆盖旧报告。
+
+```powershell
+$run = Join-Path ([IO.Path]::GetTempPath()) ('BoardGuard-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $run -ErrorAction Stop | Out-Null
+Expand-Archive -LiteralPath .\evidence\windows-v2\BoardGuard-Value-Evidence-v2.zip -DestinationPath "$run\input" -ErrorAction Stop
+node evidence/windows-v2/replay-frozen.mjs "$run\input" "$run\output"
+if ($LASTEXITCODE -ne 0) { throw '归档复验未通过' }
+node evidence/windows-v2/showcase.mjs "$run\output"
+if ($LASTEXITCODE -ne 0) { throw '演示页未生成，请检查本轮证据' }
+```
+
+打开命令打印的 `showcase.html`。上半页对照授权，向下滚动可分别打开 6 份原始报告、差异及判定。T1-P 与 T1-Q 用同一候选，修正看 T3-P。T4 为人工缺页。复制对照页时请保留同目录的报告夹与 `replay-proof.json`，不要单独移动 HTML。如要验证真实采集，请使用[独立样例工程](examples/eda-original/CASE-MATRIX.md)另跑，不把离线回放当实机演示。
+
 ## 快速验证（合成快照）
 
 需要 Node.js 24。无需 npm install。在仓库根目录运行：
@@ -37,7 +65,7 @@ node src/cli.ts capture --project .\baseline\Example.eprj3 --lceda $eda --out .\
 node src/cli.ts review --base .\baseline\Example.eprj3 --candidate .\candidate\Example.eprj3 --policy .\policy.json --lceda $eda --out .\live-review
 ```
 
-在 `capture-baseline/snapshot.json` 找到基线 `sha256`、图页 ID 和器件位号，核对后填入授权。给不同基线设置的授权不能复用。采集失败须单独显示为执行错误，不以旧快照代替。报告仅覆盖位号与明确读取的器件 `Value`，不能当作全量器件属性、PCB、连线或 DRC 审查。
+在 `capture-baseline/snapshot.json` 找到基线 `sha256`、图页 ID 和器件位号，核对后填入授权。给不同基线设置的授权不能复用。采集失败须单独显示为执行错误，不以旧快照代替。报告覆盖位号、明确读取的器件 `Value` 和[五项原理图 BOM 属性](docs/bom-scope.md)，不是全量属性、生产 BOM、PCB 或连线检查。历史 V1 快照报告会明确标为未检查 BOM。重复 JSON 字段直接报错，退出 3，不创建验收报告。
 
 ## 单页引脚审查
 

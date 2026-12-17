@@ -1,10 +1,11 @@
 import { equivalentValue } from "./review.ts";
 
-type Part = {ref:string,kind:string,value:string};
+import { bomProjection, compareBom, type Bom, type BomPath, type BomCoverage } from "./bom.ts";
+type Part = {ref:string,kind:string,value:string,bom?:Bom};
 type Page = {id:string,components:Part[]};
-type Snap = {source:"eda"|"fixture",sha256:string,expectedPages:string[],pages:Page[]};
-type Change = {page:string,ref:string,field:"presence"|"kind"|"value",change:string,before?:string,after?:string};
-type Gap = {page?:string,ref?:string,reason:string};
+type Snap = {schemaVersion:1|2,source:"eda"|"fixture",sha256:string,expectedPages:string[],pages:Page[]};
+type Change = {page:string,ref:string,field:"presence"|"kind"|"value"|BomPath,change:string,before?:string,after?:string};
+type Gap = {page?:string,ref?:string,field?:BomPath,reason:string};
 const grouped=(parts:Part[])=>{
  const m=new Map<string,Part[]>();
  for(const p of parts){const old=m.get(p.ref);if(old)old.push(p);else m.set(p.ref,[p]);}
@@ -13,7 +14,7 @@ const grouped=(parts:Part[])=>{
 const duplicates=(xs:string[])=>new Set(xs).size !== xs.length;
 const union=(a:string[],b:string[])=>[...new Set([...a,...b])].sort();
 const sorted=(s:Snap)=> JSON.stringify([s.expectedPages.toSorted(),s.pages.map(p=>JSON.stringify(
-  [p.id,p.components.map(c=>JSON.stringify([c.ref,c.kind,c.value])).sort()])).sort()]);
+  [p.id,p.components.map(c=>JSON.stringify([c.ref,c.kind,c.value,bomProjection(c.bom)])).sort()])).sort()]);
 
 /** Independent semantic diff. Caller must validate snapshot structure. Policy isn't an input. */
 export function diffSnapshots(a:Snap,b:Snap){
@@ -21,6 +22,9 @@ export function diffSnapshots(a:Snap,b:Snap){
  const gaps:Gap[]=[];
  const checkedPages:string[]=[];
  const expectedPages=union(a.expectedPages,b.expectedPages);
+ const checkBom = a.schemaVersion===2 || b.schemaVersion===2;
+ let comparedBom=0;
+ if (a.schemaVersion!==b.schemaVersion) gaps.push({reason:"bom-snapshot-version"});
  if (a.source!==b.source) gaps.push({reason:"mixed-source"});
  if (a.source==="eda" && b.source==="eda" && a.sha256===b.sha256 && sorted(a)!==sorted(b)) gaps.push({reason:"same-digest-different-read"});
  if (!expectedPages.length) gaps.push({reason:"no-page-manifest"});
@@ -43,6 +47,12 @@ export function diffSnapshots(a:Snap,b:Snap){
    if (!old || !next){
     changes.push({page,ref,field:"presence",change:old?"removed":"added",...(old?{before:old.kind}:{after:next.kind})}); continue;
    }
+   if (checkBom) {
+    const result=compareBom(old.bom,next.bom);
+    comparedBom++;
+    for (const {field} of result.gaps) gaps.push({page,ref,field,reason:"bom-unavailable"});
+    for (const {field,before,after} of result.changes) changes.push({page,ref,field,before,after,change:"modified"});
+   }
    if (old.kind!==next.kind) changes.push({page,ref,field:"kind",change:"modified",before:old.kind,after:next.kind});
    if (old.value!==next.value) {
     const equal=old.kind===next.kind ? equivalentValue(old.kind,old.value,next.value) : undefined;
@@ -51,6 +61,9 @@ export function diffSnapshots(a:Snap,b:Snap){
    }
   }
  }
+ const bom:BomCoverage = !checkBom ? "not-checked" :
+  !comparedBom || changes.some(c=>c.field==="presence") ||
+  gaps.some(g=>g.reason!=="value-equivalence-unknown") ? "partial" : "checked";
  return {schemaVersion:1,mode:"semantic-diff",source: a.source===b.source?a.source:"mixed",
-  baseSha256:a.sha256,candidateSha256:b.sha256,coverage:{expectedPages,checkedPages,pins:"not-checked"},changes,gaps};
+  baseSha256:a.sha256,candidateSha256:b.sha256,coverage:{expectedPages,checkedPages,pins:"not-checked",bom},changes,gaps};
 }

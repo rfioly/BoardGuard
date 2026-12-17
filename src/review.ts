@@ -1,8 +1,9 @@
-/** Pure v1 comparison. The CLI validates the JSON schema before calling review. */
-type Component = {ref: string; kind: string; value: string};
+/** Pure comparison. The CLI validates the JSON schema before calling review. */
+import { bomProjection, compareBom, type Bom, type BomCoverage } from "./bom.ts";
+type Component = {ref: string; kind: string; value: string; bom?: Bom};
 type Page = {id: string; components: Component[]};
 type Snapshot = {
-  schemaVersion: 1; source: "fixture" | "eda"; sha256: string;
+  schemaVersion: 1 | 2; source: "fixture" | "eda"; sha256: string;
   expectedPages: string[]; pages: Page[];
 };
 type Target = {page: string; ref: string; field: "value"};
@@ -18,7 +19,7 @@ type Finding = {
 };
 type Result = {
   schemaVersion: 1; status: "pass" | "review" | "block";
-  coverage: {expectedPages: string[]; comparedPages: string[]; pins: "not-checked"};
+  coverage: {expectedPages: string[]; comparedPages: string[]; pins: "not-checked"; bom?: BomCoverage};
   evidence: "fixture" | "eda" | "mixed"; findings: Finding[];
 };
 
@@ -62,14 +63,21 @@ function ambiguous(parts: Map<string, Component | null>) {
 function canonicalProjection(snapshot: Snapshot): string {
   const rows = snapshot.pages.map(page => JSON.stringify([
     page.id,
-    page.components.map(c => JSON.stringify([c.ref,c.kind,c.value])).sort(),
+    page.components.map(c => JSON.stringify([c.ref,c.kind,c.value,bomProjection(c.bom)])).sort(),
   ])).sort();
   return JSON.stringify([[...snapshot.expectedPages].sort(), rows]);
 }
 
 export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Result {
+  const checkBom = base.schemaVersion === 2 || candidate.schemaVersion === 2;
+  let comparedBom = 0, missingBom = false;
   const evidence = base.source === candidate.source ? base.source : "mixed";
   const findings: Finding[] = [];
+  if (base.schemaVersion !== candidate.schemaVersion) {
+    missingBom = true;
+    findings.push({type:"bom-snapshot-version",severity:"review",
+      message:"一侧为不含 BOM 观测的旧版快照，请用同一版本重新采集。"});
+  }
   const required = index<Required>(policy.required, targetKey);
   const allowed = new Set(policy.allow.map(targetKey));
   const rules = new Map<string, Set<string>>();
@@ -182,6 +190,24 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
           message:oldPart ? "候选版本删除了器件，改值授权不包含删除。" : "候选版本新增了器件，改值授权不包含新增。"});
         continue;
       }
+      // Authorization only covers Value. Even an explicit Value allowance
+      // must never permit a BOM flag, supplier or part-number change.
+      if (checkBom) {
+        const {changes,gaps} = compareBom(oldPart.bom,newPart.bom);
+        comparedBom++;
+        for (const {label,...item} of gaps) {
+          missingBom = true;
+          complete = false;
+          findings.push({type:"bom-unavailable",severity:"review",page,ref,...item,
+            message:"无法核实 BOM 字段「"+label+"」，不能视作未变。"});
+        }
+        for (const {label,...item} of changes) {
+          findings.push({type:"bom-changed",severity:"block",page,ref,...item,
+            message:item.field === "bom.addIntoBom"
+              ? (item.after === "true" ? "器件改为加入 BOM，改值授权不包含此项。" : "器件改为不加入 BOM，改值授权不包含此项。")
+              : "BOM 字段「"+label+"」变化，改值授权不包含此项。"});
+        }
+      }
       const before = oldPart.value, after = newPart.value;
       const diff = {...target, before, after};
       if (oldPart.kind !== newPart.kind) {
@@ -229,5 +255,11 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
   }
   const status = findings.some(f => f.severity === "block") ? "block"
     : findings.some(f => f.severity === "review") ? "review" : "pass";
-  return {schemaVersion:1, status, coverage:{expectedPages, comparedPages, pins:"not-checked"}, findings, evidence};
+  // A presence change blocks independently, but that component has no
+  // counterpart on which to check BOM. A Value-only gap is not a BOM gap.
+  const bomGaps = new Set(["duplicate-page","page-scope","missing-page","empty-page","mixed-source",
+    "inconsistent-same-digest","unpaired","uncertain-identity","removed","added"]);
+  const bom:BomCoverage = !checkBom ? "not-checked" :
+    missingBom || !comparedBom || findings.some(f=>bomGaps.has(f.type)) ? "partial" : "checked";
+  return {schemaVersion:1, status, coverage:{expectedPages, comparedPages, pins:"not-checked",bom}, findings, evidence};
 }

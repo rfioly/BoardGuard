@@ -62,6 +62,11 @@ async function probe(values:string[], fault="") {
       read = true;
       const part = {
         getState_ComponentType:() => "part",
+        getState_AddIntoBom:() => fault === "bom-unknown" ? undefined : fault !== "bom-off",
+        getState_Manufacturer:() => fault === "missing-getter" ? (()=>{throw new Error("absent");})() : "",
+        getState_ManufacturerId:() => undefined,
+        getState_Supplier:() => "",
+        getState_SupplierId:() => "C123",
         getState_PrimitiveId:() => fault === "no-id" ? "" : "e"+active,
         getState_Designator:() => fault === "no-ref" ? "" : "R"+(page()+1),
         getState_OtherProperty:() => fault === "no-map" ? undefined : {Value:values[page()]},
@@ -102,6 +107,8 @@ function simulated(w:ReturnType<typeof workspace>, fault="", values=["1kΩ","10k
       assert.equal(arg("--code"),probeCode);
       const result = await probe(parts,fault);
       if (fault === "bad-total") result.pages[0].total++;
+      if (fault === "inconsistent-bom" && reads === 2) result.pages[1].parts[0].bom.addIntoBom = false;
+      if (fault === "missing-bom") delete result.pages[0].parts[0].bom;
       value = result;
       if (fault === "stale-result" && reads === 2) return JSON.stringify({ok:false,value});
     } else if (args[0] === "session") {
@@ -142,7 +149,15 @@ for (const fault of ["garbage","bad-bridge","no-channel","disconnected","foreign
   });
 }
 
-for (const fault of ["not-ready","inconsistent-doc","wrong-project","wrong-owner","stale-tab","focus-loss","no-ref","no-id","no-map",
+test("simulated native BOM access: distinguish explicit false, blank optional text and unobservable", async t => {
+  const w = workspace(t);
+  const capture = async (fault:string) => (await simulated(w,fault).capture()).pages[0].components[0].bom;
+  assert.deepEqual(await capture("bom-off"),{addIntoBom:false,manufacturer:"",manufacturerId:"",supplier:"",supplierId:"C123"});
+  assert.equal((await capture("bom-unknown"))?.addIntoBom,null);
+  assert.equal((await capture("missing-getter"))?.manufacturer,null);
+});
+
+for (const fault of ["inconsistent-bom","missing-bom","not-ready","inconsistent-doc","wrong-project","wrong-owner","stale-tab","focus-loss","no-ref","no-id","no-map",
                      "duplicate-id","unknown-type","bad-total","omit-page","source-race","inconsistent",
                      "stale-result","not-closed","close-mismatch"]) {
   test("simulated EDA: reject "+fault+" and close only the owned session", async t => {

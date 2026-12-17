@@ -10,12 +10,14 @@ import { probeCode } from "./eda-probe.ts";
 import { pinProbeCode } from "./eda-pins-probe.ts";
 import { assignedPinIdentifier, pinIdentifier, type PinSnapshot } from "./pins.ts";
 
+import { isBom, bomProjection, type Bom } from "./bom.ts";
+
 type Obj = Record<string, unknown>;
-type Component = {ref: string; kind: string; value: string};
+type Component = {ref: string; kind: string; value: string; bom?: Bom};
 type Page = {id: string; components: Component[]};
 type Manifest = { ids: string[]; owners: Map<string,string> };
 type Snapshot = {
-  schemaVersion: 1; source: "eda"; sha256: string; expectedPages: string[]; pages: Page[];
+  schemaVersion: 2; source: "eda"; sha256: string; expectedPages: string[]; pages: Page[];
 };
 type Runner = (args: string[]) => Promise<string>;
 const exec = promisify(execFile);
@@ -85,7 +87,7 @@ async function call(run: Runner, ...args: string[]): Promise<Obj> {
   return response.value;
 }
 
-function projection(data: Obj, manifest: Manifest) {
+function projection(data: Obj, manifest: Manifest, collectBom = false) {
   check(id(data.project) && Array.isArray(data.expectedPages) && data.expectedPages.every(id) &&
     JSON.stringify([...data.expectedPages].sort()) === JSON.stringify(manifest.ids), "打开的工程与磁盘图页清单不一致");
   check(Array.isArray(data.pages) && data.pages.length === manifest.ids.length, "图页读取不完整");
@@ -107,8 +109,11 @@ function projection(data: Obj, manifest: Manifest) {
       // A naming convention, not library/device validation. Never infer Value
       // from a displayed name, model, footprint, BOM or arbitrary properties.
       const kind = /^R\d+$/i.test(ref) ? "resistor" : "part";
-      components.push({ref, kind, value});
-      rows.push(JSON.stringify([part.primitive, ref, value]));
+      // Pins and DRC share the inventory probe, not the BOM decision.
+      if (collectBom) check(isBom(part.bom), "器件 BOM 观测结构不完整");
+      const bom = collectBom ? part.bom as Bom : undefined;
+      components.push({ref, kind, value, ...(bom ? {bom} : {})});
+      rows.push(JSON.stringify([part.primitive, ref, value, bomProjection(bom)]));
     }
     components.sort((a,b) => compare(a.ref,b.ref) || compare(a.value,b.value));
     pages.push({id:p.id, components});
@@ -206,8 +211,8 @@ async function withCopy<T>(
 
 export async function collectEda(projectPath: string, executable: string, runner?: Runner): Promise<Snapshot> {
   return withCopy<Snapshot>(projectPath, executable, runner, async (file, manifest, sha256, run) => {
-    const {pages} = await readCopy(file, run, probeCode, data => projection(data, manifest));
-    return {schemaVersion:1, source:"eda", sha256, expectedPages:manifest.ids, pages};
+    const {pages} = await readCopy(file, run, probeCode, data => projection(data, manifest, true));
+    return {schemaVersion:2, source:"eda", sha256, expectedPages:manifest.ids, pages};
   });
 }
 
