@@ -58,7 +58,9 @@ for (const [candidate, policy, exit, status] of paths) {
   const original = await json(join(root, name, "result.json"));
   assert.equal(result.status, status);
   assert.equal(result.evidence, "eda");
-  assert.deepEqual(result.inputs, original.inputs);
+  const {policySha256, ...legacyInputs} = result.inputs;
+  assert.deepEqual(legacyInputs, original.inputs);
+  assert.equal(policySha256, manifest[policy + ".json"]);
   // 新增覆盖字段可以保留；已验证字段及判断不应丢失。
   for (const k of ["expectedPages", "comparedPages", "pins"])
     assert.deepEqual(result.coverage[k], original.coverage[k]);

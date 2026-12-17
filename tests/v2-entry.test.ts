@@ -1,3 +1,4 @@
+import {createHash} from "node:crypto";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
@@ -35,5 +36,46 @@ test("same candidate P/Q; Q requires exact R2 target rather than allowing arbitr
   candidate.pages.find((x:any)=>x.id==="P2").components.find((x:any)=>x.ref==="R2").value="8kΩ";
   writeFileSync(cPath,JSON.stringify(candidate));
   check(run([...args,"--policy",qPath,"--out",join(t,"wrong-R2")]),1);
+ }finally{rmSync(t,{recursive:true,force:true});}
+});
+
+test("an allowed resistor edit must still have a parseable value; report is bound to exact policy bytes",()=>{
+ const t=mkdtempSync(join(tmpdir(),"boardguard-policy-evidence-"));
+ try{
+  const p=json("examples/policy.json");
+  const candidate=json("examples/pass.json");
+  const r2=candidate.pages.find((x:any)=>x.id==="P2").components.find((x:any)=>x.ref==="R2");
+  const allow={page:"P2",ref:"R2",field:"value"};
+  const narrow=join(t,"narrow.json"),wide=join(t,"wide.json"),wideCompact=join(t,"wide-compact.json"),c=join(t,"candidate.json");
+  writeFileSync(narrow,JSON.stringify(p,null,2));
+  const broad={...p,allow:[...p.allow,allow]};
+  writeFileSync(wide,JSON.stringify(broad,null,2)+"\n");
+  writeFileSync(wideCompact,JSON.stringify(broad));
+  const exec=(which:string,name:string,exit:number)=>{
+   const out=join(t,name);
+   check(run(["replay","--base","examples/base.json","--candidate",c,"--policy",which,"--out",out]),exit);
+   const r=json(join(out,"result.json"));
+   assert.equal(r.inputs.policySha256,createHash("sha256").update(readFileSync(which)).digest("hex"));
+   assert.ok(readFileSync(join(out,"report.html"),"utf8").includes(r.inputs.policySha256));
+   return {r, diff:readFileSync(join(out,"diff.json"))};
+  };
+  writeFileSync(c,JSON.stringify(candidate));
+  const a=exec(narrow,"narrow",0), b=exec(wide,"wide",0), b2=exec(wideCompact,"same-semantics",0);
+  assert.notEqual(a.r.inputs.policySha256,b.r.inputs.policySha256);
+  assert.notEqual(b.r.inputs.policySha256,b2.r.inputs.policySha256);
+  assert.deepEqual(b.r.authorization,b2.r.authorization);
+  assert.deepEqual(b.r.authorization.allow,broad.allow);
+  assert.deepEqual(a.diff,b.diff);
+  assert.deepEqual(b.diff,b2.diff);
+  for(const [value,exit,type,name] of [
+   ["???",2,"unknown-quantity","unknown"],
+   ["12kΩ",0,"allowed","allowed"],
+   ["10000Ω",0,"equivalent","equivalent"],
+  ] as const){
+   r2.value=value;
+   writeFileSync(c,JSON.stringify(candidate));
+   const {r}=exec(wide,name,exit);
+   assert.ok(r.findings.some((f:any)=>f.ref==="R2"&&f.type===type));
+  }
  }finally{rmSync(t,{recursive:true,force:true});}
 });

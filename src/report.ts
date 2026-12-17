@@ -49,7 +49,24 @@ function pages(ids: string[]) {
   return ids.map(id => "<code><bdi>" + escape(id) + "</bdi></code>").join("、") || "无";
 }
 
-export function renderReport(result: Result, options: {live?: boolean; digests?: [string,string]} = {}): string {
+type Clause = {page:string; ref:string; field:"value"};
+type Authorization = {sha256:string; baseSha256:string; confirmed:boolean;
+  required:(Clause & {from:string; to:string})[]; allow:Clause[]};
+
+function authorizationDetails(a:Authorization):string {
+  const code = (s:string) => "<code><bdi>" + escape(s) + "</bdi></code>";
+  const list = (rows:string[]) => rows.length ? "<ul><li>" + rows.join("</li><li>") + "</li></ul>" : "<p>无</p>";
+  const where = (r:Clause) => code(r.page) + " / " + code(r.ref) + " / " + code(r.field);
+  return `<details><summary>本次使用的授权 · SHA-256 ${code(a.sha256.slice(0,12))}</summary>
+    <p>授权文件 SHA-256：${code(a.sha256)}</p>
+    <p>授权绑定的基线：${code(a.baseSha256)}</p>
+    <p>文件内确认标记：${a.confirmed ? "是" : "否"}。摘要用于核对文件，不代表签名或操作人身份。</p>
+    <p><strong>必达目标</strong></p>${list(a.required.map(r=>where(r)+"："+code(r.from)+" → "+code(r.to)))}
+    <p><strong>额外允许改值（不指定目标）</strong></p>${list(a.allow.map(where))}
+    <p>额外允许改值不等于验证电气适用性；无法解析的电阻改值须复核。</p></details>`;
+}
+
+export function renderReport(result: Result, options: {live?: boolean; digests?: [string,string]; authorization?:Authorization} = {}): string {
   const { status, evidence, findings, coverage } = result;
   const { expectedPages, comparedPages, bom = "not-checked" } = coverage;
   const seen = new Set(comparedPages);
@@ -119,6 +136,7 @@ footer{margin-top:20px}
   ${!expectedPages.length ? "<p><strong>未提供预期图页清单。</strong></p>" : ""}
   ${missing.length ? "<p><strong>未比对图页：</strong>" + pages(missing) + "（不视为器件删除）</p>" : ""}
   ${options.digests?.every(x=>/^[a-f0-9]{64}$/.test(x)) ? "<details><summary>本报告对应的两个工程摘要</summary><p>基线 <code>" + options.digests[0] + "</code></p><p>候选 <code>" + options.digests[1] + "</code></p><p>只代表采集时这一对版本，不随文件后来改动更新。</p></details>" : ""}
+  ${options.authorization ? authorizationDetails(options.authorization) : ""}
   <p class="scope"><strong>${bomScopes[bom]}</strong>不等同于导出的生产物料清单。</p>
   <p class="scope">范围：器件增删、类型与参数值。<strong>未检查引脚和网络连接。</strong>本报告不能替代电气规则检查。</p>
 </section>

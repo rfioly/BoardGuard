@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { decodeUtf8, parseStrictJson } from "./strict-json.ts";
 import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -84,8 +85,17 @@ async function main(argv: string[]) {
   }
   assert(opts.size === expected.length,help);
   const at = (p:string) => opts.get(p)!;
-  const get = async (p:string) => { const bytes=await readFile(at(p)); assert(bytes.length<=16_000_000,"输入文件超过 16 MB"); return parseStrictJson(bytes); };
+  const readInput = async (p:string) => { const bytes=await readFile(at(p)); assert(bytes.length<=16_000_000,"输入文件超过 16 MB"); return bytes; };
+  const get = async (p:string) => parseStrictJson(await readInput(p));
   let base: any, candidate: any, auth: any;
+  let policySha256: string | undefined;
+  const getPolicyWithDigest = async () => {
+    const bytes = await readInput("--policy");
+    const parsed = parseStrictJson(bytes);
+    policy(parsed);
+    policySha256 = createHash("sha256").update(bytes).digest("hex");
+    return parsed;
+  };
   const out = at("--out");
   const writeJson = (name:string, value:unknown)=>writeFile(join(out,name),JSON.stringify(value,null,2)+"\n",{flag:"wx"});
   if (mode === "model-input" || mode === "draft" || mode === "confirm-draft") {
@@ -133,9 +143,9 @@ async function main(argv: string[]) {
     return;
   }
   if (mode === "replay") {
-    [base,candidate,auth] = await Promise.all([get("--base"),get("--candidate"),get("--policy")]);
+    [base,candidate,auth] = await Promise.all([get("--base"),get("--candidate"),getPolicyWithDigest()]);
   } else {
-    if (mode === "review") { auth = await get("--policy"); policy(auth); }
+    if (mode === "review") auth = await getPolicyWithDigest();
     const exe = at("--lceda");
     assert(isAbsolute(exe) && /^lceda-pro(?:\.exe)?$/i.test(basename(exe)),"请指定官方 lceda-pro 可执行文件的绝对路径");
     const files = mode === "capture" || mode === "capture-pins" || mode === "drc" ? [at("--project")] : [at("--base"),at("--candidate")];
@@ -175,13 +185,16 @@ async function main(argv: string[]) {
     candidate = await collectEda(files[1],exe);
     assert(candidate.source === "eda","真实采集未返回 EDA 证据");
   }
-  snapshot(base,"基线"); snapshot(candidate,"候选"); policy(auth);
+  snapshot(base,"基线"); snapshot(candidate,"候选");
+  if (!policySha256) throw new Error("未获得本次验收授权文件摘要");
   const result = review(base,candidate,auth);
-  const inputs = { mode, baseSha256:base.sha256, candidateSha256:candidate.sha256 };
-  const html = renderReport(result, { live: mode === "review", digests:[inputs.baseSha256,inputs.candidateSha256] });
+  const inputs = { mode, baseSha256:base.sha256, candidateSha256:candidate.sha256, policySha256 };
+  const authorization = { confirmed:auth.confirmed, baseSha256:auth.baseSha256, required:auth.required, allow:auth.allow };
+  const html = renderReport(result, { live: mode === "review", digests:[inputs.baseSha256,inputs.candidateSha256],
+    authorization:{...authorization,sha256:policySha256} });
   await mkdir(out,{recursive:false});
   await writeFile(join(out,"report.html"),html,{flag:"wx"});
-  await writeJson("result.json",{...result,inputs});
+  await writeJson("result.json",{...result,inputs,authorization});
   await writeJson("diff.json",diffSnapshots(base,candidate));
   console.log(result.status+" "+join(out,"report.html"));
   process.exitCode = {pass:0,block:1,review:2}[result.status];

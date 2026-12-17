@@ -237,10 +237,14 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
         const same = equivalentValue(oldPart.kind, before, after);
         if (same === true) {
           findings.push({...diff, type:"equivalent", severity:"info", message:"电阻值等价，仅写法变化。"});
-        } else if (allowed.has(key)) {
-          findings.push({...diff, type:"allowed", severity:"info", message:"该字段在允许改值清单内。"});
         } else if (same === undefined) {
-          findings.push({...diff, type:"unknown-quantity", severity:"review", message:"受保护电阻的文字改变，无法判明数值是否等价。"});
+          const authorized = allowed.has(key);
+          if (authorized) complete = false;
+          findings.push({...diff, type:"unknown-quantity", severity:"review",
+            message: authorized ? "该电阻在允许改值清单内，但无法解析前后阻值，不能据此通过验收。"
+              : "受保护电阻的文字改变，无法判明数值是否等价。"});
+        } else if (allowed.has(key)) {
+          findings.push({...diff, type:"allowed", severity:"info", message:"该字段在允许改值清单内；未指定目标阻值。"});
         } else {
           findings.push({...diff, type:"unauthorized", severity:"block", message:"受保护的值发生变化，未列入授权范围。"});
         }
