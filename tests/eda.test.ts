@@ -82,8 +82,8 @@ async function probe(values:string[], fault="", deviceAware=false) {
         getState_OtherProperty:() => fault === "no-map" ? undefined : fault === "absent-value" ? {} : {Value:values[page()],Voltage:"50 V",UnrelatedPrivateField:"not collected"},
         getState_Name:() => fault === "name-unknown" ? null : "Design label",
         getState_AddIntoPcb:() => false,
-        getState_Component:() => ({uuid:"device-uuid",libraryUuid:"actual-lib"}),
-        getState_Footprint:() => fault === "no-footprint" ? undefined : ({uuid:"footprint-uuid",libraryUuid:"fp-lib",name:"R0402"}),
+        getState_Component:() => ({uuid:"device-uuid",libraryUuid:fault==="embedded-native"?"":"actual-lib"}),
+        getState_Footprint:() => fault==="embedded-native"?{uuid:"",libraryUuid:undefined}:fault === "no-footprint" ? undefined : ({uuid:"footprint-uuid",libraryUuid:"fp-lib",name:"R0402"}),
         getState_UniqueId:() => "uid-"+active,
         getState_SubPartName:() => "UnitA",
       };
@@ -300,6 +300,10 @@ test("device-aware capture uses editable aliases only for display; preserves clo
     deviceUuid:"device-uuid",deviceLibraryUuid:"actual-lib",uniqueId:"uid-p1",subPartName:"UnitA",valuePresent:true,ratings:{Voltage:"50 V"}});
   assert.equal((await capture("name-unknown")).pages[0].components[0].device?.name,null);
   assert.equal((await capture("no-footprint")).pages[0].components[0].device?.footprint,"");
+  const embedded=(await capture("embedded-native")).pages[0].components[0].device;
+  assert.equal(embedded?.footprint,"");
+  assert.equal(embedded?.deviceLibraryUuid,"");
+  assert.equal(embedded?.deviceUuid,"device-uuid");
   assert.equal((await capture("absent-value")).pages[0].components[0].device?.valuePresent,false);
   assert.equal((await capture("","")).pages[0].components[0].device?.valuePresent,true);
   assert.equal((await simulated(w).capture()).pages[0].components[0].device,undefined);

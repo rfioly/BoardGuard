@@ -1,5 +1,7 @@
 # 板上有据 · BoardGuard
 
+实验性的快速预检、未确认策略模板和独立报告入口见 [快速预检候选说明](docs/accelerated-preview-status.md)。预检不能签核。
+
 开发候选版新增精确换料、器件观测、离线 ECO 草稿和 DRC 增量，见 [V3 范围与复验步骤](docs/v3-candidate.md)。V3 新功能尚未进行 Windows EDA 真机验收。
 
 验收结果中的 `inputs.policySha256` 与 HTML「本次使用的授权」对应当前读入的授权文件原始字节；格式或换行变化也会改变摘要。JSON 的 `authorization` 保留确认标记、绑定基线、必达项和允许项，摘要不是签名。独立 `diff.json` 不读取授权，同一对快照的差异不随规则改变。

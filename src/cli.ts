@@ -11,6 +11,9 @@ import { validateMaterialPolicy } from "./material-policy.ts";
 import { applyDeviceReview, inspectDevicePair, isDevice, isPageMeta } from "./device-review.ts";
 
 const help = [
+  "node src/cli.ts preview --base base.eprj3 --candidate candidate.eprj3 --out NEW_DIR",
+  "node src/cli.ts identity-hints --base base.json --candidate candidate.json --out NEW_DIR",
+  "node src/cli.ts policy-template --base base.json --out NEW_DIR",
   "node src/cli.ts drc-diff --base baseline-drc.json --candidate candidate-drc.json --out NEW_DIR",
   "node src/cli.ts eco-input --base base.json --request request.txt --out NEW_DIR",
   "node src/cli.ts eco-draft --base base.json --request request.txt --model-output output.json --out NEW_DIR",
@@ -27,6 +30,9 @@ const help = [
 ].join("\n");
 
 const flags = {
+  preview: ["--base","--candidate","--out"],
+  "identity-hints": ["--base","--candidate","--out"],
+  "policy-template": ["--base","--out"],
   drc: ["--project","--lceda","--out"],
   "model-input": ["--base","--request","--out"],
   draft: ["--base","--request","--model-output","--out"],
@@ -99,6 +105,37 @@ async function main(argv: string[]) {
   };
   const out = at("--out");
   const writeJson = (name:string, value:unknown)=>writeFile(join(out,name),JSON.stringify(value,null,2)+"\n",{flag:"wx"});
+  if(mode==="preview"){
+    const {compareLooseProjects}=await import("./l1-reader.ts");
+    const result=await compareLooseProjects(at("--base"),at("--candidate"));
+    await mkdir(out,{recursive:false});
+    await writeJson("preview.json",result);
+    console.log("needs-eda-verify "+join(out,"preview.json"));
+    process.exitCode=2; // this command cannot issue approval, even on no observed difference.
+    return;
+  }
+  if(mode==="identity-hints"){
+    const {buildIdentityHints}=await import("./identity-hints.ts");
+    const result=buildIdentityHints(await get("--base"),await get("--candidate"));
+    await mkdir(out,{recursive:false});
+    await writeJson("identity-hints.json",result);
+    console.log(result.status+" "+join(out,"identity-hints.json"));
+    process.exitCode=2; // correspondence hints are not an acceptance gate.
+    return;
+  }
+  if(mode==="policy-template"){
+    const input=await get("--base") as any;
+    snapshot(input,"基线");
+    const result={schemaVersion:1,baseSha256:input.sha256,confirmed:false,required:[],allow:[]};
+    policy(result);
+    await mkdir(out,{recursive:false});
+    await writeJson("policy.json",result);
+    await writeJson("page-map.json",{approved:false,pages:input.pages.map((p:any)=>({id:p.id,title:p.title??null,
+      schematicName:p.schematicName??null,refs:p.components.map((c:any)=>c.ref)}))});
+    console.log("unconfirmed "+join(out,"policy.json"));
+    process.exitCode=2;
+    return;
+  }
   if (mode==="drc-diff") {
     const {compareDrc}=await import("./drc.ts");
     const result=compareDrc(await get("--base"),await get("--candidate"));

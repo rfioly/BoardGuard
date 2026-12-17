@@ -79,7 +79,10 @@ const deviceObservation = (c, valuePresent, props) => {
   const text = f => get(f,v=>v === undefined ? '' : bounded(v));
   const libId = v => id(v) && /^[A-Za-z0-9_-]+$/.test(v);
   const assoc = f => get(f,v=>v === undefined ? {libraryUuid:'',uuid:'',name:''}
-    : v && !Array.isArray(v) && libId(v.libraryUuid) && libId(v.uuid)
+    : !v || typeof v !== 'object' || Array.isArray(v) ? null
+    : v.uuid === '' && (v.libraryUuid === undefined || v.libraryUuid === '') && (v.name === undefined || v.name === '')
+      ? {libraryUuid:'',uuid:'',name:''}
+    : (v.libraryUuid === '' || libId(v.libraryUuid)) && libId(v.uuid)
       ? {libraryUuid:v.libraryUuid,uuid:v.uuid,name:v.name === undefined ? '' : bounded(v.name)}
       : null);
   const ratings = Object.fromEntries(${JSON.stringify(ratingKeys)}.filter(k=>Object.hasOwn(props,k)).map(k=>[k,bounded(props[k])]));

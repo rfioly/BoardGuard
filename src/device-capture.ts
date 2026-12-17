@@ -33,7 +33,7 @@ export function isDeviceObservation(x:unknown):x is DeviceObservation {
   return deviceFields.every(k => k === "valuePresent" ? typeof x[k] === "boolean"
     : k === "addIntoPcb" ? x[k] === null || typeof x[k] === "boolean" : k==="ratings"?isRatings(x[k]):text(x[k])) &&
     (x.deviceUuid === null) === (x.deviceLibraryUuid === null) &&
-    (x.deviceUuid === "") === (x.deviceLibraryUuid === "");
+    (x.deviceUuid !== "" || x.deviceLibraryUuid === "");
 }
 export const deviceProjection = (x?:DeviceObservation) => x ? deviceFields.map(k=>k==="ratings"?ratingKeys.map(key=>[Object.hasOwn(x.ratings,key),x.ratings[key]??null]):x[k]) : null;
 
