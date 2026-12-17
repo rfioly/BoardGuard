@@ -10,16 +10,16 @@ const device=(key:string)=>({name:"={Value}",addIntoPcb:true,footprint:"local/F0
 const bom={addIntoBom:true,manufacturer:"",manufacturerId:"",supplier:"",supplierId:""};
 const base={schemaVersion:3,source:"fixture",sha256:"a".repeat(64),expectedPages:["cover","P1","P2"],pages:[
  {id:"cover",title:"说明",schematicName:"主板",issues:[],components:[]},
- {id:"P1",title:"电源",schematicName:"主板",issues:[],components:[{ref:"R1",kind:"resistor",value:"4K7",bom,device:device("R1")}]},
- {id:"P2",title:"信号",schematicName:"主板",issues:[],components:[{ref:"R2",kind:"resistor",value:"10R",bom,device:device("R2")}]}]};
+ {id:"P1",title:"电源",schematicName:"主板",issues:[],components:[{ref:"R1",kind:"resistor",value:"4K7",bom:{...bom},device:device("R1")}]},
+ {id:"P2",title:"信号",schematicName:"主板",issues:[],components:[{ref:"R2",kind:"resistor",value:"10R",bom:{...bom},device:device("R2")}]}]};
 const rule={schemaVersion:1,baseSha256:base.sha256,confirmed:true,required:[],allow:[]};
 
-function run(edit:(x:typeof base)=>void,code:number,policy=rule){
+function run(edit:(x:typeof base)=>void,code:number,policy:unknown=rule, original=base){
  const d=mkdtempSync(join(tmpdir(),"boardguard-v3-devices-"));
  try{
-  const c={...structuredClone(base),sha256:"b".repeat(64)}; edit(c);
+  const c={...structuredClone(original),sha256:"b".repeat(64)}; edit(c);
   const a=join(d,"base"), b=join(d,"candidate"), p=join(d,"policy"), out=join(d,"out");
-  for(const [k,v] of [[a,base],[b,c],[p,policy]] as const)writeFileSync(k,JSON.stringify(v));
+  for(const [k,v] of [[a,original],[b,c],[p,policy]] as const)writeFileSync(k,JSON.stringify(v));
   const r=spawnSync(process.execPath,["src/cli.ts","replay","--base",a,"--candidate",b,"--policy",p,"--out",out],{encoding:"utf8",timeout:10000});
   assert.equal(r.status,code,r.stderr||r.stdout||String(r.error));
   const json=(s:string)=>JSON.parse(readFileSync(join(out,s),"utf8"));
@@ -59,4 +59,23 @@ test("incomplete inventory makes unmatched parts uncertain without hiding a prov
 test("unconfirmed V3 policy cannot turn metadata comparison into a verified final block",()=>{
  const {result}=run(c=>{c.pages[1].components[0].device.addIntoPcb=false;},2,{...rule,confirmed:false});
  assert.equal(result.findings.some((x:any)=>x.severity==="block"),false);
+});
+
+test("exact joint change can approve matched part/Value, never blanket approval for footprint",()=>{
+ const original=structuredClone(base);
+ original.pages[1].components[0].bom.supplierId="demo-part-old";
+ const from={value:"4K7",supplierId:"demo-part-old",manufacturerId:"",deviceUuid:"dev-R1",deviceLibraryUuid:"local"};
+ const to={...from,value:"5K6",supplierId:"demo-part-new",deviceUuid:"dev-R1-replacement"};
+ const policy={...rule,schemaVersion:2,replacements:[{page:"P1",ref:"R1",from,to}]};
+ const change=(c:typeof base)=>{
+  const part=c.pages[1].components[0];
+  part.value=to.value; part.bom.supplierId=to.supplierId; part.device.deviceUuid=to.deviceUuid;
+ };
+ const success=run(change,0,policy,original);
+ assert.ok(success.result.findings.some((x:any)=>x.type==="replacement-target-met"));
+ assert.ok(success.result.findings.some((x:any)=>x.type==="device-change-exact"));
+ assert.ok(success.html.includes("精确联动换料"));
+ assert.ok(success.diff.changes.some((x:any)=>x.field==="device.deviceUuid"));
+ const bad=run(c=>{change(c);c.pages[1].components[0].device.footprint="local/F0603";},1,policy,original);
+ assert.ok(bad.result.findings.some((x:any)=>x.field==="device.footprint"&&x.severity==="block"));
 });
