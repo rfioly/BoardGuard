@@ -9,8 +9,9 @@ import { dirname, isAbsolute, join } from "node:path";
 import test, { type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
-import { collectEda } from "../src/eda.ts";
-import { probeCode } from "../src/eda-probe.ts";
+import { captureTimeout, collectEda } from "../src/eda.ts";
+import { deviceProbeCode, probeCode } from "../src/eda-probe.ts";
+import { deviceAwareKind } from "../src/device-capture.ts";
 
 const sessionId = "4bd90306-976f-4212-8355-34cb4cc6b109";
 const doctor = {connected:true, versionMatch:true, resultChannel:true, bridgeVersion:"4.1.128.eafc08c8"};
@@ -37,7 +38,7 @@ function workspace(t:TestContext) {
 
 // Run only the adapter's fixed probe against this synthetic editor. No code
 // from the fixture files, CLI responses, or a user project is evaluated.
-async function probe(values:string[], fault="") {
+async function probe(values:string[], fault="", deviceAware=false) {
   let active = "", read = false, attempts = 0;
   const page = () => active === "p1" ? 0 : 1;
   const eda = {
@@ -46,7 +47,8 @@ async function probe(values:string[], fault="") {
       waitForReady:async () => fault !== "cold" || ++attempts >= 3,
       getCurrentProjectInfo:async () => ({
         uuid:"project", data:[{schematic:{uuid:fault === "wrong-owner" ? "other" : "s1",page:sheets
-          .slice(0, fault === "omit-page" ? 1 : 2).map(s => ({uuid:s.uuid,name:s.title}))}}],
+          .slice(0, fault === "omit-page" ? 1 : 2).map(s => ({uuid:s.uuid,name:"NOT DISK "+s.title}))}},
+          ...(fault === "unknown-project" ? [{itemType:"Simulation schematic"}] : [])],
       }),
     },
     dmt_EditorControl:{
@@ -58,8 +60,16 @@ async function probe(values:string[], fault="") {
       documentType:1, parentProjectUuid:fault === "wrong-project" ? "foreign" : "project",
     })},
     sch_Document:{waitForAllDocsConsistent:async () => ({ok:fault !== "inconsistent-doc"})},
-    sch_PrimitiveComponent:{getAll:async () => {
+    sch_PrimitiveComponent:{
+      getAllPrimitiveId:async (kind:string,crossPage:boolean) => {
+        assert.equal(kind,"part"); assert.equal(crossPage,false);
+        if(fault === "no-empty-proof") throw new Error("not supported");
+        return fault === "id-mismatch" ? ["present"] : [];
+      },
+      getAll:async () => {
       read = true;
+      if (fault === "frame-only" && page() === 0) return [{getState_ComponentType:()=>"sheet"}];
+      if (["empty","no-empty-proof","id-mismatch","forged-empty"].includes(fault) && page() === 0) return [];
       const part = {
         getState_ComponentType:() => "part",
         getState_AddIntoBom:() => fault === "bom-unknown" ? undefined : fault !== "bom-off",
@@ -69,16 +79,22 @@ async function probe(values:string[], fault="") {
         getState_SupplierId:() => "C123",
         getState_PrimitiveId:() => fault === "no-id" ? "" : "e"+active,
         getState_Designator:() => fault === "no-ref" ? "" : "R"+(page()+1),
-        getState_OtherProperty:() => fault === "no-map" ? undefined : {Value:values[page()]},
+        getState_OtherProperty:() => fault === "no-map" ? undefined : fault === "absent-value" ? {} : {Value:values[page()]},
+        getState_Name:() => fault === "name-unknown" ? null : "Design label",
+        getState_AddIntoPcb:() => false,
+        getState_Component:() => ({uuid:"device-uuid",libraryUuid:"actual-lib"}),
+        getState_Footprint:() => fault === "no-footprint" ? undefined : ({uuid:"footprint-uuid",libraryUuid:"fp-lib",name:"R0402"}),
+        getState_UniqueId:() => "uid-"+active,
+        getState_SubPartName:() => "UnitA",
       };
       if (fault === "duplicate-id") return [part, {...part, getState_Designator:() => "C1"}];
       return [part, {getState_ComponentType:() => fault === "unknown-type" ? "unknown" : "netflag"}];
     }},
   };
-  return await runInNewContext("(async () => {"+probeCode+"})()", {eda, setTimeout:(done:() => void) => done()}, {timeout:1000});
+  return await runInNewContext("(async () => {"+(deviceAware?deviceProbeCode:probeCode)+"})()", {eda, setTimeout:(done:() => void) => done()}, {timeout:1000});
 }
 
-function simulated(w:ReturnType<typeof workspace>, fault="", values=["1kΩ","10kΩ"]) {
+function simulated(w:ReturnType<typeof workspace>, fault="", values=["1kΩ","10kΩ"], deviceAware=false) {
   const calls:string[][] = [];
   let reads = 0;
   const observed = {copy:""};
@@ -104,8 +120,11 @@ function simulated(w:ReturnType<typeof workspace>, fault="", values=["1kΩ","10k
       ++reads;
       if (fault === "source-race" && reads === 1) writeFileSync(nested(w.base),"concurrent edit");
       const parts = fault === "inconsistent" && reads === 2 ? ["1kΩ","9kΩ"] : values;
-      assert.equal(arg("--code"),probeCode);
-      const result = await probe(parts,fault);
+      assert.equal(arg("--code"),deviceAware?deviceProbeCode:probeCode);
+      const result = await probe(parts,fault,deviceAware);
+      if (fault === "missing-v3-protocol") delete result.protocol;
+      if (fault === "forged-empty") delete result.pages[0].emptyProof;
+      if (fault === "unstable-device" && reads===2) result.pages[1].parts[0].device.footprint="different/footprint";
       if (fault === "bad-total") result.pages[0].total++;
       if (fault === "inconsistent-bom" && reads === 2) result.pages[1].parts[0].bom.addIntoBom = false;
       if (fault === "missing-bom") delete result.pages[0].parts[0].bom;
@@ -116,7 +135,7 @@ function simulated(w:ReturnType<typeof workspace>, fault="", values=["1kΩ","10k
     } else throw new Error("Unexpected command "+args[0]);
     return "\r\n"+JSON.stringify({ok:true,value,logs:[],durationMs:3})+"\r\n";
   };
-  return {calls, observed, capture:() => collectEda(w.base,w.exe,run)};
+  return {calls, observed, capture:() => collectEda(w.base,w.exe,run,{deviceAware})};
 }
 
 test("simulated EDA: CRLF transport, two reads, private copy, nested digest and own-session cleanup", async t => {
@@ -265,4 +284,57 @@ process.stdout.write("\\r\\n"+JSON.stringify({ok,value,logs:[],durationMs:3})+"\
   const alias = join(w.root,"alias");
   symlinkSync(dirname(base),alias,"dir");
   run("capture",join(alias,"out"),3);
+});
+
+test("device-aware capture uses editable aliases only for display; preserves closed observed fields", async t => {
+  const w=workspace(t);
+  const capture = (fault="",value="1kΩ") => simulated(w,fault,[value,"10kΩ"],true).capture();
+  const s=await capture();
+  assert.equal(s.schemaVersion,3);
+  assert.deepEqual(s.pages.map(p=>[p.id,p.title,p.schematicName,p.issues]),[
+    ["p1","P1","Schematic1",[]],["p2","P2","Schematic1",[]]]);
+  assert.deepEqual(s.pages[0].components[0].device,{
+    name:"Design label",addIntoPcb:false,footprint:"fp-lib/footprint-uuid",footprintName:"R0402",
+    deviceUuid:"device-uuid",deviceLibraryUuid:"actual-lib",uniqueId:"uid-p1",subPartName:"UnitA",valuePresent:true});
+  assert.equal((await capture("name-unknown")).pages[0].components[0].device?.name,null);
+  assert.equal((await capture("no-footprint")).pages[0].components[0].device?.footprint,"");
+  assert.equal((await capture("absent-value")).pages[0].components[0].device?.valuePresent,false);
+  assert.equal((await capture("","")).pages[0].components[0].device?.valuePresent,true);
+  assert.equal((await simulated(w).capture()).pages[0].components[0].device,undefined);
+  await assert.rejects(capture("unstable-device"),/两次采集结果不一致/);
+  await assert.rejects(capture("missing-v3-protocol"),/未退回旧版判定/);
+});
+
+test("device-aware capture distinguishes an observed empty page from an incomplete inventory",async t=>{
+  const w=workspace(t);
+  const capture = (fault:string) => simulated(w,fault,["1kΩ","10kΩ"],true).capture();
+  for (const e of ["frame-only","empty"]) {
+    const s=await capture(e);
+    assert.deepEqual(s.pages[0].components,[]);
+    assert.deepEqual(s.pages[0].issues,[]);
+    assert.deepEqual(s.expectedPages,["p1","p2"]);
+  }
+  for(const [fault,issue] of [["no-empty-proof","unproven-empty-page"],["id-mismatch","inventory-cross-check"],
+    ["unknown-type","unsupported-component:unknown"],["unknown-project","unsupported-project-item:Simulation schematic"]]){
+    const s=await capture(fault);
+    assert.deepEqual(s.pages[0].issues,[issue]);
+    assert.equal(s.pages[1].components[0].ref,"R2");
+  }
+  await assert.rejects(capture("forged-empty"),/空页未得到独立佐证/);
+  await assert.rejects(capture("omit-page"));
+});
+
+test("per-read invoke budgets remain bounded while allowing larger page counts",()=>{
+  assert.equal(captureTimeout(2),90000);
+  assert.equal(captureTimeout(8),246000);
+  assert.equal(captureTimeout(20),360000);
+  assert.throws(()=>captureTimeout(0));
+});
+
+
+test("device-aware ref semantics include narrow channel and alphabetic variants only",()=>{
+  for(const s of ["R1","r1a","R1_1","CH1_R1"]) assert.equal(deviceAwareKind(s),"resistor");
+  for(const s of ["C3A","CH2_C4","C1_2"]) assert.equal(deviceAwareKind(s),"capacitor");
+  for(const s of ["CH4_L2","L2A"]) assert.equal(deviceAwareKind(s),"inductor");
+  for(const s of ["R?","RN1","RT2","RP3","U1","R1_C1"]) assert.equal(deviceAwareKind(s),"part");
 });

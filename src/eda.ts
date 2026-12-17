@@ -6,18 +6,21 @@ import { copyFile, lstat, mkdir, mkdtemp, open, readFile, readdir, realpath, rm 
 import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
-import { probeCode } from "./eda-probe.ts";
+import { probeCode, deviceProbeCode } from "./eda-probe.ts";
 import { pinProbeCode } from "./eda-pins-probe.ts";
 import { assignedPinIdentifier, pinIdentifier, type PinSnapshot } from "./pins.ts";
 
 import { isBom, bomProjection, type Bom } from "./bom.ts";
+import { deviceAwareKind, deviceProjection, isDeviceObservation, isPageObservation, type DeviceObservation, type PageObservation } from "./device-capture.ts";
 
 type Obj = Record<string, unknown>;
-type Component = {ref: string; kind: string; value: string; bom?: Bom};
-type Page = {id: string; components: Component[]};
-type Manifest = { ids: string[]; owners: Map<string,string> };
+type Component = {ref: string; kind: string; value: string; bom?: Bom; device?:DeviceObservation};
+type Page = {id: string; components: Component[]} & Partial<PageObservation>;
+type Manifest = { ids: string[]; owners: Map<string,string>;
+  labels:Map<string,{title:string|null;schematicName:string|null}>; issues:string[] };
+type CaptureOptions = {deviceAware?:boolean};
 type Snapshot = {
-  schemaVersion: 2; source: "eda"; sha256: string; expectedPages: string[]; pages: Page[];
+  schemaVersion: 2 | 3; source: "eda"; sha256: string; expectedPages: string[]; pages: Page[];
 };
 type Runner = (args: string[]) => Promise<string>;
 const exec = promisify(execFile);
@@ -75,29 +78,46 @@ async function tree(root: string, entry: string, dest?: string): Promise<string>
 
 async function call(run: Runner, ...args: string[]): Promise<Obj> {
   const stage = args[0] === "session" ? "session close" : args[0];
-  let response: unknown;
-  try {
-    const raw = await run(args);
-    response = parseStrictJson(raw);
-  } catch {
-    // execFile errors may contain a whole command, local paths or raw EDA logs.
-    throw new CaptureError("EDA " + stage + " 执行失败、超时或返回了无效 JSON");
+  let raw: string;
+  try { raw = await run(args); } catch (e) {
+    // Do not copy paths, commands or raw editor output into user-facing errors.
+    if (object(e) && (e.code === "ETIMEDOUT" || e.killed === true))
+      throw new CaptureError("EDA " + stage + " 超时（ERR_PROBE_TIMEOUT）");
+    if (object(e) && ["EBUSY","EPERM","EACCES"].includes(String(e.code)))
+      throw new CaptureError("EDA " + stage + " 权限不足或文件占用（ERR_EDA_ACCESS）");
+    throw new CaptureError("EDA " + stage + " 启动或执行失败（ERR_EDA_EXEC）");
   }
-  check(object(response) && response.ok === true && object(response.value), "EDA " + stage + " 未成功返回结果");
+  let response: unknown;
+  try { response = parseStrictJson(raw); }
+  catch { throw new CaptureError("EDA " + stage + " 返回了无效 JSON（ERR_EDA_RESPONSE）"); }
+  if (object(response) && response.ok === false &&
+      (response.error === "REQUEST_TIMEOUT" ||
+       object(response.error) && response.error.code === "REQUEST_TIMEOUT" || response.code === "REQUEST_TIMEOUT"))
+    throw new CaptureError("EDA " + stage + " 超时（ERR_PROBE_TIMEOUT）");
+  check(object(response) && response.ok === true && object(response.value), "EDA " + stage + " 未成功返回结果（ERR_EDA_RESULT）");
   return response.value;
 }
 
-function projection(data: Obj, manifest: Manifest, collectBom = false) {
+function projection(data: Obj, manifest: Manifest, collectBom = false, deviceAware = false) {
+  check(!deviceAware || data.protocol === 3,"新版采集未返回器件观测，未退回旧版判定");
   check(id(data.project) && Array.isArray(data.expectedPages) && data.expectedPages.every(id) &&
     JSON.stringify([...data.expectedPages].sort()) === JSON.stringify(manifest.ids), "打开的工程与磁盘图页清单不一致");
   check(Array.isArray(data.pages) && data.pages.length === manifest.ids.length, "图页读取不完整");
   const pages: Page[] = [];
   const signature: string[] = [data.project];
   for (const p of data.pages) {
-    check(object(p) && id(p.id) && Array.isArray(p.parts) && p.parts.length > 0, "图页缺失或未读到元件");
+    check(object(p) && id(p.id) && Array.isArray(p.parts) && (deviceAware || p.parts.length > 0), "图页缺失或未读到元件");
     check(id(p.schematic) && manifest.owners.get(p.id) === p.schematic, "图页所属原理图不一致");
     check(typeof p.skipped === "number" && Number.isSafeInteger(p.skipped) && p.skipped >= 0 &&
       p.total === p.skipped + p.parts.length, "图页图元统计不完整");
+    const labels = manifest.labels.get(p.id);
+    const observation = deviceAware && labels ? {...labels,
+      issues:Array.isArray(p.issues) ? [...new Set<string>([...p.issues,...manifest.issues])].sort() : p.issues} : undefined;
+    if (deviceAware) {
+      check(isPageObservation(observation),"图页观测结构不完整");
+      check(p.parts.length > 0 || p.emptyProof === "scoped-ids" ||
+        p.emptyProof === "frame" && p.skipped > 0 || observation.issues.length > 0,"空页未得到独立佐证");
+    }
     const primitives = new Set<string>();
     const rows: string[] = [];
     const components: Component[] = [];
@@ -108,25 +128,33 @@ function projection(data: Obj, manifest: Manifest, collectBom = false) {
       check(id(ref) && typeof value === "string" && value.length <= 2048, "元件位号或 Value 不合法");
       // A naming convention, not library/device validation. Never infer Value
       // from a displayed name, model, footprint, BOM or arbitrary properties.
-      const kind = /^R\d+$/i.test(ref) ? "resistor" : "part";
+      const kind = deviceAware ? deviceAwareKind(ref) : /^R\d+$/i.test(ref) ? "resistor" : "part";
       // Pins and DRC share the inventory probe, not the BOM decision.
       if (collectBom) check(isBom(part.bom), "器件 BOM 观测结构不完整");
       const bom = collectBom ? part.bom as Bom : undefined;
-      components.push({ref, kind, value, ...(bom ? {bom} : {})});
-      rows.push(JSON.stringify([part.primitive, ref, value, bomProjection(bom)]));
+      if (deviceAware) check(isDeviceObservation(part.device), "器件观测结构不完整");
+      const device = deviceAware ? part.device as DeviceObservation : undefined;
+      components.push({ref, kind, value, ...(bom ? {bom} : {}), ...(device ? {device} : {})});
+      rows.push(JSON.stringify([part.primitive, ref, value, bomProjection(bom), deviceProjection(device)]));
     }
     components.sort((a,b) => compare(a.ref,b.ref) || compare(a.value,b.value));
-    pages.push({id:p.id, components});
-    signature.push(JSON.stringify([p.id, p.total, rows.sort()]));
+    const pageObservation = isPageObservation(observation) ? observation : {};
+    pages.push({id:p.id, components, ...pageObservation});
+    signature.push(JSON.stringify([p.id, p.total, rows.sort(), pageObservation]));
   }
   pages.sort((a,b) => compare(a.id,b.id));
   check(pages.every((p,i) => p.id === manifest.ids[i]), "图页重复或覆盖不全");
   return {pages, signature:JSON.stringify(signature.sort())};
 }
 
-// Keep the two collectors on the same verified headless session lifecycle.
+// Per-pass allowance for cold project readiness and bounded per-page reads.
+export function captureTimeout(pages:number) {
+  if (!Number.isSafeInteger(pages) || pages < 1) throw new CaptureError("图页计数无效");
+  return Math.min(360_000, Math.max(90_000, 30_000 + 27_000 * pages));
+}
+// Keep the collectors on the same verified headless session lifecycle.
 async function readCopy<T extends {signature:string}>(
-  file: string, run: Runner, code: string, project: (data: Obj) => T,
+  file: string, run: Runner, code: string, project: (data: Obj) => T, budget=90_000,
 ): Promise<T> {
   const state = await call(run, "doctor");
   check(state.connected === true && state.versionMatch === true && state.resultChannel === true &&
@@ -139,7 +167,7 @@ async function readCopy<T extends {signature:string}>(
     "无法确认临时副本会话归属，未读取或关闭未知会话");
   try {
     const sample = async () => project(
-      await call(run, "invoke", "--session", session, "--code", code, "--timeout", "90000"));
+      await call(run, "invoke", "--session", session, "--code", code, "--timeout", String(budget)));
     const first = await sample(), second = await sample();
     check(first.signature === second.signature, "同一工程两次采集结果不一致，拒绝生成快照");
     return first;
@@ -158,14 +186,19 @@ async function diskManifest(file: string): Promise<Manifest> {
     object(json.profile.schematics), "无法校验工程图页清单");
   const {sheets, schematics} = json.profile;
   const owners = new Map<string,string>();
+  const labels = new Map<string,{title:string|null;schematicName:string|null}>();
+  const metadata = (x:unknown) => typeof x === "string" && x.length <= 512 ? x : null;
   for (const [key, s] of Object.entries(sheets)) {
     check(object(s) && id(s.uuid) && s.uuid === key && id(s.schematic_uuid), "磁盘图页标识无效");
     const sch = schematics[s.schematic_uuid];
     check(object(sch) && sch.uuid === s.schematic_uuid, "磁盘图页归属不明");
     owners.set(key, s.schematic_uuid);
+    labels.set(key,{title:metadata(s.title),schematicName:metadata(sch.name)});
   }
   check(owners.size > 0 && new Set(owners.values()).size === Object.keys(schematics).length, "存在没有图页的原理图");
-  return {ids:[...owners.keys()].sort(), owners};
+  const sim = json.profile.simSchematics;
+  const issues = object(sim) && Object.keys(sim).length ? ["unsupported-project-item:Simulation Schematic"] : [];
+  return {ids:[...owners.keys()].sort(), owners, labels, issues};
 }
 
 /** Only the path to the copied project reaches EDA. runner is a test seam. */
@@ -175,8 +208,10 @@ async function withCopy<T>(
 ): Promise<T> {
   const run: Runner = runner ?? (async args => {
     check(isAbsolute(executable) && /^lceda-pro(?:\.exe)?$/i.test(basename(executable)), "请指定官方 EDA CLI 绝对路径");
+    const budget = args[0] === "invoke" ? Number(args.at(-1)) : 90_000;
+    check(Number.isSafeInteger(budget) && budget > 0 && budget <= 360_000,"EDA 采集时间预算无效");
     const {stdout} = await exec(executable, args, {
-      encoding:"buffer", timeout:100_000, maxBuffer:16_000_000, windowsHide:true, shell:false,
+      encoding:"buffer", timeout:budget+10_000, maxBuffer:16_000_000, windowsHide:true, shell:false,
     });
     return decodeUtf8(stdout);
   });
@@ -209,10 +244,13 @@ async function withCopy<T>(
   }
 }
 
-export async function collectEda(projectPath: string, executable: string, runner?: Runner): Promise<Snapshot> {
+export async function collectEda(projectPath: string, executable: string, runner?: Runner,
+  options:CaptureOptions = {}): Promise<Snapshot> {
+  const deviceAware = options.deviceAware === true;
   return withCopy<Snapshot>(projectPath, executable, runner, async (file, manifest, sha256, run) => {
-    const {pages} = await readCopy(file, run, probeCode, data => projection(data, manifest, true));
-    return {schemaVersion:2, source:"eda", sha256, expectedPages:manifest.ids, pages};
+    const {pages} = await readCopy(file, run, deviceAware ? deviceProbeCode : probeCode,
+      data => projection(data, manifest, true, deviceAware),captureTimeout(manifest.ids.length));
+    return {schemaVersion:deviceAware ? 3 : 2, source:"eda", sha256, expectedPages:manifest.ids, pages};
   });
 }
 

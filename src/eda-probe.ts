@@ -9,7 +9,7 @@
  * https://prodocs.lceda.cn/cn/api/reference/pro-api.esch_primitivecomponenttype.html
  * https://prodocs.lceda.cn/cn/api/reference/pro-api.sch_document.waitforalldocsconsistent.html
  */
-export const probeCode = String.raw`
+const commonProbeCode = String.raw`
 const fail = reason => { throw new Error(reason); };
 const id = x => typeof x === 'string' && x.length > 0 && x.length < 256 && x === x.trim();
 let p;
@@ -22,10 +22,19 @@ for (let attempt = 0; attempt < 8; attempt++) {
 if (!id(p?.uuid) || !Array.isArray(p.data)) fail('project');
 const expectedPages = [];
 const owners = new Map();
+const projectIssues = new Set();
+const token = x => typeof x === 'string' && /^[A-Za-z0-9 _.-]{1,80}$/.test(x) && x.trim() === x && x !== '' ? x : 'unknown';
+const supportedProjectItems = new Set(['Board','Schematic']);
 for (const entry of p.data) {
-  if (['PCB','CBB PCB','Panel'].includes(entry.itemType) && !entry.schematic && !entry.page) continue;
-  const schematic = entry.schematic ?? entry;
-  if (!id(schematic.uuid) || !Array.isArray(schematic.page) || !schematic.page.length) fail('schematic');
+  if (['PCB','CBB PCB','Panel'].includes(entry?.itemType) && !entry.schematic && !entry.page) continue;
+  const schematic = entry?.schematic ?? entry;
+  if (!id(schematic?.uuid) || !Array.isArray(schematic.page) || !schematic.page.length) {
+    if (!deviceAware || supportedProjectItems.has(entry?.itemType)) fail('schematic');
+    projectIssues.add('unsupported-project-item:'+token(entry?.itemType));
+    continue;
+  }
+  if (deviceAware && entry?.itemType !== undefined && !supportedProjectItems.has(entry.itemType))
+    projectIssues.add('unsupported-project-item:'+token(entry.itemType));
   if (schematic.parentProjectUuid && schematic.parentProjectUuid !== p.uuid) fail('project id');
   for (const page of schematic.page) {
     if (!id(page.uuid) || owners.has(page.uuid)) fail('page');
@@ -61,6 +70,24 @@ const readBom = c => {
     supplierId:read(()=>c.getState_SupplierId())
   };
 };
+// Documented optional getters can distinguish an absent association ('')
+// from a missing getter/invalid response (null). Do not infer a PCB flag.
+const deviceObservation = (c, valuePresent) => {
+  const bounded = v => typeof v === 'string' && v.length <= 2048 ? v : null;
+  const get = (f,normalize) => {try {return normalize(f());} catch {return null;}};
+  const text = f => get(f,v=>v === undefined ? '' : bounded(v));
+  const libId = v => id(v) && /^[A-Za-z0-9_-]+$/.test(v);
+  const assoc = f => get(f,v=>v === undefined ? {libraryUuid:'',uuid:'',name:''}
+    : v && !Array.isArray(v) && libId(v.libraryUuid) && libId(v.uuid)
+      ? {libraryUuid:v.libraryUuid,uuid:v.uuid,name:v.name === undefined ? '' : bounded(v.name)}
+      : null);
+  const component = assoc(()=>c.getState_Component());
+  const fp = assoc(()=>c.getState_Footprint());
+  return {name:text(()=>c.getState_Name()),addIntoPcb:get(()=>c.getState_AddIntoPcb(),v=>typeof v === 'boolean'?v:null),
+    footprint:fp ? (fp.uuid === '' ? '' : fp.libraryUuid+'/'+fp.uuid) : null,footprintName:fp?.name ?? null,
+    deviceUuid:component?.uuid ?? null,deviceLibraryUuid:component?.libraryUuid ?? null,
+    uniqueId:text(()=>c.getState_UniqueId()),subPartName:text(()=>c.getState_SubPartName()),valuePresent};
+};
 const pages = [];
 for (const uuid of expectedPages.sort()) {
   const tab = await eda.dmt_EditorControl.openDocument(uuid);
@@ -72,18 +99,47 @@ for (const uuid of expectedPages.sort()) {
   await assertFocus(uuid,tab);
   if (!Array.isArray(primitives)) fail('primitives');
   const parts = [];
-  let skipped = 0;
+  let skipped = 0, hasFrame = false;
+  const issues = new Set(projectIssues);
   for (const c of primitives) {
-    const type = c.getState_ComponentType();
-    if (marks.has(type)) { skipped++; continue; }
-    if (type !== 'part') fail('unsupported component type');
+    let type;
+    try { type = c.getState_ComponentType(); } catch {
+      if (!deviceAware) fail('component type');
+      issues.add('unreadable-component-type'); skipped++; continue;
+    }
+    if (marks.has(type)) { skipped++; if(type === 'sheet') hasFrame = true; continue; }
+    if (type !== 'part') {
+      if (!deviceAware) fail('unsupported component type');
+      issues.add('unsupported-component:'+token(type)); skipped++; continue;
+    }
     const props = c.getState_OtherProperty();
     if (!props || typeof props !== 'object' || Array.isArray(props)) fail('property map');
-    const value = Object.hasOwn(props,'Value') ? props.Value : '';
-    if (typeof value !== 'string') fail('Value');
-    parts.push({ref:c.getState_Designator(), primitive:c.getState_PrimitiveId(), value, bom:readBom(c)});
+    const valuePresent = Object.hasOwn(props,'Value');
+    let value = valuePresent ? props.Value : '';
+    if (typeof value !== 'string') {
+      if (!deviceAware) fail('Value');
+      issues.add('unreadable-value'); value = '';
+    }
+    parts.push({ref:c.getState_Designator(), primitive:c.getState_PrimitiveId(), value, bom:readBom(c),
+      ...(deviceAware ? {device:deviceObservation(c,valuePresent)} : {})});
   }
-  pages.push({id:uuid, schematic:owners.get(uuid), total:primitives.length, skipped, parts});
+  // An empty return alone is insufficient: verify ready/context before and
+  // after the separately scoped component-ID read, or observe a sheet frame.
+  let emptyProof = hasFrame ? 'frame' : 'not-needed';
+  if (deviceAware && !parts.length && !hasFrame && !issues.size) {
+    let ids;
+    try { ids = await eda.sch_PrimitiveComponent.getAllPrimitiveId('part',false); } catch {}
+    await assertFocus(uuid,tab);
+    if (!Array.isArray(ids)) issues.add('unproven-empty-page');
+    else if (ids.length) issues.add('inventory-cross-check');
+    else emptyProof = 'scoped-ids';
+  }
+  pages.push({id:uuid, schematic:owners.get(uuid), total:primitives.length, skipped, parts,
+    ...(deviceAware ? {issues:[...issues].sort(), emptyProof} : {})});
 }
-return {project:p.uuid, expectedPages, pages};
+return {project:p.uuid, expectedPages, pages, ...(deviceAware ? {protocol:3} : {})};
 `.trim();
+
+// Fixed probe variants; the caller never interpolates a project-controlled value.
+export const probeCode = 'const deviceAware = false;\n'+commonProbeCode;
+export const deviceProbeCode = 'const deviceAware = true;\n'+commonProbeCode;
