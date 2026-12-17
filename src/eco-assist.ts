@@ -36,7 +36,7 @@ const validRef = (x: string) => x.length <= 64 && /^[A-Za-z][A-Za-z0-9]*(?:[_.-]
 const lexical = /[A-Za-z0-9]/;
 const separator = /[_.-]/;
 const segmentBreak = /[\r\n。！？；;!?]/;
-const forbiddenContext = /(?:不要|不得|禁止|暂不|先不|暂缓|不建议|无需|仅供参考|不是|并非|绝不|如果|若|除非|否则|考虑|可能|例如|比如|备选|二选一|待定|是否|可选|或者|或\s*\d|保持[^，,。；;\r\n]{0,10}不变|不要动|不(?:再|得)?(?:改|动))/u;
+const forbiddenContext = /(?:不要|不得|禁止|暂不|先不|暂缓|不建议|无需|仅供参考|不是|并非|绝不|如果|若|除非|否则|考虑|可能|例如|比如|备选|二选一|待定|是否|可选|或者|或\s*\d|保持[^，,。；;\r\n]{0,10}不变|不要动|不(?:再|得|应|可以|能|必|宜|予|允许)?(?:从|由|改|动|调整|修改|变更|更换))/u;
 const actionCue = /改|调|调高|调低|调至|换|升|降|设|目标|置为|用量/u;
 const documentCaveat = /以下(?:全部)?(?:不要|不必|暂不|禁止)(?:执行|修改)|(?:仅供参考|尚未确认|待讨论)[：:]?\s*(?:\r?\n|$)/u;
 const explicitOhm = /(?:Ω|Ω|[oO][hH][mM][sS]?)$/;
@@ -135,6 +135,7 @@ function resolveEdits(base:ReturnType<typeof baseline>, request:string, edits:Pr
       || !disjoint(p.ref,p.to)) return {question:"位号或目标值不是准确的原文片段。"};
     const context = excerpt(request,p.ref);
     if (!within(p.to,context) || !actionCue.test(context.text) || forbiddenContext.test(context.text)
+      || /[?？]/.test(request[context.end] ?? "") || /[吗么]$/u.test(context.text.trim())
       || /^(?:不|否)(?:[：:]|\s)/u.test(context.text.trim()))
       return {question:"原文片段含条件、否定或多种解释，请人工明确该改值要求。"};
     const pick = base.sheets.find(x=>x.page===p.page);

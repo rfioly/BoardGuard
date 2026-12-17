@@ -79,6 +79,8 @@ test("conditions, numerical alternatives, cross-sentence spans and ambiguous tar
  for(const s of [
    "如果噪声变差，就把 R1 调到 2 kΩ。",
    "不要把 R1 调到 2 kΩ。",
+   "R1 不从 1kΩ 改为 2 kΩ。",
+   "R1 需要调到 2 kΩ？",
    "以下不要执行：\n把 R1 调到 2 kΩ。",
    "把 R1 改到 2 kΩ 或 3 kΩ。",
    "把 R1 调到 2 kΩ，并记录原阻值 4kΩ。",
