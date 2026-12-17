@@ -1,3 +1,4 @@
+import { decodeUtf8, parseStrictJson } from "./strict-json.ts";
 import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { review } from "./review.ts";
@@ -80,7 +81,7 @@ async function main(argv: string[]) {
   }
   assert(opts.size === expected.length,help);
   const at = (p:string) => opts.get(p)!;
-  const get = async (p:string) => { const bytes=await readFile(at(p)); assert(bytes.length<=16_000_000,"输入文件超过 16 MB"); return JSON.parse(bytes.toString("utf8").replace(/^\uFEFF/,"")); };
+  const get = async (p:string) => { const bytes=await readFile(at(p)); assert(bytes.length<=16_000_000,"输入文件超过 16 MB"); return parseStrictJson(bytes); };
   let base: any, candidate: any, auth: any;
   const out = at("--out");
   const writeJson = (name:string, value:unknown)=>writeFile(join(out,name),JSON.stringify(value,null,2)+"\n",{flag:"wx"});
@@ -101,7 +102,7 @@ async function main(argv: string[]) {
     }
     const buff = await readFile(at("--request"));
     assert(buff.length <= 16384,"改版请求文件过大");
-    const request = buff.toString("utf8").replace(/^\uFEFF/,"").trim();
+    const request = decodeUtf8(buff).trim();
     const payload = mode === "model-input" ? assist.prepareModelInput(base,request) :
       assist.prepareDraft(base,request,await get("--model-output"));
     const file = mode==="model-input" ? "model-input.json" : "draft.json";

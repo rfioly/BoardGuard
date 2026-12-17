@@ -1,3 +1,4 @@
+import { decodeUtf8, parseStrictJson } from "./strict-json.ts";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { constants } from "node:fs";
@@ -75,7 +76,7 @@ async function call(run: Runner, ...args: string[]): Promise<Obj> {
   let response: unknown;
   try {
     const raw = await run(args);
-    response = JSON.parse(raw.trim());
+    response = parseStrictJson(raw);
   } catch {
     // execFile errors may contain a whole command, local paths or raw EDA logs.
     throw new CaptureError("EDA " + stage + " 执行失败、超时或返回了无效 JSON");
@@ -147,7 +148,7 @@ async function readCopy<T extends {signature:string}>(
 // Cross-check the application tree against the *pre-open* copy, so a stable
 // but incomplete project tree cannot be certified by two identical reads.
 async function diskManifest(file: string): Promise<Manifest> {
-  const json: unknown = JSON.parse((await readFile(file, "utf8")).trim());
+  const json: unknown = parseStrictJson(await readFile(file));
   check(object(json) && object(json.profile) && object(json.profile.sheets) &&
     object(json.profile.schematics), "无法校验工程图页清单");
   const {sheets, schematics} = json.profile;
@@ -170,9 +171,9 @@ async function withCopy<T>(
   const run: Runner = runner ?? (async args => {
     check(isAbsolute(executable) && /^lceda-pro(?:\.exe)?$/i.test(basename(executable)), "请指定官方 EDA CLI 绝对路径");
     const {stdout} = await exec(executable, args, {
-      encoding:"utf8", timeout:100_000, maxBuffer:16_000_000, windowsHide:true, shell:false,
+      encoding:"buffer", timeout:100_000, maxBuffer:16_000_000, windowsHide:true, shell:false,
     });
-    return stdout;
+    return decodeUtf8(stdout);
   });
   try {
     const input = resolve(projectPath);
@@ -229,7 +230,7 @@ function pinProjection(data: Obj, manifest: Manifest) {
 
   check(typeof data.netlist === "string", "网表不是 JSON 文本");
   let netlist: unknown;
-  try { netlist = JSON.parse(data.netlist); }
+  try { netlist = parseStrictJson(data.netlist); }
   catch { throw new CaptureError("网表不是有效的 JSON"); }
   check(object(netlist) && netlist.projectId === data.project && object(netlist.components),
     "无法确认网表工程或器件清单");

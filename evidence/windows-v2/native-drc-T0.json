@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "sha256": "b246336e28952a5e769a78e93b76512ae6cbc1e726a74541bbef2105e7261a80",
+  "source": "eda.sch_Drc.check",
+  "scope": "schematic",
+  "strict": true,
+  "status": "run",
+  "strictPassed": false,
+  "issueCount": 3,
+  "issues": [
+    {
+      "type": "fatalError",
+      "rule": "MISSFOOTPRINT",
+      "refs": [],
+      "fingerprint": "a95010324a21252a6ae02e3b9181de68e68aeb0730aa24a31ab24d84737fef22"
+    },
+    {
+      "type": "fatalError",
+      "rule": "MISSFOOTPRINT",
+      "refs": [],
+      "fingerprint": "b42b283a94751b3c82ba482d3c99dfa6bb97fb1087b762f5c20e4b3fd257d632"
+    },
+    {
+      "type": "warn",
+      "rule": "CHECKFLOATPIN",
+      "refs": [
+        "R1",
+        "R2"
+      ],
+      "fingerprint": "64c62011935f46ba419268d733375056da5b68a49228fcfbbff580cb350071cc"
+    }
+  ]
+}
