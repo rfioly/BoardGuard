@@ -1,16 +1,13 @@
 /** Pure comparison. The CLI validates the JSON schema before calling review. */
-import { bomProjection, compareBom, type Bom, type BomCoverage } from "./bom.ts";
-type Component = {ref: string; kind: string; value: string; bom?: Bom};
-type Page = {id: string; components: Component[]};
+import { bomProjection, compareBom, type Bom, type BomCoverage, type BomPath } from "./bom.ts";
+import { materialFields, replacementDeviceFields, type MaterialEndpoint, type MaterialReplacement, type Policy, type Required, type Target } from "./material-policy.ts";
+type Component = {ref: string; kind: string; value: string; bom?: Bom; device?: {
+  name:string|null; deviceUuid:string|null; deviceLibraryUuid:string|null; valuePresent:boolean;
+}};
+type Page = {id: string; components: Component[]; issues?:string[]};
 type Snapshot = {
-  schemaVersion: 1 | 2; source: "fixture" | "eda"; sha256: string;
+  schemaVersion: 1 | 2 | 3; source: "fixture" | "eda"; sha256: string;
   expectedPages: string[]; pages: Page[];
-};
-type Target = {page: string; ref: string; field: "value"};
-type Required = Target & {from: string; to: string};
-type Policy = {
-  schemaVersion: 1; baseSha256: string; confirmed: boolean;
-  required: Required[]; allow: Target[];
 };
 type Finding = {
   type: string; severity: "info" | "review" | "block"; message: string;
@@ -52,7 +49,7 @@ function index<T>(items: T[], key: (item: T) => string): Map<string, T | null> {
   }
   return out;
 }
-const targetKey = ({page, ref}: Target) => JSON.stringify([page, ref]);
+const targetKey = ({page, ref}: Pick<Target,"page"|"ref">) => JSON.stringify([page, ref]);
 const union = (...lists: Iterable<string>[]) => [...new Set(lists.flatMap(xs => [...xs]))].sort();
 const unassigned = (ref: string) => /[?？]/.test(ref);
 function ambiguous(parts: Map<string, Component | null>) {
@@ -68,18 +65,57 @@ function canonicalProjection(snapshot: Snapshot): string {
   return JSON.stringify([[...snapshot.expectedPages].sort(), rows]);
 }
 
+function materialMatch(part:Component, goals:MaterialEndpoint): { state: boolean|undefined; differences: string[] } {
+  let uncertain = false;
+  const differences: string[] = [];
+  const sameValue = equivalentValue(part.kind,part.value,goals.value);
+  if (!part.value.trim() || part.device?.valuePresent === false || sameValue === undefined) uncertain = true;
+  else if (!sameValue) differences.push("value");
+  for (const k of materialFields) {
+    if (goals[k] === undefined) continue;
+    const actual = part.bom?.[k];
+    if (actual == null) uncertain = true;
+    else if (actual !== goals[k]) differences.push("bom." + k);
+  }
+  for (const k of replacementDeviceFields) {
+    if (goals[k] === undefined) continue;
+    const actual = part.device?.[k];
+    if (actual == null) uncertain = true;
+    else if (actual !== goals[k]) differences.push("device." + k);
+  }
+  return {state:differences.length ? false : uncertain ? undefined : true,differences};
+}
+const materialSummary = (p:Record<string,unknown>) => JSON.stringify(p);
+const observedMaterial = (c?:Component) => c && materialSummary({
+  value:c.value, supplierId:c.bom?.supplierId, manufacturerId:c.bom?.manufacturerId,
+  ...(c.bom?.supplier != null ? {supplier:c.bom.supplier} : {}),
+  ...(c.bom?.manufacturer != null ? {manufacturer:c.bom.manufacturer} : {}),
+  ...Object.fromEntries(replacementDeviceFields.filter(k=>c.device?.[k] != null).map(k=>[k,c.device![k]])),
+});
+
+// Same nonempty binding plus no evidence of any identifier change cannot
+// prove that an authorized schematic value edit actually changed the part.
+function sameBoundPart(before:Bom|undefined,after:Bom|undefined):boolean {
+  const keys = ["supplierId","manufacturerId"] as const;
+  const both = keys.map(k=>[before?.[k],after?.[k]] as const);
+  return both.some(([a,b])=>a != null && a.trim().length > 0 && a === b) &&
+    !both.some(([a,b])=>a != null && b != null && a !== b);
+}
+
 export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Result {
-  const checkBom = base.schemaVersion === 2 || candidate.schemaVersion === 2;
+  const checkBom = base.schemaVersion >= 2 || candidate.schemaVersion >= 2;
   let comparedBom = 0, missingBom = false;
   const evidence = base.source === candidate.source ? base.source : "mixed";
   const findings: Finding[] = [];
-  if (base.schemaVersion !== candidate.schemaVersion) {
+  if ((base.schemaVersion === 1) !== (candidate.schemaVersion === 1)) {
     missingBom = true;
     findings.push({type:"bom-snapshot-version",severity:"review",
       message:"一侧为不含 BOM 观测的旧版快照，请用同一版本重新采集。"});
   }
   const required = index<Required>(policy.required, targetKey);
   const allowed = new Set(policy.allow.map(targetKey));
+  const replacementRules = policy.schemaVersion === 2 ? policy.replacements : [];
+  const replacement = index<MaterialReplacement>(replacementRules,targetKey);
   const rules = new Map<string, Set<string>>();
   let trusted = true;
 
@@ -101,7 +137,7 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
     findings.push({type:"inconsistent-same-digest", severity:"review",
       message:"两份 EDA 快照的工程摘要相同但读取结果不同，可能有快照缺失或采集不一致。请重新采集。"});
   }
-  for (const rule of [...policy.required, ...policy.allow]) {
+  for (const rule of [...policy.required, ...policy.allow, ...replacementRules]) {
     const {page, ref} = rule;
     if (!rules.has(page)) rules.set(page, new Set());
     rules.get(page)!.add(ref);
@@ -126,20 +162,36 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
     const mismatches = new Set<string>();
     for (const ref of rules.get(page) ?? []) {
       const target: Target = {page, ref, field:"value"};
-      const rule = required.get(targetKey(target));
+      const k = targetKey(target);
+      const rule = required.get(k), change = replacement.get(k);
       const original = a.get(ref);
-      if (rule === null) {
-        trusted = false;
-        findings.push({...target, type:"duplicate-target", severity:"review",
-          message:"同一目标指定了多条必改规则，请先合并授权。"});
-      } else if (rule && original && manifestA.get(page) && !unassigned(ref) &&
-                 equivalentValue(original.kind, original.value, rule.from) === false) {
+      const current = manifestB.get(page) ? b.get(ref) : undefined;
+      if (rule === null || change === null || (change && (rule || allowed.has(k)))) {
         trusted = false;
         mismatches.add(ref);
-        const current = manifestB.get(page) ? b.get(ref) : undefined;
-        findings.push({...target, type:"from-mismatch", severity:"review", before:original.value,
-          ...(current ? {after:current.value} : {}), expected:rule.from,
-          message:"基线值与授权的起始值不符，请重新确认授权。"});
+        findings.push({...target, type:"duplicate-target", severity:"review",
+          message:"同一目标有重叠或重复的必改/换料授权，请先合并授权。"});
+      } else if (change) {
+        const observed = original && manifestA.get(page) && !unassigned(ref)
+          ? materialMatch(original,change.from).state : undefined;
+        if (observed !== true) {
+          trusted = false;
+          mismatches.add(ref);
+          findings.push({...target, field:"material", type:observed === false ? "replacement-from-mismatch" : "replacement-from-unavailable",
+            severity:"review", before:observedMaterial(original ?? undefined), after:observedMaterial(current ?? undefined),
+            expected:materialSummary(change.from),
+            message:observed === false ? "基线参数或料号不符，请重新确认换料授权。" : "换料授权的基线参数或料号证据不足，无法确认授权前提。"});
+        }
+      } else if (rule && original && manifestA.get(page) && !unassigned(ref)) {
+        const start = equivalentValue(original.kind, original.value, rule.from);
+        if (start !== true) {
+          trusted = false;
+          mismatches.add(ref);
+          findings.push({...target, type:start === false ? "from-mismatch" : "unknown-quantity",
+            severity:"review", before:original.value, ...(current ? {after:current.value} : {}), expected:rule.from,
+            message:start === false ? "基线值与授权的起始值不符，请重新确认授权。"
+              : "无法复核授权的起始电阻值，不能据此作违规裁决。"});
+        }
       }
     }
     if (oldPage === null || newPage === null || manifestA.get(page) === null || manifestB.get(page) === null) {
@@ -156,8 +208,16 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
       continue;
     }
     if (!oldPage.components.length && !newPage.components.length) {
-      findings.push({type:"empty-page", severity:"review", page, message:"两个版本均无器件，无法核实图页覆盖。"});
-      continue;
+      const observedEmpty = base.schemaVersion === 3 && candidate.schemaVersion === 3 &&
+        oldPage.issues?.length === 0 && newPage.issues?.length === 0;
+      if (!observedEmpty) {
+        findings.push({type:"empty-page", severity:"review", page, message:"两个版本均无器件，无法核实图页覆盖。"});
+        continue;
+      }
+      if (!rules.get(page)?.size) {
+        comparedPages.push(page);
+        continue;
+      }
     }
 
     const ambiguousA = ambiguous(a), ambiguousB = ambiguous(b);
@@ -166,7 +226,7 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
       const oldPart = a.get(ref), newPart = b.get(ref);
       const target: Target = {page, ref, field:"value"};
       const key = targetKey(target);
-      const rule = required.get(key);
+      const rule = required.get(key), change = replacement.get(key);
       if (oldPart === null || newPart === null || unassigned(ref)) {
         complete = false;
         findings.push({type:"uncertain-identity", severity:"review", page, ref, message:"位号重复或未分配，不能唯一识别器件。"});
@@ -180,7 +240,7 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
         continue;
       }
       if (!oldPart && !newPart) {
-        findings.push({...target, type:"absent-target", severity:rule ? "block" : "review",
+        findings.push({...target, type:"absent-target", severity:rule || change ? "block" : "review",
           message:"两个版本均找不到授权条目中的器件。"});
         continue;
       }
@@ -190,8 +250,14 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
           message:oldPart ? "候选版本删除了器件，改值授权不包含删除。" : "候选版本新增了器件，改值授权不包含新增。"});
         continue;
       }
-      // Authorization only covers Value. Even an explicit Value allowance
-      // must never permit a BOM flag, supplier or part-number change.
+      // The joint rule covers only listed, observed fields and only when
+      // both endpoints match. Allowed Value edits are not material permission.
+      const declaredMaterial = new Set<BomPath>();
+      const nextMaterial = change && !mismatches.has(ref) && oldPart.kind === newPart.kind
+        ? materialMatch(newPart,change.to) : null;
+      if (nextMaterial && nextMaterial.state !== false && change) {
+        for (const f of materialFields) if (change.to[f] !== undefined) declaredMaterial.add(`bom.${f}`);
+      }
       if (checkBom) {
         const {changes,gaps} = compareBom(oldPart.bom,newPart.bom);
         comparedBom++;
@@ -202,6 +268,14 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
             message:"无法核实 BOM 字段「"+label+"」，不能视作未变。"});
         }
         for (const {label,...item} of changes) {
+          if (declaredMaterial.has(item.field)) {
+            const fullyVerified = nextMaterial?.state === true;
+            findings.push({type:fullyVerified ? "bom-replacement-authorized" : "bom-replacement-pending",
+              severity:fullyVerified ? "info" : "review",page,ref,...item,
+              message:fullyVerified ? "BOM 字段「"+label+"」符合明确的联合换料目标。"
+                : "BOM 字段「"+label+"」符合声明，但联合换料目标尚未全部核实。"});
+            continue;
+          }
           findings.push({type:"bom-changed",severity:"block",page,ref,...item,
             message:item.field === "bom.addIntoBom"
               ? (item.after === "true" ? "器件改为加入 BOM，改值授权不包含此项。" : "器件改为不加入 BOM，改值授权不包含此项。")
@@ -213,7 +287,7 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
       if (oldPart.kind !== newPart.kind) {
         findings.push({type:"kind-changed", severity:"block", page, ref, field:"kind", before:oldPart.kind, after:newPart.kind,
           message:"器件类型变化，改值授权不包含更换类型。"});
-        if (before !== after || rule) findings.push({...diff, type:"kind-value", severity:"review",
+        if (before !== after || rule || change) findings.push({...diff, type:"kind-value", severity:"review",
           message:"类型变化后无法按同类器件核对参数。"});
         continue;
       }
@@ -223,8 +297,21 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
           message:"真实采集未提供电阻值，不能据此证明该字段保持不变。"});
         continue;
       }
-      if (rule) {
-        if (mismatches.has(ref)) continue;
+      if (equivalentValue(oldPart.kind, before, after) === false && sameBoundPart(oldPart.bom,newPart.bom)) {
+        findings.push({...diff,type:"value-changed-without-part-change",severity:"review",
+          message:"参数值已变化，但仍观察到相同的已绑定料号且未观察到其它料号变化；请人工确认实际选料。"});
+      }
+      if (mismatches.has(ref)) continue;
+      if (change) {
+        const next = nextMaterial!;
+        findings.push({...diff, field:"material",
+          type:next.state === true ? "replacement-target-met" : next.state === false ? "replacement-target-missed" : "replacement-target-unavailable",
+          severity:next.state === true ? "info" : next.state === false ? "block" : "review",
+          before:observedMaterial(oldPart), after:observedMaterial(newPart), expected:materialSummary(change.to),
+          message:next.state === true ? "观察到的参数和料号符合明确的联合换料目标；未验证物料适用性。"
+            : next.state === false ? "联合换料目标未达成：" + next.differences.join("、") + "。"
+            : "联合换料目标的参数或料号证据不完整。"});
+      } else if (rule) {
         const start = equivalentValue(oldPart.kind, before, rule.from), end = equivalentValue(newPart.kind, after, rule.to);
         if (start === undefined || end === undefined) {
           findings.push({...diff, type:"unknown-quantity", severity:"review", expected:rule.to,
