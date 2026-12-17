@@ -80,3 +80,14 @@ test("incomplete archive returns no evidence",async()=>{
   assert.ok(out.issues.some(r=>r.code==="archive-directory-missing"));
  });
 });
+test("CBB repeated irrelevant BLOB does not become an artificial schematic conflict",async()=>{
+ const twoBlobs=[head("BLOB","BLOB"),row("DATA",{irrelevant:true},"image-a"),stream(),head("BLOB","BLOB"),row("DATA",{irrelevant:true},"image-b")].join("\n");
+ const cbb=JSON.stringify({title:"Owned reusable fixture",editorVersion:"4.1.128",cbb_project:true});
+ await withProject(zip({"project2.json":cbb,"board.epru":twoBlobs},true),async p=>{
+  const out=await previewEpro2(p);
+  assert.equal(out.pages.length,1);
+  assert.equal(out.pages[0].parts[0].ref,"R1");
+  assert.deepEqual(out.issues,[]);
+  assert.equal(out.status,"needs-eda-verify");
+ });
+});

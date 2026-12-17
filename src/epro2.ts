@@ -155,6 +155,13 @@ function projectJournal(raw:Buffer,out:Epro2Preview,isCbb:boolean){
    if(!atom(payload.uuid)||!atom(payload.docType)||!text(payload.editVersion))return deny("invalid-journal-document-boundary");
    const old=docs.get(payload.uuid);
    if(old){
+    // CBB 4.1.46 A3967 has repeated BLOB containers. Those assets never
+    // own a schematic page and are not part of this observation. Decline
+    // cross-type UUID reuse and never apply this shortcut to SCH/SCH_PAGE.
+    if(isCbb&&old.type==="BLOB"&&payload.docType==="BLOB"){
+     cur={id:payload.uuid,type:payload.docType,version:payload.editVersion,meta:null,deleted:false,body:false,data:[],problems:new Set()};
+     continue;
+    }
     // Vendor viewer merges adjacent header-only registration prefixes in CBB.
     // Non-adjacent or meaningful duplicate bodies are not safely replayed.
     if(!isCbb||old!==cur||old.body||old.type!==payload.docType||old.deleted)

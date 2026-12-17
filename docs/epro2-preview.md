@@ -9,3 +9,5 @@
 ```text
 node --test tests/epro2.test.ts
 ```
+
+另外读出官方 ReuseBlock_A3967 的一页与八个位号实例。CBB 中观察到的非连续重复 BLOB 记录不参与原理图投影；相同情况若发生在 SCH/SCH_PAGE 或涉及跨文档类型复用，仍拒绝猜测。H610（约 69 MB 解压记录流）和 X86-PC（约 235 MB）超过当前 24 MB 记录流上限，清楚标为范围外，不作半截预览。
