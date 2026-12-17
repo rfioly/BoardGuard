@@ -2,8 +2,13 @@ import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { review } from "./review.ts";
 import { renderReport } from "./report.ts";
+import { diffSnapshots } from "./diff.ts";
 
 const help = [
+  "node src/cli.ts drc --project X.eprj3 --lceda ABS_EXE --out NEW_DIR",
+  "node src/cli.ts model-input --base base.json --request request.txt --out NEW_DIR",
+  "node src/cli.ts draft --base base.json --request request.txt --model-output output.json --out NEW_DIR",
+  "node src/cli.ts confirm-draft --base base.json --draft draft.json --reviewed-sha256 DIGEST --confirm yes --out NEW_DIR",
   "node src/cli.ts capture-pins --project project.eprj3 --lceda /absolute/path/lceda-pro --out new-pin-snapshot-dir",
   "node src/cli.ts check-pins --base base-pins.json --candidate candidate-pins.json --policy pin-policy.json --out new-pin-report-dir",
   "node src/cli.ts capture --project project.eprj3 --lceda /absolute/path/lceda-pro --out new-snapshot-dir",
@@ -12,6 +17,10 @@ const help = [
 ].join("\n");
 
 const flags = {
+  drc: ["--project","--lceda","--out"],
+  "model-input": ["--base","--request","--out"],
+  draft: ["--base","--request","--model-output","--out"],
+  "confirm-draft": ["--base","--draft","--reviewed-sha256","--confirm","--out"],
   "capture-pins": ["--project","--lceda","--out"],
   "check-pins": ["--base","--candidate","--policy","--out"],
   capture: ["--project","--lceda","--out"],
@@ -74,6 +83,37 @@ async function main(argv: string[]) {
   const get = async (p:string) => { const bytes=await readFile(at(p)); assert(bytes.length<=16_000_000,"输入文件超过 16 MB"); return JSON.parse(bytes.toString("utf8").replace(/^\uFEFF/,"")); };
   let base: any, candidate: any, auth: any;
   const out = at("--out");
+  const writeJson = (name:string, value:unknown)=>writeFile(join(out,name),JSON.stringify(value,null,2)+"\n",{flag:"wx"});
+  if (mode === "model-input" || mode === "draft" || mode === "confirm-draft") {
+    const assist=await import("./assist.ts");
+    base=await get("--base");
+    snapshot(base,"基线");
+    if (mode === "confirm-draft") {
+      const candidateDraft=await get("--draft");
+      assert(at("--confirm")==="yes","仅在人工查看草稿后使用 --confirm yes");
+      const confirmed=assist.confirmDraft(base,candidateDraft,at("--reviewed-sha256"),true);
+      policy(confirmed.policy);
+      await mkdir(out,{recursive:false});
+      await writeJson("policy.json",confirmed.policy);
+      await writeJson("confirmation.json",confirmed.record);
+      console.log(join(out,"policy.json"));
+      return;
+    }
+    const buff = await readFile(at("--request"));
+    assert(buff.length <= 16384,"改版请求文件过大");
+    const request = buff.toString("utf8").replace(/^\uFEFF/,"").trim();
+    const payload = mode === "model-input" ? assist.prepareModelInput(base,request) :
+      assist.prepareDraft(base,request,await get("--model-output"));
+    const file = mode==="model-input" ? "model-input.json" : "draft.json";
+    await mkdir(out,{recursive:false});
+    await writeJson(file,payload);
+    if (mode==="draft") {
+      const draft = payload as Awaited<ReturnType<typeof assist.prepareDraft>>;
+      process.exitCode = draft.status === "clarify" ? 2 : 0;
+      console.log(draft.status+" "+join(out,file));
+    } else console.log(join(out,file));
+    return;
+  }
   if (mode === "check-pins") {
     const {compareProtectedPins} = await import("./pins.ts");
     const {renderPinReport} = await import("./pin-report.ts");
@@ -94,7 +134,7 @@ async function main(argv: string[]) {
     if (mode === "review") { auth = await get("--policy"); policy(auth); }
     const exe = at("--lceda");
     assert(isAbsolute(exe) && /^lceda-pro(?:\.exe)?$/i.test(basename(exe)),"请指定官方 lceda-pro 可执行文件的绝对路径");
-    const files = mode === "capture" || mode === "capture-pins" ? [at("--project")] : [at("--base"),at("--candidate")];
+    const files = mode === "capture" || mode === "capture-pins" || mode === "drc" ? [at("--project")] : [at("--base"),at("--candidate")];
     const outputParent = await realpath(dirname(resolve(out)));
     for (const file of files) {
       const root = dirname(await realpath(file));
@@ -102,6 +142,14 @@ async function main(argv: string[]) {
       assert(isAbsolute(trail) || trail === ".." || trail.startsWith(".."+sep),"输出文件夹不得置于原始工程目录内");
     }
     const adapter = await import("./eda.ts");
+    if (mode === "drc") {
+      const drc=await adapter.collectEdaDrc(files[0],exe);
+      await mkdir(out,{recursive:false});
+      await writeJson("drc.json",drc);
+      console.log(drc.status+" "+join(out,"drc.json"));
+      process.exitCode=drc.status==="error"?3:drc.status==="unavailable"?2:0;
+      return;
+    }
     if (mode === "capture-pins") {
       const pinData=await adapter.collectEdaPins(files[0],exe);
       assert(pinData?.source === "eda" && pinData.complete === true && hash(pinData.sha256),"未获得完整单页 EDA 引脚证据");
@@ -129,7 +177,8 @@ async function main(argv: string[]) {
   const html = renderReport(result, { live: mode === "review", digests:[inputs.baseSha256,inputs.candidateSha256] });
   await mkdir(out,{recursive:false});
   await writeFile(join(out,"report.html"),html,{flag:"wx"});
-  await writeFile(join(out,"result.json"),JSON.stringify({...result,inputs},null,2)+"\n",{flag:"wx"});
+  await writeJson("result.json",{...result,inputs});
+  await writeJson("diff.json",diffSnapshots(base,candidate));
   console.log(result.status+" "+join(out,"report.html"));
   process.exitCode = {pass:0,block:1,review:2}[result.status];
 }

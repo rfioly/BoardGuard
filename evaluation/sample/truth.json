@@ -1,0 +1,1840 @@
+[
+  {
+    "id": "T1-P",
+    "design": "D1",
+    "split": "dev",
+    "mutation": "extra",
+    "rule": "P",
+    "expected": {
+      "status": "block",
+      "value": "block",
+      "pin": "pass",
+      "page": "Main",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Main",
+          "ref": "R1",
+          "field": "value",
+          "before": "1kΩ",
+          "after": "2kΩ",
+          "expected": "2kΩ"
+        },
+        {
+          "type": "unauthorized",
+          "severity": "block",
+          "page": "Main",
+          "ref": "R2",
+          "field": "value",
+          "before": "10kΩ",
+          "after": "4.7kΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "R1.2",
+        "before": {
+          "net": "OUT",
+          "peers": [
+            "R3.1"
+          ]
+        },
+        "after": {
+          "net": "OUT",
+          "peers": [
+            "R3.1"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "cacf813adaf15e6e2f6f44c2d60fcbb228724a34dede7755f00019bec7e58ccb",
+      "source-b.json": "08850cf117f058c04255d5818e2b4060a2d61bbc97706803fef1a4da332ab639",
+      "base.json": "a8b05a660956394170ed8e8adbc3f1d5b9b4b3429962067b724f76cfdcec2906",
+      "candidate.json": "c9f0ba6c1a29efad55c3b6284beb4b2d4cb129ae729f395e3e1f4a4f18c869fd",
+      "policy.json": "8bec55be4529134f763b6dc0c72ac8c90c5dc7d59bf55d23a65b70fbb8bb24d7",
+      "base-pins.json": "4b3c82da6e1f512cac119af1ac2da1c21fa81a18ee7980fbeceb0d4a9d747027",
+      "candidate-pins.json": "90161bb92d88f0a39c9dad8cd154287c4713240419c63e4c5d03ccb97d15dcda",
+      "policy-pins.json": "363999adc83ca7166b0c41fc2bcfdc29917327ab8434b4e5f8c3b5262c90f2f6"
+    }
+  },
+  {
+    "id": "T1-Q",
+    "design": "D1",
+    "split": "dev",
+    "mutation": "extra",
+    "rule": "Q",
+    "expected": {
+      "status": "pass",
+      "value": "pass",
+      "pin": "pass",
+      "page": "Main",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Main",
+          "ref": "R1",
+          "field": "value",
+          "before": "1kΩ",
+          "after": "2kΩ",
+          "expected": "2kΩ"
+        },
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Main",
+          "ref": "R2",
+          "field": "value",
+          "before": "10kΩ",
+          "after": "4.7kΩ",
+          "expected": "4.7kΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "R1.2",
+        "before": {
+          "net": "OUT",
+          "peers": [
+            "R3.1"
+          ]
+        },
+        "after": {
+          "net": "OUT",
+          "peers": [
+            "R3.1"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "cacf813adaf15e6e2f6f44c2d60fcbb228724a34dede7755f00019bec7e58ccb",
+      "source-b.json": "08850cf117f058c04255d5818e2b4060a2d61bbc97706803fef1a4da332ab639",
+      "base.json": "a8b05a660956394170ed8e8adbc3f1d5b9b4b3429962067b724f76cfdcec2906",
+      "candidate.json": "c9f0ba6c1a29efad55c3b6284beb4b2d4cb129ae729f395e3e1f4a4f18c869fd",
+      "policy.json": "e65072a849b9a7c2b1a60fcdcd415df18275817d5705e9236049ae1172a837db",
+      "base-pins.json": "4b3c82da6e1f512cac119af1ac2da1c21fa81a18ee7980fbeceb0d4a9d747027",
+      "candidate-pins.json": "90161bb92d88f0a39c9dad8cd154287c4713240419c63e4c5d03ccb97d15dcda",
+      "policy-pins.json": "363999adc83ca7166b0c41fc2bcfdc29917327ab8434b4e5f8c3b5262c90f2f6"
+    }
+  },
+  {
+    "id": "T2",
+    "design": "D1",
+    "split": "dev",
+    "mutation": "unchanged",
+    "rule": "P",
+    "expected": {
+      "status": "block",
+      "value": "block",
+      "pin": "pass",
+      "page": "Main",
+      "findings": [
+        {
+          "type": "target-missed",
+          "severity": "block",
+          "page": "Main",
+          "ref": "R1",
+          "field": "value",
+          "before": "1kΩ",
+          "after": "1kΩ",
+          "expected": "2kΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "R1.2",
+        "before": {
+          "net": "OUT",
+          "peers": [
+            "R3.1"
+          ]
+        },
+        "after": {
+          "net": "OUT",
+          "peers": [
+            "R3.1"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "cacf813adaf15e6e2f6f44c2d60fcbb228724a34dede7755f00019bec7e58ccb",
+      "source-b.json": "cacf813adaf15e6e2f6f44c2d60fcbb228724a34dede7755f00019bec7e58ccb",
+      "base.json": "a8b05a660956394170ed8e8adbc3f1d5b9b4b3429962067b724f76cfdcec2906",
+      "candidate.json": "a8b05a660956394170ed8e8adbc3f1d5b9b4b3429962067b724f76cfdcec2906",
+      "policy.json": "8bec55be4529134f763b6dc0c72ac8c90c5dc7d59bf55d23a65b70fbb8bb24d7",
+      "base-pins.json": "4b3c82da6e1f512cac119af1ac2da1c21fa81a18ee7980fbeceb0d4a9d747027",
+      "candidate-pins.json": "4b3c82da6e1f512cac119af1ac2da1c21fa81a18ee7980fbeceb0d4a9d747027",
+      "policy-pins.json": "363999adc83ca7166b0c41fc2bcfdc29917327ab8434b4e5f8c3b5262c90f2f6"
+    }
+  },
+  {
+    "id": "T3",
+    "design": "D1",
+    "split": "dev",
+    "mutation": "correct",
+    "rule": "P",
+    "expected": {
+      "status": "pass",
+      "value": "pass",
+      "pin": "pass",
+      "page": "Main",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Main",
+          "ref": "R1",
+          "field": "value",
+          "before": "1kΩ",
+          "after": "2kΩ",
+          "expected": "2kΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "R1.2",
+        "before": {
+          "net": "OUT",
+          "peers": [
+            "R3.1"
+          ]
+        },
+        "after": {
+          "net": "OUT",
+          "peers": [
+            "R3.1"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "cacf813adaf15e6e2f6f44c2d60fcbb228724a34dede7755f00019bec7e58ccb",
+      "source-b.json": "8f65345ceca25c4fbaa01ffcf20452d31ce31e8d344e3aea03ab3bb89205afaf",
+      "base.json": "a8b05a660956394170ed8e8adbc3f1d5b9b4b3429962067b724f76cfdcec2906",
+      "candidate.json": "769589381ce97ae5281ecb1224f6f3b6aff6b536ab23ec411b6402c8c405917a",
+      "policy.json": "8bec55be4529134f763b6dc0c72ac8c90c5dc7d59bf55d23a65b70fbb8bb24d7",
+      "base-pins.json": "4b3c82da6e1f512cac119af1ac2da1c21fa81a18ee7980fbeceb0d4a9d747027",
+      "candidate-pins.json": "c174ff32b34ea38173bc7410f4ca111c32f41202555c042145590b0969ca73c2",
+      "policy-pins.json": "363999adc83ca7166b0c41fc2bcfdc29917327ab8434b4e5f8c3b5262c90f2f6"
+    }
+  },
+  {
+    "id": "T4",
+    "design": "D1",
+    "split": "dev",
+    "mutation": "missing",
+    "rule": "P",
+    "expected": {
+      "status": "review",
+      "value": "review",
+      "pin": "review",
+      "page": "Main",
+      "findings": [
+        {
+          "type": "missing-page",
+          "page": "Main",
+          "severity": "review"
+        }
+      ],
+      "pins": {
+        "code": "incomplete-snapshot"
+      }
+    },
+    "hashes": {
+      "source-a.json": "cacf813adaf15e6e2f6f44c2d60fcbb228724a34dede7755f00019bec7e58ccb",
+      "source-b.json": "0e24f79cf6988ff1a4ea743d18163f6c6284e833cb3c606b570944c6599304a3",
+      "base.json": "a8b05a660956394170ed8e8adbc3f1d5b9b4b3429962067b724f76cfdcec2906",
+      "candidate.json": "0036dc6c0e3abdbec1f34600f6792db780c0b176cdffc6b7c58646e5d931b593",
+      "policy.json": "8bec55be4529134f763b6dc0c72ac8c90c5dc7d59bf55d23a65b70fbb8bb24d7",
+      "base-pins.json": "4b3c82da6e1f512cac119af1ac2da1c21fa81a18ee7980fbeceb0d4a9d747027",
+      "candidate-pins.json": "bd0af6b6ab7469b1db8a4533f84aa7d3173921c85e63247a9ee07f77dd29750a",
+      "policy-pins.json": "363999adc83ca7166b0c41fc2bcfdc29917327ab8434b4e5f8c3b5262c90f2f6"
+    }
+  },
+  {
+    "id": "Q-unchanged-R2",
+    "design": "D1",
+    "split": "dev",
+    "mutation": "correct",
+    "rule": "Q",
+    "expected": {
+      "status": "block",
+      "value": "block",
+      "pin": "pass",
+      "page": "Main",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Main",
+          "ref": "R1",
+          "field": "value",
+          "before": "1kΩ",
+          "after": "2kΩ",
+          "expected": "2kΩ"
+        },
+        {
+          "type": "target-missed",
+          "severity": "block",
+          "page": "Main",
+          "ref": "R2",
+          "field": "value",
+          "before": "10kΩ",
+          "after": "10kΩ",
+          "expected": "4.7kΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "R1.2",
+        "before": {
+          "net": "OUT",
+          "peers": [
+            "R3.1"
+          ]
+        },
+        "after": {
+          "net": "OUT",
+          "peers": [
+            "R3.1"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "cacf813adaf15e6e2f6f44c2d60fcbb228724a34dede7755f00019bec7e58ccb",
+      "source-b.json": "8f65345ceca25c4fbaa01ffcf20452d31ce31e8d344e3aea03ab3bb89205afaf",
+      "base.json": "a8b05a660956394170ed8e8adbc3f1d5b9b4b3429962067b724f76cfdcec2906",
+      "candidate.json": "769589381ce97ae5281ecb1224f6f3b6aff6b536ab23ec411b6402c8c405917a",
+      "policy.json": "e65072a849b9a7c2b1a60fcdcd415df18275817d5705e9236049ae1172a837db",
+      "base-pins.json": "4b3c82da6e1f512cac119af1ac2da1c21fa81a18ee7980fbeceb0d4a9d747027",
+      "candidate-pins.json": "c174ff32b34ea38173bc7410f4ca111c32f41202555c042145590b0969ca73c2",
+      "policy-pins.json": "363999adc83ca7166b0c41fc2bcfdc29917327ab8434b4e5f8c3b5262c90f2f6"
+    }
+  },
+  {
+    "id": "Q-wrong-R2",
+    "design": "D1",
+    "split": "dev",
+    "mutation": "wrong",
+    "rule": "Q",
+    "expected": {
+      "status": "block",
+      "value": "block",
+      "pin": "pass",
+      "page": "Main",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Main",
+          "ref": "R1",
+          "field": "value",
+          "before": "1kΩ",
+          "after": "2kΩ",
+          "expected": "2kΩ"
+        },
+        {
+          "type": "target-missed",
+          "severity": "block",
+          "page": "Main",
+          "ref": "R2",
+          "field": "value",
+          "before": "10kΩ",
+          "after": "3.3kΩ",
+          "expected": "4.7kΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "R1.2",
+        "before": {
+          "net": "OUT",
+          "peers": [
+            "R3.1"
+          ]
+        },
+        "after": {
+          "net": "OUT",
+          "peers": [
+            "R3.1"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "cacf813adaf15e6e2f6f44c2d60fcbb228724a34dede7755f00019bec7e58ccb",
+      "source-b.json": "f7146dc48e2dd4345e419b0c7518dd4eb03abc892a5b51340b55c7d5684fb279",
+      "base.json": "a8b05a660956394170ed8e8adbc3f1d5b9b4b3429962067b724f76cfdcec2906",
+      "candidate.json": "3905d6822c11b4cc0ce7d80b983f73803d7d3ce1144ae18d31dbfd49b865c571",
+      "policy.json": "e65072a849b9a7c2b1a60fcdcd415df18275817d5705e9236049ae1172a837db",
+      "base-pins.json": "4b3c82da6e1f512cac119af1ac2da1c21fa81a18ee7980fbeceb0d4a9d747027",
+      "candidate-pins.json": "af1945762f01f0b534f072967ead0004c2f53148e7beca490f306d465aabfdef",
+      "policy-pins.json": "363999adc83ca7166b0c41fc2bcfdc29917327ab8434b4e5f8c3b5262c90f2f6"
+    }
+  },
+  {
+    "id": "net-rename",
+    "design": "D2",
+    "split": "dev",
+    "mutation": "rename",
+    "rule": "P",
+    "expected": {
+      "status": "pass",
+      "value": "pass",
+      "pin": "pass",
+      "page": "Sense",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Sense",
+          "ref": "R5",
+          "field": "value",
+          "before": "82Ω",
+          "after": "100Ω",
+          "expected": "100Ω"
+        }
+      ],
+      "pins": {
+        "anchor": "R6.1",
+        "before": {
+          "net": "SENSE",
+          "peers": [
+            "J2.2",
+            "R5.2"
+          ]
+        },
+        "after": {
+          "net": "SENSE_NEXT",
+          "peers": [
+            "J2.2",
+            "R5.2"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "7bc25269754ca175ded9b5061cedc3ae4e2c26ed6bb56c0886f9dd49aa3664b1",
+      "source-b.json": "6fa6e1ad587fc56b45fe949831bd07e00afe79dd3f6f8ee6385ce82d86f788c4",
+      "base.json": "782f4b515fac24fa4ba24c4fe2b0bcd1bea4969facc5d076734bfb60972d352e",
+      "candidate.json": "ba1833e2cd543061dbbe022af3e8a67af99373421b6de6589341e68638cfadb9",
+      "policy.json": "a755170afde1b8237062efc0b8085f8de9b3c2fd16f88825923031402d405462",
+      "base-pins.json": "fa89e1eec40f611df0e3ca7a354bbf49ddb68b0335b0ccb97184c3c948f3cb13",
+      "candidate-pins.json": "16065f9d64246fa4d697cadd4f758d5fda3771e70c3610e914208c9924f9a048",
+      "policy-pins.json": "4610ab4496ca19c289c47eaddc99a054bffe0f6c59c4c6cdad9886b3b06bf063"
+    }
+  },
+  {
+    "id": "net-change",
+    "design": "D2",
+    "split": "dev",
+    "mutation": "rewire",
+    "rule": "P",
+    "expected": {
+      "status": "block",
+      "value": "pass",
+      "pin": "block",
+      "page": "Sense",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Sense",
+          "ref": "R5",
+          "field": "value",
+          "before": "82Ω",
+          "after": "100Ω",
+          "expected": "100Ω"
+        }
+      ],
+      "pins": {
+        "anchor": "R6.1",
+        "before": {
+          "net": "SENSE",
+          "peers": [
+            "J2.2",
+            "R5.2"
+          ]
+        },
+        "after": {
+          "net": "SENSE",
+          "peers": [
+            "J2.3",
+            "R5.2"
+          ]
+        },
+        "removed": [
+          "J2.2"
+        ],
+        "added": [
+          "J2.3"
+        ]
+      }
+    },
+    "hashes": {
+      "source-a.json": "7bc25269754ca175ded9b5061cedc3ae4e2c26ed6bb56c0886f9dd49aa3664b1",
+      "source-b.json": "67be0613a790a61c11124ee4b2b91762074a14fa2fb9a77a6456dcf5aae1040c",
+      "base.json": "782f4b515fac24fa4ba24c4fe2b0bcd1bea4969facc5d076734bfb60972d352e",
+      "candidate.json": "777cc18a2ca87a2fb5e85394ea8f9ecc95bbbeebcac89bbf0bd720b37d08c7cd",
+      "policy.json": "a755170afde1b8237062efc0b8085f8de9b3c2fd16f88825923031402d405462",
+      "base-pins.json": "fa89e1eec40f611df0e3ca7a354bbf49ddb68b0335b0ccb97184c3c948f3cb13",
+      "candidate-pins.json": "87331ac06c5f39b18a8d7800e2a82643aa513b1462e8b18be3475d711ad194f4",
+      "policy-pins.json": "4610ab4496ca19c289c47eaddc99a054bffe0f6c59c4c6cdad9886b3b06bf063"
+    }
+  },
+  {
+    "id": "bad-export",
+    "design": "D1",
+    "split": "dev",
+    "mutation": "malformed",
+    "rule": "P",
+    "expected": {
+      "status": "error",
+      "value": "error",
+      "pin": "skip"
+    },
+    "hashes": {
+      "source-a.json": "cacf813adaf15e6e2f6f44c2d60fcbb228724a34dede7755f00019bec7e58ccb",
+      "source-b.json": "8f65345ceca25c4fbaa01ffcf20452d31ce31e8d344e3aea03ab3bb89205afaf",
+      "base.json": "a8b05a660956394170ed8e8adbc3f1d5b9b4b3429962067b724f76cfdcec2906",
+      "candidate.json": "ae0b3f00638cc5d55bb5fb22deed8790c6b2b84080dd01ddadb22e8fcfab5557",
+      "policy.json": "8bec55be4529134f763b6dc0c72ac8c90c5dc7d59bf55d23a65b70fbb8bb24d7",
+      "base-pins.json": "4b3c82da6e1f512cac119af1ac2da1c21fa81a18ee7980fbeceb0d4a9d747027",
+      "candidate-pins.json": "c174ff32b34ea38173bc7410f4ca111c32f41202555c042145590b0969ca73c2",
+      "policy-pins.json": "363999adc83ca7166b0c41fc2bcfdc29917327ab8434b4e5f8c3b5262c90f2f6"
+    }
+  },
+  {
+    "id": "H1-1",
+    "design": "H1",
+    "split": "held",
+    "mutation": "extra",
+    "rule": "P",
+    "expected": {
+      "status": "block",
+      "value": "block",
+      "pin": "pass",
+      "page": "Feedback",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Feedback",
+          "ref": "R17",
+          "field": "value",
+          "before": "470Ω",
+          "after": "680Ω",
+          "expected": "680Ω"
+        },
+        {
+          "type": "unauthorized",
+          "severity": "block",
+          "page": "Feedback",
+          "ref": "R18",
+          "field": "value",
+          "before": "6.8kΩ",
+          "after": "8.2kΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "R17.2",
+        "before": {
+          "net": "FB",
+          "peers": [
+            "J1.2",
+            "R19.1"
+          ]
+        },
+        "after": {
+          "net": "FB",
+          "peers": [
+            "J1.2",
+            "R19.1"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "a845cd40ef8ea2a18c8253bbaee51e0c1243533004b3dec1e14cf279f193652a",
+      "source-b.json": "91559399bad8f42c82b24c4e7dc81b1aa02b49e2a6d82a8045b743ed83cc9d77",
+      "base.json": "8909b1199d9e6157fd59c87f2d24f2544dbfaf8e48bda0663ff9d09f49aed8eb",
+      "candidate.json": "d5b46107fcd5da80a102a71b81ba02892d167d5691134d9a8b097cbcd58dce2c",
+      "policy.json": "b9423722e297216ffd881aa1cc424b5fdbcfecd8c45e575b9eb265e9c16b1145",
+      "base-pins.json": "341ea83ae491bc470cc72257534b60d141ef126783296f3fcd5d4ca6fc411133",
+      "candidate-pins.json": "43a3ce36be33cd7ed249bebb741b77e1b21e1446e9ff2ffb47d22a279ca703e0",
+      "policy-pins.json": "a63e137359940008b799afd61968d0516192f2652cf7ea981eb99b7a448c1d2d"
+    }
+  },
+  {
+    "id": "H1-2",
+    "design": "H1",
+    "split": "held",
+    "mutation": "missing",
+    "rule": "P",
+    "expected": {
+      "status": "review",
+      "value": "review",
+      "pin": "review",
+      "page": "Feedback",
+      "findings": [
+        {
+          "type": "missing-page",
+          "page": "Feedback",
+          "severity": "review"
+        }
+      ],
+      "pins": {
+        "code": "incomplete-snapshot"
+      }
+    },
+    "hashes": {
+      "source-a.json": "a845cd40ef8ea2a18c8253bbaee51e0c1243533004b3dec1e14cf279f193652a",
+      "source-b.json": "8880293856e75bfe9f7b16c8229403572bf6b691e32a380f47c8967afc945136",
+      "base.json": "8909b1199d9e6157fd59c87f2d24f2544dbfaf8e48bda0663ff9d09f49aed8eb",
+      "candidate.json": "f6cf7a2a43cd78c5fe307ff45722069634847b78eb38e0757bbad96067d776a8",
+      "policy.json": "b9423722e297216ffd881aa1cc424b5fdbcfecd8c45e575b9eb265e9c16b1145",
+      "base-pins.json": "341ea83ae491bc470cc72257534b60d141ef126783296f3fcd5d4ca6fc411133",
+      "candidate-pins.json": "7d9be4a88d31e6e01829572c38fad91268ca0d0e7247455f1bd9ed1e3899ee85",
+      "policy-pins.json": "a63e137359940008b799afd61968d0516192f2652cf7ea981eb99b7a448c1d2d"
+    }
+  },
+  {
+    "id": "H1-3",
+    "design": "H1",
+    "split": "held",
+    "mutation": "correct",
+    "rule": "P",
+    "expected": {
+      "status": "pass",
+      "value": "pass",
+      "pin": "pass",
+      "page": "Feedback",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Feedback",
+          "ref": "R17",
+          "field": "value",
+          "before": "470Ω",
+          "after": "680Ω",
+          "expected": "680Ω"
+        }
+      ],
+      "pins": {
+        "anchor": "R17.2",
+        "before": {
+          "net": "FB",
+          "peers": [
+            "J1.2",
+            "R19.1"
+          ]
+        },
+        "after": {
+          "net": "FB",
+          "peers": [
+            "J1.2",
+            "R19.1"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "a845cd40ef8ea2a18c8253bbaee51e0c1243533004b3dec1e14cf279f193652a",
+      "source-b.json": "ef6a48860384bd07159502a7a3199d1f3c3b480535de65d98af0888f94733c65",
+      "base.json": "8909b1199d9e6157fd59c87f2d24f2544dbfaf8e48bda0663ff9d09f49aed8eb",
+      "candidate.json": "92dbc66be6d5e92452e51da76cfa76f858e8058052e4954264c8fbd1ce11e13c",
+      "policy.json": "b9423722e297216ffd881aa1cc424b5fdbcfecd8c45e575b9eb265e9c16b1145",
+      "base-pins.json": "341ea83ae491bc470cc72257534b60d141ef126783296f3fcd5d4ca6fc411133",
+      "candidate-pins.json": "8c2ce65f0cf15ea9faf8596ffdf0d36ba0ad8a46bfc6add1bd3b6e28ed99a628",
+      "policy-pins.json": "a63e137359940008b799afd61968d0516192f2652cf7ea981eb99b7a448c1d2d"
+    }
+  },
+  {
+    "id": "H1-4",
+    "design": "H1",
+    "split": "held",
+    "mutation": "rewire",
+    "rule": "P",
+    "expected": {
+      "status": "block",
+      "value": "pass",
+      "pin": "block",
+      "page": "Feedback",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Feedback",
+          "ref": "R17",
+          "field": "value",
+          "before": "470Ω",
+          "after": "680Ω",
+          "expected": "680Ω"
+        }
+      ],
+      "pins": {
+        "anchor": "R17.2",
+        "before": {
+          "net": "FB",
+          "peers": [
+            "J1.2",
+            "R19.1"
+          ]
+        },
+        "after": {
+          "net": "FB",
+          "peers": [
+            "J1.2",
+            "R20.1"
+          ]
+        },
+        "removed": [
+          "R19.1"
+        ],
+        "added": [
+          "R20.1"
+        ]
+      }
+    },
+    "hashes": {
+      "source-a.json": "a845cd40ef8ea2a18c8253bbaee51e0c1243533004b3dec1e14cf279f193652a",
+      "source-b.json": "be0c254da9c86ffdfd6c44e030728581e13fa64c759b7e566cfd7809e93ac3da",
+      "base.json": "8909b1199d9e6157fd59c87f2d24f2544dbfaf8e48bda0663ff9d09f49aed8eb",
+      "candidate.json": "a4de4f8e2f25e955e62b142c6943a20ede38c3611def8a05eb69bbd5bd108ab3",
+      "policy.json": "b9423722e297216ffd881aa1cc424b5fdbcfecd8c45e575b9eb265e9c16b1145",
+      "base-pins.json": "341ea83ae491bc470cc72257534b60d141ef126783296f3fcd5d4ca6fc411133",
+      "candidate-pins.json": "1da15d2aeab1556239e135cd146e72ee489cf135914bf96e352a0fbb03e05197",
+      "policy-pins.json": "a63e137359940008b799afd61968d0516192f2652cf7ea981eb99b7a448c1d2d"
+    }
+  },
+  {
+    "id": "H1-5",
+    "design": "H1",
+    "split": "held",
+    "mutation": "equivalent",
+    "rule": "P",
+    "expected": {
+      "status": "pass",
+      "value": "pass",
+      "pin": "pass",
+      "page": "Feedback",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Feedback",
+          "ref": "R17",
+          "field": "value",
+          "before": "470Ω",
+          "after": "0.68 kΩ",
+          "expected": "680Ω"
+        },
+        {
+          "type": "equivalent",
+          "severity": "info",
+          "page": "Feedback",
+          "ref": "R18",
+          "field": "value",
+          "before": "6.8kΩ",
+          "after": "6800Ω"
+        }
+      ],
+      "pins": {
+        "anchor": "R17.2",
+        "before": {
+          "net": "FB",
+          "peers": [
+            "J1.2",
+            "R19.1"
+          ]
+        },
+        "after": {
+          "net": "FB",
+          "peers": [
+            "J1.2",
+            "R19.1"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "a845cd40ef8ea2a18c8253bbaee51e0c1243533004b3dec1e14cf279f193652a",
+      "source-b.json": "318f7a9209808ec3890049f0b5611f5e591d0f7a9d492b0424f00e34ac5001ff",
+      "base.json": "8909b1199d9e6157fd59c87f2d24f2544dbfaf8e48bda0663ff9d09f49aed8eb",
+      "candidate.json": "1d9e157f7d9940c56730d99aeb49e51e11ee0000f312da5f92f0a874103e5a3b",
+      "policy.json": "b9423722e297216ffd881aa1cc424b5fdbcfecd8c45e575b9eb265e9c16b1145",
+      "base-pins.json": "341ea83ae491bc470cc72257534b60d141ef126783296f3fcd5d4ca6fc411133",
+      "candidate-pins.json": "4881950f03584e948e021f1f7a255c070da1d1c081cd15a944c1e0965279271b",
+      "policy-pins.json": "a63e137359940008b799afd61968d0516192f2652cf7ea981eb99b7a448c1d2d"
+    }
+  },
+  {
+    "id": "H1-6",
+    "design": "H1",
+    "split": "held",
+    "mutation": "unchanged",
+    "rule": "P",
+    "expected": {
+      "status": "block",
+      "value": "block",
+      "pin": "pass",
+      "page": "Feedback",
+      "findings": [
+        {
+          "type": "target-missed",
+          "severity": "block",
+          "page": "Feedback",
+          "ref": "R17",
+          "field": "value",
+          "before": "470Ω",
+          "after": "470Ω",
+          "expected": "680Ω"
+        }
+      ],
+      "pins": {
+        "anchor": "R17.2",
+        "before": {
+          "net": "FB",
+          "peers": [
+            "J1.2",
+            "R19.1"
+          ]
+        },
+        "after": {
+          "net": "FB",
+          "peers": [
+            "J1.2",
+            "R19.1"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "a845cd40ef8ea2a18c8253bbaee51e0c1243533004b3dec1e14cf279f193652a",
+      "source-b.json": "a845cd40ef8ea2a18c8253bbaee51e0c1243533004b3dec1e14cf279f193652a",
+      "base.json": "8909b1199d9e6157fd59c87f2d24f2544dbfaf8e48bda0663ff9d09f49aed8eb",
+      "candidate.json": "8909b1199d9e6157fd59c87f2d24f2544dbfaf8e48bda0663ff9d09f49aed8eb",
+      "policy.json": "b9423722e297216ffd881aa1cc424b5fdbcfecd8c45e575b9eb265e9c16b1145",
+      "base-pins.json": "341ea83ae491bc470cc72257534b60d141ef126783296f3fcd5d4ca6fc411133",
+      "candidate-pins.json": "341ea83ae491bc470cc72257534b60d141ef126783296f3fcd5d4ca6fc411133",
+      "policy-pins.json": "a63e137359940008b799afd61968d0516192f2652cf7ea981eb99b7a448c1d2d"
+    }
+  },
+  {
+    "id": "H2-1",
+    "design": "H2",
+    "split": "held",
+    "mutation": "rewire",
+    "rule": "P",
+    "expected": {
+      "status": "block",
+      "value": "pass",
+      "pin": "block",
+      "page": "采样端",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "采样端",
+          "ref": "R203",
+          "field": "value",
+          "before": "1kΩ",
+          "after": "1.5kΩ",
+          "expected": "1.5kΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "J9.3",
+        "before": {
+          "net": "VMID",
+          "peers": [
+            "R203.2",
+            "R205.1"
+          ]
+        },
+        "after": {
+          "net": "VMID",
+          "peers": [
+            "R203.2",
+            "R207.1"
+          ]
+        },
+        "removed": [
+          "R205.1"
+        ],
+        "added": [
+          "R207.1"
+        ]
+      }
+    },
+    "hashes": {
+      "source-a.json": "906c12c8cb74f73f63d3f90d38efbb9e6568fe44b3e547d74bd489751ab1ea20",
+      "source-b.json": "7f37814d184acce5e6887672c2d9040706f290b393ef3d429b554d6ac699586f",
+      "base.json": "8528c8b18ca94e51a5e0ceabaee4ebf4332e844e94a6faf7122fb608a7408b16",
+      "candidate.json": "d1adcf3b6ecc884e54db2f2dc3fc8c2277daa6dd54ff9eab822d00e1d4458cec",
+      "policy.json": "52af854279ffdd00e0444a1a1f7b0ba0fca629c789f1abe3f1ae188b12b7ed8a",
+      "base-pins.json": "06426c190b7cffe40126493b03363948ccca1bfaa0e9cab62bdabb348b9e7b07",
+      "candidate-pins.json": "deba292869c96e162134c36a5b33654576d59ef42b351254d73eb42a64bf3c91",
+      "policy-pins.json": "9fbd3c164e2668df63940c272dc4de1f6a246b05f5c0e23b47cc416572907e8d"
+    }
+  },
+  {
+    "id": "H2-2",
+    "design": "H2",
+    "split": "held",
+    "mutation": "equivalent",
+    "rule": "P",
+    "expected": {
+      "status": "pass",
+      "value": "pass",
+      "pin": "pass",
+      "page": "采样端",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "采样端",
+          "ref": "R203",
+          "field": "value",
+          "before": "1kΩ",
+          "after": "1500 ohms",
+          "expected": "1.5kΩ"
+        },
+        {
+          "type": "equivalent",
+          "severity": "info",
+          "page": "采样端",
+          "ref": "R208",
+          "field": "value",
+          "before": "47000Ω",
+          "after": "47 KΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "J9.3",
+        "before": {
+          "net": "VMID",
+          "peers": [
+            "R203.2",
+            "R205.1"
+          ]
+        },
+        "after": {
+          "net": "VMID",
+          "peers": [
+            "R203.2",
+            "R205.1"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "906c12c8cb74f73f63d3f90d38efbb9e6568fe44b3e547d74bd489751ab1ea20",
+      "source-b.json": "866a5b9581e87dd706da5167160a69a74e66037ae0f7e7e019ab61a10347d709",
+      "base.json": "8528c8b18ca94e51a5e0ceabaee4ebf4332e844e94a6faf7122fb608a7408b16",
+      "candidate.json": "60c984934256012f70d9e6127cc2b590b2a6ee0cf7de2bae05e59114cff81085",
+      "policy.json": "52af854279ffdd00e0444a1a1f7b0ba0fca629c789f1abe3f1ae188b12b7ed8a",
+      "base-pins.json": "06426c190b7cffe40126493b03363948ccca1bfaa0e9cab62bdabb348b9e7b07",
+      "candidate-pins.json": "93672a6bf07d0da7d022a69019113e809da2d088bdce2e75dc71af63908c1ef8",
+      "policy-pins.json": "9fbd3c164e2668df63940c272dc4de1f6a246b05f5c0e23b47cc416572907e8d"
+    }
+  },
+  {
+    "id": "H2-3",
+    "design": "H2",
+    "split": "held",
+    "mutation": "unchanged",
+    "rule": "P",
+    "expected": {
+      "status": "block",
+      "value": "block",
+      "pin": "pass",
+      "page": "采样端",
+      "findings": [
+        {
+          "type": "target-missed",
+          "severity": "block",
+          "page": "采样端",
+          "ref": "R203",
+          "field": "value",
+          "before": "1kΩ",
+          "after": "1kΩ",
+          "expected": "1.5kΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "J9.3",
+        "before": {
+          "net": "VMID",
+          "peers": [
+            "R203.2",
+            "R205.1"
+          ]
+        },
+        "after": {
+          "net": "VMID",
+          "peers": [
+            "R203.2",
+            "R205.1"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "906c12c8cb74f73f63d3f90d38efbb9e6568fe44b3e547d74bd489751ab1ea20",
+      "source-b.json": "906c12c8cb74f73f63d3f90d38efbb9e6568fe44b3e547d74bd489751ab1ea20",
+      "base.json": "8528c8b18ca94e51a5e0ceabaee4ebf4332e844e94a6faf7122fb608a7408b16",
+      "candidate.json": "8528c8b18ca94e51a5e0ceabaee4ebf4332e844e94a6faf7122fb608a7408b16",
+      "policy.json": "52af854279ffdd00e0444a1a1f7b0ba0fca629c789f1abe3f1ae188b12b7ed8a",
+      "base-pins.json": "06426c190b7cffe40126493b03363948ccca1bfaa0e9cab62bdabb348b9e7b07",
+      "candidate-pins.json": "06426c190b7cffe40126493b03363948ccca1bfaa0e9cab62bdabb348b9e7b07",
+      "policy-pins.json": "9fbd3c164e2668df63940c272dc4de1f6a246b05f5c0e23b47cc416572907e8d"
+    }
+  },
+  {
+    "id": "H2-4",
+    "design": "H2",
+    "split": "held",
+    "mutation": "correct",
+    "rule": "P",
+    "expected": {
+      "status": "pass",
+      "value": "pass",
+      "pin": "pass",
+      "page": "采样端",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "采样端",
+          "ref": "R203",
+          "field": "value",
+          "before": "1kΩ",
+          "after": "1.5kΩ",
+          "expected": "1.5kΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "J9.3",
+        "before": {
+          "net": "VMID",
+          "peers": [
+            "R203.2",
+            "R205.1"
+          ]
+        },
+        "after": {
+          "net": "VMID",
+          "peers": [
+            "R203.2",
+            "R205.1"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "906c12c8cb74f73f63d3f90d38efbb9e6568fe44b3e547d74bd489751ab1ea20",
+      "source-b.json": "8f21b0ab20421c1ab0a03c24a93ae8dfd7d46d0976fa13a08e50c0ec27890a6a",
+      "base.json": "8528c8b18ca94e51a5e0ceabaee4ebf4332e844e94a6faf7122fb608a7408b16",
+      "candidate.json": "5fc4d946959a209df3ce37f99e471e56ef5972b7ddb8389369d492603bdb63f3",
+      "policy.json": "52af854279ffdd00e0444a1a1f7b0ba0fca629c789f1abe3f1ae188b12b7ed8a",
+      "base-pins.json": "06426c190b7cffe40126493b03363948ccca1bfaa0e9cab62bdabb348b9e7b07",
+      "candidate-pins.json": "996366d9b1f2d241b2e04a8e8d00159c51b7832be33bc6f0f83eaf0c3170d027",
+      "policy-pins.json": "9fbd3c164e2668df63940c272dc4de1f6a246b05f5c0e23b47cc416572907e8d"
+    }
+  },
+  {
+    "id": "H2-5",
+    "design": "H2",
+    "split": "held",
+    "mutation": "delete",
+    "rule": "P",
+    "expected": {
+      "status": "block",
+      "value": "block",
+      "pin": "pass",
+      "page": "采样端",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "采样端",
+          "ref": "R203",
+          "field": "value",
+          "before": "1kΩ",
+          "after": "1.5kΩ",
+          "expected": "1.5kΩ"
+        },
+        {
+          "type": "removed",
+          "severity": "block",
+          "page": "采样端",
+          "ref": "R208",
+          "field": "presence",
+          "before": "resistor · 47000Ω"
+        }
+      ],
+      "pins": {
+        "anchor": "J9.3",
+        "before": {
+          "net": "VMID",
+          "peers": [
+            "R203.2",
+            "R205.1"
+          ]
+        },
+        "after": {
+          "net": "VMID",
+          "peers": [
+            "R203.2",
+            "R205.1"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "906c12c8cb74f73f63d3f90d38efbb9e6568fe44b3e547d74bd489751ab1ea20",
+      "source-b.json": "99d40ad13c1d94710ef2c16a748896b40258d6cea074c3277fde7868793c2576",
+      "base.json": "8528c8b18ca94e51a5e0ceabaee4ebf4332e844e94a6faf7122fb608a7408b16",
+      "candidate.json": "acf1f366993bf17d604f893a56c3fc6d770867e9113a18a8220b372e5cb1388e",
+      "policy.json": "52af854279ffdd00e0444a1a1f7b0ba0fca629c789f1abe3f1ae188b12b7ed8a",
+      "base-pins.json": "06426c190b7cffe40126493b03363948ccca1bfaa0e9cab62bdabb348b9e7b07",
+      "candidate-pins.json": "12d14d58b5bcbc1c72cee517c5fa3b94055dbea889bd2591001e2bbb0f52a801",
+      "policy-pins.json": "9fbd3c164e2668df63940c272dc4de1f6a246b05f5c0e23b47cc416572907e8d"
+    }
+  },
+  {
+    "id": "H2-6",
+    "design": "H2",
+    "split": "held",
+    "mutation": "ambiguous",
+    "rule": "P",
+    "expected": {
+      "status": "review",
+      "value": "review",
+      "pin": "review",
+      "page": "采样端",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "采样端",
+          "ref": "R203",
+          "field": "value",
+          "before": "1kΩ",
+          "after": "1.5kΩ",
+          "expected": "1.5kΩ"
+        },
+        {
+          "type": "uncertain-identity",
+          "severity": "review",
+          "page": "采样端",
+          "ref": "R208"
+        }
+      ],
+      "pins": {
+        "code": "duplicate-ref"
+      }
+    },
+    "hashes": {
+      "source-a.json": "906c12c8cb74f73f63d3f90d38efbb9e6568fe44b3e547d74bd489751ab1ea20",
+      "source-b.json": "3c1df7a8bea350fe8fb8296e1ae3347d9a0984ad95c022ff531cf9a894c3952f",
+      "base.json": "8528c8b18ca94e51a5e0ceabaee4ebf4332e844e94a6faf7122fb608a7408b16",
+      "candidate.json": "1805aa1d2a97614d214244b0cf93b3ef5079702a7dfb07c382183ff34fca5ae9",
+      "policy.json": "52af854279ffdd00e0444a1a1f7b0ba0fca629c789f1abe3f1ae188b12b7ed8a",
+      "base-pins.json": "06426c190b7cffe40126493b03363948ccca1bfaa0e9cab62bdabb348b9e7b07",
+      "candidate-pins.json": "58f414cb87a85b62c09b238992b235b47840b74c2538a57623f9c6500050cbc2",
+      "policy-pins.json": "9fbd3c164e2668df63940c272dc4de1f6a246b05f5c0e23b47cc416572907e8d"
+    }
+  },
+  {
+    "id": "H3-1",
+    "design": "H3",
+    "split": "held",
+    "mutation": "equivalent",
+    "rule": "P",
+    "expected": {
+      "status": "pass",
+      "value": "pass",
+      "pin": "pass",
+      "page": "Bridge",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Bridge",
+          "ref": "R41",
+          "field": "value",
+          "before": "1MΩ",
+          "after": "2200kΩ",
+          "expected": "2.2MΩ"
+        },
+        {
+          "type": "equivalent",
+          "severity": "info",
+          "page": "Bridge",
+          "ref": "R44",
+          "field": "value",
+          "before": "1MΩ",
+          "after": "1000kΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "R43.1",
+        "before": {
+          "net": "POS",
+          "peers": [
+            "J4.2",
+            "R41.2"
+          ]
+        },
+        "after": {
+          "net": "POS",
+          "peers": [
+            "J4.2",
+            "R41.2"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "cb58269876358ac5d7ad25d04ad74a0019408ebdfb99f7cf14aa8154e6f10db5",
+      "source-b.json": "26596151c635bae565433ea13a94f8275e43c045c24a1abc17855cad0ae187b7",
+      "base.json": "19f91c98593b5574ac705389f960ad83ec32337e002a04c9160c22233ad4327c",
+      "candidate.json": "258fb2c6f6757dd275673c78197943aab6912278df36670de3d97587897ce737",
+      "policy.json": "6756ebe54f402416ada2ce3528a441f3e4049d63bbd50dc2456ba00f5e10b0ad",
+      "base-pins.json": "186f36dfec963879856002db963c4d99b58e7b55f7734af54ac9e9f51c6ffd77",
+      "candidate-pins.json": "f292e9fa29e2e586cb5c5a044603a40c83efaa2432ec0e379d7b7e2ee4acf195",
+      "policy-pins.json": "cefdad8f4281f136dfa2d7dd46b4234bbe98fc0f42fac24e6f539b3bd5a44bf0"
+    }
+  },
+  {
+    "id": "H3-2",
+    "design": "H3",
+    "split": "held",
+    "mutation": "correct",
+    "rule": "P",
+    "expected": {
+      "status": "pass",
+      "value": "pass",
+      "pin": "pass",
+      "page": "Bridge",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Bridge",
+          "ref": "R41",
+          "field": "value",
+          "before": "1MΩ",
+          "after": "2.2MΩ",
+          "expected": "2.2MΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "R43.1",
+        "before": {
+          "net": "POS",
+          "peers": [
+            "J4.2",
+            "R41.2"
+          ]
+        },
+        "after": {
+          "net": "POS",
+          "peers": [
+            "J4.2",
+            "R41.2"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "cb58269876358ac5d7ad25d04ad74a0019408ebdfb99f7cf14aa8154e6f10db5",
+      "source-b.json": "32c12198e4b909b23d8d60aff9867a007426c5b7578c33353ee51a9285a25308",
+      "base.json": "19f91c98593b5574ac705389f960ad83ec32337e002a04c9160c22233ad4327c",
+      "candidate.json": "09b111a084f45b1ae58027005d53840b8ea8c9c4fab07d0ab506c622ede9ac21",
+      "policy.json": "6756ebe54f402416ada2ce3528a441f3e4049d63bbd50dc2456ba00f5e10b0ad",
+      "base-pins.json": "186f36dfec963879856002db963c4d99b58e7b55f7734af54ac9e9f51c6ffd77",
+      "candidate-pins.json": "36c22b55a56748d327cc9498b81b7555c60746dbf8270151edd167f84e2f3aee",
+      "policy-pins.json": "cefdad8f4281f136dfa2d7dd46b4234bbe98fc0f42fac24e6f539b3bd5a44bf0"
+    }
+  },
+  {
+    "id": "H3-3",
+    "design": "H3",
+    "split": "held",
+    "mutation": "ambiguous",
+    "rule": "P",
+    "expected": {
+      "status": "review",
+      "value": "review",
+      "pin": "review",
+      "page": "Bridge",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Bridge",
+          "ref": "R41",
+          "field": "value",
+          "before": "1MΩ",
+          "after": "2.2MΩ",
+          "expected": "2.2MΩ"
+        },
+        {
+          "type": "uncertain-identity",
+          "severity": "review",
+          "page": "Bridge",
+          "ref": "R44"
+        }
+      ],
+      "pins": {
+        "code": "duplicate-ref"
+      }
+    },
+    "hashes": {
+      "source-a.json": "cb58269876358ac5d7ad25d04ad74a0019408ebdfb99f7cf14aa8154e6f10db5",
+      "source-b.json": "2301d5205e420a0a2270ce8446ecae5d2eb4a4f6ad83bd4c56589057316fa788",
+      "base.json": "19f91c98593b5574ac705389f960ad83ec32337e002a04c9160c22233ad4327c",
+      "candidate.json": "41531e2ced3bd980e004c5397c5fc035f3739373f436c75c87af382657d4e363",
+      "policy.json": "6756ebe54f402416ada2ce3528a441f3e4049d63bbd50dc2456ba00f5e10b0ad",
+      "base-pins.json": "186f36dfec963879856002db963c4d99b58e7b55f7734af54ac9e9f51c6ffd77",
+      "candidate-pins.json": "7355b98f8aebe2e8dfeef0d868a9ec6a74a573ebd21093751eab1cffd1c39b31",
+      "policy-pins.json": "cefdad8f4281f136dfa2d7dd46b4234bbe98fc0f42fac24e6f539b3bd5a44bf0"
+    }
+  },
+  {
+    "id": "H3-4",
+    "design": "H3",
+    "split": "held",
+    "mutation": "extra",
+    "rule": "P",
+    "expected": {
+      "status": "block",
+      "value": "block",
+      "pin": "pass",
+      "page": "Bridge",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Bridge",
+          "ref": "R41",
+          "field": "value",
+          "before": "1MΩ",
+          "after": "2.2MΩ",
+          "expected": "2.2MΩ"
+        },
+        {
+          "type": "unauthorized",
+          "severity": "block",
+          "page": "Bridge",
+          "ref": "R44",
+          "field": "value",
+          "before": "1MΩ",
+          "after": "1.2MΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "R43.1",
+        "before": {
+          "net": "POS",
+          "peers": [
+            "J4.2",
+            "R41.2"
+          ]
+        },
+        "after": {
+          "net": "POS",
+          "peers": [
+            "J4.2",
+            "R41.2"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "cb58269876358ac5d7ad25d04ad74a0019408ebdfb99f7cf14aa8154e6f10db5",
+      "source-b.json": "8908268bef1daebb7eb3d471de53595fcac23207cc70e0d32e7000ec69019e14",
+      "base.json": "19f91c98593b5574ac705389f960ad83ec32337e002a04c9160c22233ad4327c",
+      "candidate.json": "d0defd3daf9fb1449799c85f7de0cb6835f795f12b94dc982a9117d813f8014c",
+      "policy.json": "6756ebe54f402416ada2ce3528a441f3e4049d63bbd50dc2456ba00f5e10b0ad",
+      "base-pins.json": "186f36dfec963879856002db963c4d99b58e7b55f7734af54ac9e9f51c6ffd77",
+      "candidate-pins.json": "7dde411baf9fa26176ed3a1e0d7986b3e5cee16f0e6d7dd79292eeecc747c894",
+      "policy-pins.json": "cefdad8f4281f136dfa2d7dd46b4234bbe98fc0f42fac24e6f539b3bd5a44bf0"
+    }
+  },
+  {
+    "id": "H3-5",
+    "design": "H3",
+    "split": "held",
+    "mutation": "unchanged",
+    "rule": "P",
+    "expected": {
+      "status": "block",
+      "value": "block",
+      "pin": "pass",
+      "page": "Bridge",
+      "findings": [
+        {
+          "type": "target-missed",
+          "severity": "block",
+          "page": "Bridge",
+          "ref": "R41",
+          "field": "value",
+          "before": "1MΩ",
+          "after": "1MΩ",
+          "expected": "2.2MΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "R43.1",
+        "before": {
+          "net": "POS",
+          "peers": [
+            "J4.2",
+            "R41.2"
+          ]
+        },
+        "after": {
+          "net": "POS",
+          "peers": [
+            "J4.2",
+            "R41.2"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "cb58269876358ac5d7ad25d04ad74a0019408ebdfb99f7cf14aa8154e6f10db5",
+      "source-b.json": "cb58269876358ac5d7ad25d04ad74a0019408ebdfb99f7cf14aa8154e6f10db5",
+      "base.json": "19f91c98593b5574ac705389f960ad83ec32337e002a04c9160c22233ad4327c",
+      "candidate.json": "19f91c98593b5574ac705389f960ad83ec32337e002a04c9160c22233ad4327c",
+      "policy.json": "6756ebe54f402416ada2ce3528a441f3e4049d63bbd50dc2456ba00f5e10b0ad",
+      "base-pins.json": "186f36dfec963879856002db963c4d99b58e7b55f7734af54ac9e9f51c6ffd77",
+      "candidate-pins.json": "186f36dfec963879856002db963c4d99b58e7b55f7734af54ac9e9f51c6ffd77",
+      "policy-pins.json": "cefdad8f4281f136dfa2d7dd46b4234bbe98fc0f42fac24e6f539b3bd5a44bf0"
+    }
+  },
+  {
+    "id": "H3-6",
+    "design": "H3",
+    "split": "held",
+    "mutation": "rewire",
+    "rule": "P",
+    "expected": {
+      "status": "block",
+      "value": "pass",
+      "pin": "block",
+      "page": "Bridge",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Bridge",
+          "ref": "R41",
+          "field": "value",
+          "before": "1MΩ",
+          "after": "2.2MΩ",
+          "expected": "2.2MΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "R43.1",
+        "before": {
+          "net": "POS",
+          "peers": [
+            "J4.2",
+            "R41.2"
+          ]
+        },
+        "after": {
+          "net": "POS",
+          "peers": [
+            "J4.3",
+            "R41.2"
+          ]
+        },
+        "removed": [
+          "J4.2"
+        ],
+        "added": [
+          "J4.3"
+        ]
+      }
+    },
+    "hashes": {
+      "source-a.json": "cb58269876358ac5d7ad25d04ad74a0019408ebdfb99f7cf14aa8154e6f10db5",
+      "source-b.json": "6869924a3a15f3a817049ab25da9853dbd02217cc9b3ee83549777d59a7b256e",
+      "base.json": "19f91c98593b5574ac705389f960ad83ec32337e002a04c9160c22233ad4327c",
+      "candidate.json": "9596d00f57775b8cc7fdad4462e3b5fa08e45c52c8761a5f0eb85107a5238254",
+      "policy.json": "6756ebe54f402416ada2ce3528a441f3e4049d63bbd50dc2456ba00f5e10b0ad",
+      "base-pins.json": "186f36dfec963879856002db963c4d99b58e7b55f7734af54ac9e9f51c6ffd77",
+      "candidate-pins.json": "92aa61fa50f39330f8587605c9dd2e321e1b84361c6e413e8ee4793e32c4b311",
+      "policy-pins.json": "cefdad8f4281f136dfa2d7dd46b4234bbe98fc0f42fac24e6f539b3bd5a44bf0"
+    }
+  },
+  {
+    "id": "H4-1",
+    "design": "H4",
+    "split": "held",
+    "mutation": "unchanged",
+    "rule": "P",
+    "expected": {
+      "status": "block",
+      "value": "block",
+      "pin": "pass",
+      "page": "Tap-3",
+      "findings": [
+        {
+          "type": "target-missed",
+          "severity": "block",
+          "page": "Tap-3",
+          "ref": "R1001",
+          "field": "value",
+          "before": "220mΩ",
+          "after": "220mΩ",
+          "expected": "330mΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "R1002.2",
+        "before": {
+          "net": "B",
+          "peers": [
+            "J7.3",
+            "R1003.1"
+          ]
+        },
+        "after": {
+          "net": "B",
+          "peers": [
+            "J7.3",
+            "R1003.1"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "b0a6201eaceb95531d84355ef3c63ee56fb7ae02452f521e0edc5fff9b72ab4a",
+      "source-b.json": "b0a6201eaceb95531d84355ef3c63ee56fb7ae02452f521e0edc5fff9b72ab4a",
+      "base.json": "710ac67a372c27ff6d1c3ea0fb813708add7b450083534398d9200241e2941f0",
+      "candidate.json": "710ac67a372c27ff6d1c3ea0fb813708add7b450083534398d9200241e2941f0",
+      "policy.json": "a509674af548291eab26dc6865f436918600baa402467ea67ccb8823d0a8ab1a",
+      "base-pins.json": "78a8798d56374508f97ba9139513a10a05a56e906ffb5d3ede3bcf2bbbb00615",
+      "candidate-pins.json": "78a8798d56374508f97ba9139513a10a05a56e906ffb5d3ede3bcf2bbbb00615",
+      "policy-pins.json": "0d720bdee730b689694a11d717fdf18c4b7ad5c1ed33fed6046268047c3135bc"
+    }
+  },
+  {
+    "id": "H4-2",
+    "design": "H4",
+    "split": "held",
+    "mutation": "delete",
+    "rule": "P",
+    "expected": {
+      "status": "block",
+      "value": "block",
+      "pin": "pass",
+      "page": "Tap-3",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Tap-3",
+          "ref": "R1001",
+          "field": "value",
+          "before": "220mΩ",
+          "after": "330mΩ",
+          "expected": "330mΩ"
+        },
+        {
+          "type": "removed",
+          "severity": "block",
+          "page": "Tap-3",
+          "ref": "R1004",
+          "field": "presence",
+          "before": "resistor · 100mΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "R1002.2",
+        "before": {
+          "net": "B",
+          "peers": [
+            "J7.3",
+            "R1003.1"
+          ]
+        },
+        "after": {
+          "net": "B",
+          "peers": [
+            "J7.3",
+            "R1003.1"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "b0a6201eaceb95531d84355ef3c63ee56fb7ae02452f521e0edc5fff9b72ab4a",
+      "source-b.json": "d3855e3e4fbfb516528bddbe1b528924ff55c6f993999b9b3e742d15f3815641",
+      "base.json": "710ac67a372c27ff6d1c3ea0fb813708add7b450083534398d9200241e2941f0",
+      "candidate.json": "be8fce801697b3d41e4ab42bed342f96fafaeb8b0a5abe420b3be8cc5dcefe0b",
+      "policy.json": "a509674af548291eab26dc6865f436918600baa402467ea67ccb8823d0a8ab1a",
+      "base-pins.json": "78a8798d56374508f97ba9139513a10a05a56e906ffb5d3ede3bcf2bbbb00615",
+      "candidate-pins.json": "62307af07326d2a3521cadb3ea15b11fea5f74581b7877de9841369b7e45bcc6",
+      "policy-pins.json": "0d720bdee730b689694a11d717fdf18c4b7ad5c1ed33fed6046268047c3135bc"
+    }
+  },
+  {
+    "id": "H4-3",
+    "design": "H4",
+    "split": "held",
+    "mutation": "rewire",
+    "rule": "P",
+    "expected": {
+      "status": "block",
+      "value": "pass",
+      "pin": "block",
+      "page": "Tap-3",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Tap-3",
+          "ref": "R1001",
+          "field": "value",
+          "before": "220mΩ",
+          "after": "330mΩ",
+          "expected": "330mΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "R1002.2",
+        "before": {
+          "net": "B",
+          "peers": [
+            "J7.3",
+            "R1003.1"
+          ]
+        },
+        "after": {
+          "net": "B",
+          "peers": [
+            "J7.4",
+            "R1003.1"
+          ]
+        },
+        "removed": [
+          "J7.3"
+        ],
+        "added": [
+          "J7.4"
+        ]
+      }
+    },
+    "hashes": {
+      "source-a.json": "b0a6201eaceb95531d84355ef3c63ee56fb7ae02452f521e0edc5fff9b72ab4a",
+      "source-b.json": "b3176b8ddce7b83540823ea859644320527121bc84c6d1de4713f96c9a4fd250",
+      "base.json": "710ac67a372c27ff6d1c3ea0fb813708add7b450083534398d9200241e2941f0",
+      "candidate.json": "1149671b622351fc6595b0094a38347a584f70f1490fc95a816dc55c661ba342",
+      "policy.json": "a509674af548291eab26dc6865f436918600baa402467ea67ccb8823d0a8ab1a",
+      "base-pins.json": "78a8798d56374508f97ba9139513a10a05a56e906ffb5d3ede3bcf2bbbb00615",
+      "candidate-pins.json": "63211f0b4b1b582ce2fc80bb03a15d03a9e7bda04511d35badfb32fcbe1a0ba2",
+      "policy-pins.json": "0d720bdee730b689694a11d717fdf18c4b7ad5c1ed33fed6046268047c3135bc"
+    }
+  },
+  {
+    "id": "H4-4",
+    "design": "H4",
+    "split": "held",
+    "mutation": "missing",
+    "rule": "P",
+    "expected": {
+      "status": "review",
+      "value": "review",
+      "pin": "review",
+      "page": "Tap-3",
+      "findings": [
+        {
+          "type": "missing-page",
+          "page": "Tap-3",
+          "severity": "review"
+        }
+      ],
+      "pins": {
+        "code": "incomplete-snapshot"
+      }
+    },
+    "hashes": {
+      "source-a.json": "b0a6201eaceb95531d84355ef3c63ee56fb7ae02452f521e0edc5fff9b72ab4a",
+      "source-b.json": "e776127ad6ee440febed56802721f9a81c4ca6662e2a98b522247861d4a3f2d9",
+      "base.json": "710ac67a372c27ff6d1c3ea0fb813708add7b450083534398d9200241e2941f0",
+      "candidate.json": "9ecafb2d0d94bd6ee5504fc350ac95f82ddb257d7e95710a15c6bfe42e52d326",
+      "policy.json": "a509674af548291eab26dc6865f436918600baa402467ea67ccb8823d0a8ab1a",
+      "base-pins.json": "78a8798d56374508f97ba9139513a10a05a56e906ffb5d3ede3bcf2bbbb00615",
+      "candidate-pins.json": "82827698966a28f43be49157e030338cbc18f4c4cefcd23dfacdd7cf236af2b2",
+      "policy-pins.json": "0d720bdee730b689694a11d717fdf18c4b7ad5c1ed33fed6046268047c3135bc"
+    }
+  },
+  {
+    "id": "H4-5",
+    "design": "H4",
+    "split": "held",
+    "mutation": "correct",
+    "rule": "P",
+    "expected": {
+      "status": "pass",
+      "value": "pass",
+      "pin": "pass",
+      "page": "Tap-3",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Tap-3",
+          "ref": "R1001",
+          "field": "value",
+          "before": "220mΩ",
+          "after": "330mΩ",
+          "expected": "330mΩ"
+        }
+      ],
+      "pins": {
+        "anchor": "R1002.2",
+        "before": {
+          "net": "B",
+          "peers": [
+            "J7.3",
+            "R1003.1"
+          ]
+        },
+        "after": {
+          "net": "B",
+          "peers": [
+            "J7.3",
+            "R1003.1"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "b0a6201eaceb95531d84355ef3c63ee56fb7ae02452f521e0edc5fff9b72ab4a",
+      "source-b.json": "5ec419750b5082c2d11812b3e4cc56f36f712e880319d65bce8d21d09ec987a3",
+      "base.json": "710ac67a372c27ff6d1c3ea0fb813708add7b450083534398d9200241e2941f0",
+      "candidate.json": "ebf68dca8abf20ec4a7c2f9c7b6820bf1b64a28d15101c0993f06113928f4744",
+      "policy.json": "a509674af548291eab26dc6865f436918600baa402467ea67ccb8823d0a8ab1a",
+      "base-pins.json": "78a8798d56374508f97ba9139513a10a05a56e906ffb5d3ede3bcf2bbbb00615",
+      "candidate-pins.json": "c087510e3b395e2534a6d4592ac5de6cf469548b677eb4877d7b6b4fd8a086bb",
+      "policy-pins.json": "0d720bdee730b689694a11d717fdf18c4b7ad5c1ed33fed6046268047c3135bc"
+    }
+  },
+  {
+    "id": "H4-6",
+    "design": "H4",
+    "split": "held",
+    "mutation": "equivalent",
+    "rule": "P",
+    "expected": {
+      "status": "pass",
+      "value": "pass",
+      "pin": "pass",
+      "page": "Tap-3",
+      "findings": [
+        {
+          "type": "target-met",
+          "severity": "info",
+          "page": "Tap-3",
+          "ref": "R1001",
+          "field": "value",
+          "before": "220mΩ",
+          "after": "0.330 Ω",
+          "expected": "330mΩ"
+        },
+        {
+          "type": "equivalent",
+          "severity": "info",
+          "page": "Tap-3",
+          "ref": "R1004",
+          "field": "value",
+          "before": "100mΩ",
+          "after": "0.1Ω"
+        }
+      ],
+      "pins": {
+        "anchor": "R1002.2",
+        "before": {
+          "net": "B",
+          "peers": [
+            "J7.3",
+            "R1003.1"
+          ]
+        },
+        "after": {
+          "net": "B",
+          "peers": [
+            "J7.3",
+            "R1003.1"
+          ]
+        },
+        "removed": [],
+        "added": []
+      }
+    },
+    "hashes": {
+      "source-a.json": "b0a6201eaceb95531d84355ef3c63ee56fb7ae02452f521e0edc5fff9b72ab4a",
+      "source-b.json": "f89a36f784e8b6feeddfbe594080c80eca7f07595af58ccb2087c6d3f9437683",
+      "base.json": "710ac67a372c27ff6d1c3ea0fb813708add7b450083534398d9200241e2941f0",
+      "candidate.json": "084974fb9258eeb5eed587966ab0590a5a532a216f7783a0a1879fa370e48887",
+      "policy.json": "a509674af548291eab26dc6865f436918600baa402467ea67ccb8823d0a8ab1a",
+      "base-pins.json": "78a8798d56374508f97ba9139513a10a05a56e906ffb5d3ede3bcf2bbbb00615",
+      "candidate-pins.json": "d8668a9abe6b19cc2f0b9ef62cf04300e0b69972741bbbe411c6897b1f572273",
+      "policy-pins.json": "0d720bdee730b689694a11d717fdf18c4b7ad5c1ed33fed6046268047c3135bc"
+    }
+  }
+]

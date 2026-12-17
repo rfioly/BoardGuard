@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "baseSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "required": [],
+  "questions": [
+    "请确认要改为 2kΩ 的电阻：是 P1 的 R1（现为 1kΩ），还是 P2 的 R2（现为 10kΩ）？"
+  ]
+}

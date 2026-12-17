@@ -274,3 +274,21 @@ export async function collectEdaPins(projectPath: string, executable: string, ru
     return {schemaVersion:1, source:"eda", sha256, page:manifest.ids[0], complete:true, components};
   });
 }
+
+/** Opt-in independent schematic DRC. This never changes an authorization verdict. */
+export async function collectEdaDrc(projectPath:string, executable:string, runner?:Runner) {
+  const {normalizeDrc, drcFailure} = await import("./drc.ts");
+  const {drcProbeCode} = await import("./eda-drc-probe.ts");
+  try {
+    return await withCopy(projectPath, executable, runner, async (file,manifest,sha256,run) => {
+      const {drc} = await readCopy(file,run,drcProbeCode,data=>{
+        const live=projection(data,manifest);
+        const drc=normalizeDrc(data.drc);
+        return {drc,signature:JSON.stringify([live.signature,drc])};
+      });
+      return {schemaVersion:1,sha256,...drc};
+    });
+  } catch {
+    return {schemaVersion:1,sha256:null,...drcFailure()};
+  }
+}

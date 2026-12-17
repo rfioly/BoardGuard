@@ -25,7 +25,7 @@ type Result = {
 // Canonical coefficient + base-ten exponent; no floats, rounding or tolerance.
 // Require a whole token: never parse just the numeric prefix of "2k ±1%".
 const exponent: Record<string, number> = {"": 0, m: -3, k: 3, K: 3, M: 6, G: 9};
-function ohms(text: string): string | undefined {
+export function ohms(text: string): string | undefined {
   const parsed = /^(\d+)(?:\.(\d+))?(?:[ \t]*([mkKMG]))?(?:[ \t]*(?:Ω|Ω|[oO][hH][mM][sS]?))?$/.exec(text.trim());
   if (!parsed) return undefined;
   const [, whole, fraction = "", unit = ""] = parsed;
@@ -35,7 +35,7 @@ function ohms(text: string): string | undefined {
   while (digits[end - 1] === "0") end--;
   return digits.slice(0, end) + "e" + (exponent[unit] - fraction.length + digits.length - end);
 }
-function equal(kind: string, left: string, right: string): boolean | undefined {
+export function equivalentValue(kind: string, left: string, right: string): boolean | undefined {
   if (kind !== "resistor") return left === right;
   const a = ohms(left), b = ohms(right);
   return a === undefined || b === undefined ? undefined : a === b;
@@ -125,7 +125,7 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
         findings.push({...target, type:"duplicate-target", severity:"review",
           message:"同一目标指定了多条必改规则，请先合并授权。"});
       } else if (rule && original && manifestA.get(page) && !unassigned(ref) &&
-                 equal(original.kind, original.value, rule.from) === false) {
+                 equivalentValue(original.kind, original.value, rule.from) === false) {
         trusted = false;
         mismatches.add(ref);
         const current = manifestB.get(page) ? b.get(ref) : undefined;
@@ -199,7 +199,7 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
       }
       if (rule) {
         if (mismatches.has(ref)) continue;
-        const start = equal(oldPart.kind, before, rule.from), end = equal(newPart.kind, after, rule.to);
+        const start = equivalentValue(oldPart.kind, before, rule.from), end = equivalentValue(newPart.kind, after, rule.to);
         if (start === undefined || end === undefined) {
           findings.push({...diff, type:"unknown-quantity", severity:"review", expected:rule.to,
             message:"无法精确解析必改项的电阻值，不猜测单位。"});
@@ -208,7 +208,7 @@ export function review(base: Snapshot, candidate: Snapshot, policy: Policy): Res
             expected:rule.to, message:end ? "观察值符合指定的前后值。" : "未达到必改目标。"});
         }
       } else if (before !== after) {
-        const same = equal(oldPart.kind, before, after);
+        const same = equivalentValue(oldPart.kind, before, after);
         if (same === true) {
           findings.push({...diff, type:"equivalent", severity:"info", message:"电阻值等价，仅写法变化。"});
         } else if (allowed.has(key)) {

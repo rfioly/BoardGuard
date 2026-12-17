@@ -1,0 +1,1080 @@
+{
+  "metadata": {
+    "dataset": "synthetic-fixture-v1",
+    "truthSha256": "84ca83950130e8a7a5608ab45c2bc9a07368787eb66a1c79cce10349b48bb33c",
+    "srcSha256": "6872ec68c6d453061dbf2f856a693f0fb619cca6dc1b49a3486869b1fba95118",
+    "startedUtc": "2026-12-17T09:50:53.951Z",
+    "node": "v24.24.0",
+    "platform": "linux",
+    "arch": "x64",
+    "measurements": "sequential CLI wall ms including startup and reports; no EDA or human timing",
+    "unchangedSource": true,
+    "humanReview": "NOT_RUN"
+  },
+  "scores": {
+    "held": 24,
+    "compliantPassed": 8,
+    "noncompliantBlocked": 12,
+    "gapReviewed": 4,
+    "misses": 0,
+    "gapPassed": 0,
+    "falseBlocks": 0,
+    "heldExact": 24,
+    "heldReviews": 4,
+    "heldErrors": 0,
+    "devExact": 10,
+    "heldValueWallMs": 2559.05,
+    "heldPinWallMs": 2632.14
+  },
+  "rows": [
+    {
+      "id": "T1-P",
+      "split": "dev",
+      "mutation": "extra",
+      "expected": "block",
+      "actual": "block",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 1,
+        "ms": 176.58,
+        "status": "block",
+        "objects": [
+          "target-met:Main:R1",
+          "unauthorized:Main:R2"
+        ],
+        "issues": [],
+        "resultSha256": "35d62b86838d39ead6954a0818bdf6eb7016e2f87e100f9abc0c4d9eafd3abd7",
+        "diffSha256": "577d6c89c21d775f0f9967c2f2d564796bd45704676dad0a1699b44a15bd10e3"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 147.74,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "e6f3e90cb67cfaa8284bfdc3ebad9c2f5e4ca8bd57d29ba666a15654804434c6"
+      }
+    },
+    {
+      "id": "T1-Q",
+      "split": "dev",
+      "mutation": "extra",
+      "expected": "pass",
+      "actual": "pass",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 0,
+        "ms": 161.61,
+        "status": "pass",
+        "objects": [
+          "target-met:Main:R1",
+          "target-met:Main:R2"
+        ],
+        "issues": [],
+        "resultSha256": "f0b5876c8b29e6718b8e6c99b0f2ab8302fa337a840f9f76909c30bb85832cb5",
+        "diffSha256": "577d6c89c21d775f0f9967c2f2d564796bd45704676dad0a1699b44a15bd10e3"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 106.78,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "e6f3e90cb67cfaa8284bfdc3ebad9c2f5e4ca8bd57d29ba666a15654804434c6"
+      }
+    },
+    {
+      "id": "T2",
+      "split": "dev",
+      "mutation": "unchanged",
+      "expected": "block",
+      "actual": "block",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 1,
+        "ms": 129.74,
+        "status": "block",
+        "objects": [
+          "target-missed:Main:R1"
+        ],
+        "issues": [],
+        "resultSha256": "be2f59bf5fcd769b9701712800b6fbf42b3a40c5c541a6ab1a0a25b4dd2ed8b9",
+        "diffSha256": "e01a55400cd15acd5c66a508bcc6f09528c4575d9559a7403d57f208f86fd85b"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 158.93,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "3dcd62ccc6027363ecbbeedb88890ae0dd0b230240d0b369ee4bbf1bec19fb79"
+      }
+    },
+    {
+      "id": "T3",
+      "split": "dev",
+      "mutation": "correct",
+      "expected": "pass",
+      "actual": "pass",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 0,
+        "ms": 106.98,
+        "status": "pass",
+        "objects": [
+          "target-met:Main:R1"
+        ],
+        "issues": [],
+        "resultSha256": "787e30011888c27e354592dfbd26256c8309e45e1aa57dd9ae05b7a98d562089",
+        "diffSha256": "35d01adbc465377469df94ec752461a555ee05e37439841e160020a65b277e4a"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 111,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "4df62851040c6bd31bbf0a5acb1d4efae6f1f7ee3431f0eb0cf810f16981e02e"
+      }
+    },
+    {
+      "id": "T4",
+      "split": "dev",
+      "mutation": "missing",
+      "expected": "review",
+      "actual": "review",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 2,
+        "ms": 138.51,
+        "status": "review",
+        "objects": [
+          "missing-page:Main"
+        ],
+        "issues": [],
+        "resultSha256": "215ffba8ae5b13b7145d0032183cf3b03027eb1570746b3f70ba0a5e38707309",
+        "diffSha256": "5227268588f0bb211a8fe09779c77b7bd9f8202fe9795a5459eca04a49e7a2f6"
+      },
+      "pins": {
+        "exit": 2,
+        "ms": 99.88,
+        "status": "review",
+        "objects": [
+          "incomplete-snapshot"
+        ],
+        "issues": [],
+        "resultSha256": "b87ddea263d2afc64f89951fc87ed9063216ac9fe3a5c415b7e2668e1ea4c2a4"
+      }
+    },
+    {
+      "id": "Q-unchanged-R2",
+      "split": "dev",
+      "mutation": "correct",
+      "expected": "block",
+      "actual": "block",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 1,
+        "ms": 105.81,
+        "status": "block",
+        "objects": [
+          "target-met:Main:R1",
+          "target-missed:Main:R2"
+        ],
+        "issues": [],
+        "resultSha256": "172c8dd76f652a8ecb72d9863a07710fc4ac16b88d7db86226f4734245217980",
+        "diffSha256": "35d01adbc465377469df94ec752461a555ee05e37439841e160020a65b277e4a"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 121.65,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "4df62851040c6bd31bbf0a5acb1d4efae6f1f7ee3431f0eb0cf810f16981e02e"
+      }
+    },
+    {
+      "id": "Q-wrong-R2",
+      "split": "dev",
+      "mutation": "wrong",
+      "expected": "block",
+      "actual": "block",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 1,
+        "ms": 123.97,
+        "status": "block",
+        "objects": [
+          "target-met:Main:R1",
+          "target-missed:Main:R2"
+        ],
+        "issues": [],
+        "resultSha256": "6bc5aff6a05ecf62c3c60b74dbdd61fe096259e73b4adaedad940d16cd9d59d1",
+        "diffSha256": "f95934988eaa41ac98f3be64a213adc044a23cac0e5ef6d1f956c840c0fa7fdf"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 183.86,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "aa4665149055a156afb7aed76cbf7e9f0b39e5d3b647129d554d9938f10e0ba7"
+      }
+    },
+    {
+      "id": "net-rename",
+      "split": "dev",
+      "mutation": "rename",
+      "expected": "pass",
+      "actual": "pass",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 0,
+        "ms": 172.78,
+        "status": "pass",
+        "objects": [
+          "target-met:Sense:R5"
+        ],
+        "issues": [],
+        "resultSha256": "59e93cd1a9bb7db13faa09ebb3c83f6d23321b3abf685190f1dde6dfde26a900",
+        "diffSha256": "a29ab02a484ac56a6b3d830ae6524228e3ead75fe4fc62b2b2cfe81d9a9e5dd9"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 102.33,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "a06dcb585190858ee55c1e2f2ca5e82cbc9fc43aad393dcb18dc01d69b5a5fb2"
+      }
+    },
+    {
+      "id": "net-change",
+      "split": "dev",
+      "mutation": "rewire",
+      "expected": "block",
+      "actual": "block",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 0,
+        "ms": 136.17,
+        "status": "pass",
+        "objects": [
+          "target-met:Sense:R5"
+        ],
+        "issues": [],
+        "resultSha256": "6c6e445811ca68855d10c9d24e02e47ba6ea4ec6f7ecb73ba52058dc37109345",
+        "diffSha256": "eae964b62733516960edfce66a4c5972e85b9abdb09c70e57bd18dcdb8579706"
+      },
+      "pins": {
+        "exit": 1,
+        "ms": 97.78,
+        "status": "block",
+        "objects": [
+          "pin-connectivity-changed:R6:1"
+        ],
+        "issues": [],
+        "resultSha256": "294ee6e767e740791ad36efef802ed82cf53d57763a76220c4d47cf60da8feb8"
+      }
+    },
+    {
+      "id": "bad-export",
+      "split": "dev",
+      "mutation": "malformed",
+      "expected": "error",
+      "actual": "error",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 3,
+        "ms": 99.51,
+        "status": "error",
+        "objects": [],
+        "issues": []
+      },
+      "pins": {
+        "exit": null,
+        "ms": null,
+        "status": "skip",
+        "objects": [],
+        "issues": []
+      }
+    },
+    {
+      "id": "H1-1",
+      "split": "held",
+      "mutation": "extra",
+      "expected": "block",
+      "actual": "block",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 1,
+        "ms": 102.91,
+        "status": "block",
+        "objects": [
+          "target-met:Feedback:R17",
+          "unauthorized:Feedback:R18"
+        ],
+        "issues": [],
+        "resultSha256": "1ce7a7910d3b9e6ff9fa73692e319db12b57d9152d0dc5536cd191f09abad0be",
+        "diffSha256": "40af857292a31f4ed7e6831c71ea15597514f6043845331ee6fb309762b76d95"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 116.1,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "932c6dca1fcb75806f8bc775959523888d5eef1159607ae24eb5ef340f3ba4a7"
+      }
+    },
+    {
+      "id": "H1-2",
+      "split": "held",
+      "mutation": "missing",
+      "expected": "review",
+      "actual": "review",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 2,
+        "ms": 98.08,
+        "status": "review",
+        "objects": [
+          "missing-page:Feedback"
+        ],
+        "issues": [],
+        "resultSha256": "e7899ca5898486f6be2d3404164dda0087cbe865376cd996d2e47e492ae4a08a",
+        "diffSha256": "a0bf5b3ac67d48bd62d7e3989ead36becf6cfb9f0a450dcdb5289b40e856a189"
+      },
+      "pins": {
+        "exit": 2,
+        "ms": 128.52,
+        "status": "review",
+        "objects": [
+          "incomplete-snapshot"
+        ],
+        "issues": [],
+        "resultSha256": "417eb96226b3ca8a2ae35b2fb9f9b9c5b7a5f401b7d38c23075c04dd56a3f274"
+      }
+    },
+    {
+      "id": "H1-3",
+      "split": "held",
+      "mutation": "correct",
+      "expected": "pass",
+      "actual": "pass",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 0,
+        "ms": 129.76,
+        "status": "pass",
+        "objects": [
+          "target-met:Feedback:R17"
+        ],
+        "issues": [],
+        "resultSha256": "05a1a3b0bee6145c29572b5eed6ecf06dec9d1ae345339f85d7e7acb347ff856",
+        "diffSha256": "c989a5dcd2d9546bcd42114962480347593f71d08ede7e38058b71b307022d4d"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 120.96,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "3a63ba8937a1be6aad9b9fb59e00939375e4b8e5c12506ccfd1750368621c033"
+      }
+    },
+    {
+      "id": "H1-4",
+      "split": "held",
+      "mutation": "rewire",
+      "expected": "block",
+      "actual": "block",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 0,
+        "ms": 143.93,
+        "status": "pass",
+        "objects": [
+          "target-met:Feedback:R17"
+        ],
+        "issues": [],
+        "resultSha256": "acb490a452e4899dd082028bbcc4e76a5468c30e3f08da08d9bdb9f9965eae56",
+        "diffSha256": "4eef629984854266237db32d0226975e68262a97957271313fa206b7be2f8fa3"
+      },
+      "pins": {
+        "exit": 1,
+        "ms": 120.8,
+        "status": "block",
+        "objects": [
+          "pin-connectivity-changed:R17:2"
+        ],
+        "issues": [],
+        "resultSha256": "f9853f364fea971494b7df65d27f077c6a237bc1c42b84f1823ef20a9dcc459e"
+      }
+    },
+    {
+      "id": "H1-5",
+      "split": "held",
+      "mutation": "equivalent",
+      "expected": "pass",
+      "actual": "pass",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 0,
+        "ms": 107.78,
+        "status": "pass",
+        "objects": [
+          "target-met:Feedback:R17",
+          "equivalent:Feedback:R18"
+        ],
+        "issues": [],
+        "resultSha256": "2b987a79d9dc56de7ae2baa1cc15adcb16932379856ef47d4028476e074c7360",
+        "diffSha256": "28e2125f09e0e91d8f8f0cdbc4f2839af02e2b7f50ca0ad9bd061fef4fc23f69"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 98.36,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "aebf30b44fcbe4e3971778523cf0704f481833f25e7d01816247ee9ce0b36b65"
+      }
+    },
+    {
+      "id": "H1-6",
+      "split": "held",
+      "mutation": "unchanged",
+      "expected": "block",
+      "actual": "block",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 1,
+        "ms": 93.97,
+        "status": "block",
+        "objects": [
+          "target-missed:Feedback:R17"
+        ],
+        "issues": [],
+        "resultSha256": "856b6a1b82c25801e4fd8bfc1b4a611c1d9afc84ae5df7690f24b0b52d3218a2",
+        "diffSha256": "51b9cf1800d574d1ebb1e1f93c13e82027a07b53321881e88b87de72c166e993"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 95.16,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "3da7f3f1113baae15d77c9e67fbaf988fd1e5e7de134eb969c5a03088dd381f6"
+      }
+    },
+    {
+      "id": "H2-1",
+      "split": "held",
+      "mutation": "rewire",
+      "expected": "block",
+      "actual": "block",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 0,
+        "ms": 91.28,
+        "status": "pass",
+        "objects": [
+          "target-met:采样端:R203"
+        ],
+        "issues": [],
+        "resultSha256": "9406bd1c8ba3d0277d7b3b8b4e672f3a68e9a64842d756475a4fa9312a3aef5d",
+        "diffSha256": "ecbeb7117d5889347d89b8251e42415421cc315433e4e215771c088569af69a0"
+      },
+      "pins": {
+        "exit": 1,
+        "ms": 138.06,
+        "status": "block",
+        "objects": [
+          "pin-connectivity-changed:J9:3"
+        ],
+        "issues": [],
+        "resultSha256": "cc6518a5de541c4dde8054c7286972e22a3822a9003e50943d159dc0c51a2e9a"
+      }
+    },
+    {
+      "id": "H2-2",
+      "split": "held",
+      "mutation": "equivalent",
+      "expected": "pass",
+      "actual": "pass",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 0,
+        "ms": 99.1,
+        "status": "pass",
+        "objects": [
+          "target-met:采样端:R203",
+          "equivalent:采样端:R208"
+        ],
+        "issues": [],
+        "resultSha256": "4ddaeb8709b214d8589159b3e77ef5a295a2b4b68fc5284b42635e11e1631a55",
+        "diffSha256": "4fdc9171495fb27a68e0a62c8b6663a63f8bd45a11ff5abd2391fa0bb83e8dba"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 120.36,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "d7d8e46caa4bd95a5c3c67077643e9d36b1d17cc855ef0fe721634d5cf99f15f"
+      }
+    },
+    {
+      "id": "H2-3",
+      "split": "held",
+      "mutation": "unchanged",
+      "expected": "block",
+      "actual": "block",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 1,
+        "ms": 99.69,
+        "status": "block",
+        "objects": [
+          "target-missed:采样端:R203"
+        ],
+        "issues": [],
+        "resultSha256": "f82ad49d512009f547351344e55e9b018eb5571ae0f6e007d231a9146bf9d87b",
+        "diffSha256": "63079c979b13fe9df33e856818511eb3ad6212a29b4f11fa0652ee655fccd03d"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 108.31,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "5c4107b82453c1e81beaf89b3266bf84e941f6019b747b906d3a3c8a84980ae4"
+      }
+    },
+    {
+      "id": "H2-4",
+      "split": "held",
+      "mutation": "correct",
+      "expected": "pass",
+      "actual": "pass",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 0,
+        "ms": 105.61,
+        "status": "pass",
+        "objects": [
+          "target-met:采样端:R203"
+        ],
+        "issues": [],
+        "resultSha256": "785283cd9cdc607e6d5349c62dc47e0ce1bc00772236fd63c7ae78a947adb0cb",
+        "diffSha256": "5ea963a14b12ead88ed05acac96cbbe42a017bf1b1d4bea5e429d6c541497ab8"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 101.16,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "a085ccfc019f27b60df466e5ecf317c7277ef2c6688ec89d87de0ff3c63e0171"
+      }
+    },
+    {
+      "id": "H2-5",
+      "split": "held",
+      "mutation": "delete",
+      "expected": "block",
+      "actual": "block",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 1,
+        "ms": 94.98,
+        "status": "block",
+        "objects": [
+          "target-met:采样端:R203",
+          "removed:采样端:R208"
+        ],
+        "issues": [],
+        "resultSha256": "ac2af108fa25b78e470ff0a00128f50010d9d439a9a73b69a8aa542a27c899cd",
+        "diffSha256": "79492003707e2ca17e9c900bb232251e9e58b889593027b05418be9983583d01"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 113.95,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "77deaf3f518172d140dedf8bd6af4d2c149ae2f71565051fd7ac4f75861e38cc"
+      }
+    },
+    {
+      "id": "H2-6",
+      "split": "held",
+      "mutation": "ambiguous",
+      "expected": "review",
+      "actual": "review",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 2,
+        "ms": 109.55,
+        "status": "review",
+        "objects": [
+          "target-met:采样端:R203",
+          "uncertain-identity:采样端:R208"
+        ],
+        "issues": [],
+        "resultSha256": "89cf297adedf58c06ad419e71992103bff4bd7eb3f100eaabe8c982a7c03993e",
+        "diffSha256": "7f2ac0b0acac710fefae95360c8e2c1153e4525fd7e3f54a08678f80363489d3"
+      },
+      "pins": {
+        "exit": 2,
+        "ms": 106.13,
+        "status": "review",
+        "objects": [
+          "duplicate-ref"
+        ],
+        "issues": [],
+        "resultSha256": "10c06a2f6044c6f3bface78bb0f504309bb5b17a43b84fc246954ff86d9b83d4"
+      }
+    },
+    {
+      "id": "H3-1",
+      "split": "held",
+      "mutation": "equivalent",
+      "expected": "pass",
+      "actual": "pass",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 0,
+        "ms": 98.11,
+        "status": "pass",
+        "objects": [
+          "target-met:Bridge:R41",
+          "equivalent:Bridge:R44"
+        ],
+        "issues": [],
+        "resultSha256": "7e94188dfaa552424044bebe34ff6fef20512874ec99b25e8b2e15edc2c81714",
+        "diffSha256": "ca2c6225f9ca59e887dbc50d9090353d7c25da0c1c26edf3ba511d7edf21acb7"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 101.02,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "e61bbd5d1f1cce5a040e2515e3b452b3087d93b809caf8643bae1d084a5e7725"
+      }
+    },
+    {
+      "id": "H3-2",
+      "split": "held",
+      "mutation": "correct",
+      "expected": "pass",
+      "actual": "pass",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 0,
+        "ms": 112.39,
+        "status": "pass",
+        "objects": [
+          "target-met:Bridge:R41"
+        ],
+        "issues": [],
+        "resultSha256": "1823d19c1e854d8e6f157ba048155a5ac7c60a9263f94297c97470d70503eb94",
+        "diffSha256": "2e214899bace444674130f160b60e45f02b98ead177b1b5ba76eca32fb744986"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 102.39,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "897f074a97a4e2a9aa96c0059f95ecaf76d53e3f6e4692be20efaacf5774a3f8"
+      }
+    },
+    {
+      "id": "H3-3",
+      "split": "held",
+      "mutation": "ambiguous",
+      "expected": "review",
+      "actual": "review",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 2,
+        "ms": 96.05,
+        "status": "review",
+        "objects": [
+          "target-met:Bridge:R41",
+          "uncertain-identity:Bridge:R44"
+        ],
+        "issues": [],
+        "resultSha256": "f98687a60d5534de8ec5613ac5f5e22574064e91c9fdc3b406ef67d2f9eeabf9",
+        "diffSha256": "7c43a6dc7c8c079a7660c4b843dd77dd38402574c3120929657359f740a6d497"
+      },
+      "pins": {
+        "exit": 2,
+        "ms": 99.65,
+        "status": "review",
+        "objects": [
+          "duplicate-ref"
+        ],
+        "issues": [],
+        "resultSha256": "8d26c1ef9383c42100b5ba7d21140ef2f6f84aa15f6a864c5656a4de027cdf1e"
+      }
+    },
+    {
+      "id": "H3-4",
+      "split": "held",
+      "mutation": "extra",
+      "expected": "block",
+      "actual": "block",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 1,
+        "ms": 105.54,
+        "status": "block",
+        "objects": [
+          "target-met:Bridge:R41",
+          "unauthorized:Bridge:R44"
+        ],
+        "issues": [],
+        "resultSha256": "93cc7d2c3a5be83ca5a829f7618570898ed93b501ddf921c7e4e5a65fa3faf07",
+        "diffSha256": "9290f6335d3f67d1a29eefe88d7569fa6e5c059be9cc324d957bf2b2690601f6"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 103.99,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "434495cf6692a41d282f20f4c8673d3ce18e3ab87e7d3b28c093d61fdd33df88"
+      }
+    },
+    {
+      "id": "H3-5",
+      "split": "held",
+      "mutation": "unchanged",
+      "expected": "block",
+      "actual": "block",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 1,
+        "ms": 122.75,
+        "status": "block",
+        "objects": [
+          "target-missed:Bridge:R41"
+        ],
+        "issues": [],
+        "resultSha256": "f4e6a35488e1bf3a68a52dd55c4e2ca80477fb01effe06566a4ec27cbe6cedee",
+        "diffSha256": "40155dd8d74c0df13ae585ab1f57bced59d01cbf3a48ba79cc0885add983101a"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 104.14,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "9cb0a570eb1367eba7558763b6b7724797ae89907f7e737ed9a994aef66e0421"
+      }
+    },
+    {
+      "id": "H3-6",
+      "split": "held",
+      "mutation": "rewire",
+      "expected": "block",
+      "actual": "block",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 0,
+        "ms": 108.75,
+        "status": "pass",
+        "objects": [
+          "target-met:Bridge:R41"
+        ],
+        "issues": [],
+        "resultSha256": "baae92489c56a1b2ece5f155047ca1828ead53912da6545edf59d65722cd0799",
+        "diffSha256": "930c76e98c64830cf75a0dae7da0e84fd25a26fc5bd945eb1f28462957c749e8"
+      },
+      "pins": {
+        "exit": 1,
+        "ms": 126.18,
+        "status": "block",
+        "objects": [
+          "pin-connectivity-changed:R43:1"
+        ],
+        "issues": [],
+        "resultSha256": "cd2f366e3c62469af4c1e976cdf9729f43febff79ffb88c60728f95bf8f6d1b7"
+      }
+    },
+    {
+      "id": "H4-1",
+      "split": "held",
+      "mutation": "unchanged",
+      "expected": "block",
+      "actual": "block",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 1,
+        "ms": 101.73,
+        "status": "block",
+        "objects": [
+          "target-missed:Tap-3:R1001"
+        ],
+        "issues": [],
+        "resultSha256": "9a473793f1818aa94cad779c4a2d9f20bda58f28aca8793d7709d1320d487ac6",
+        "diffSha256": "cfc3091d584a8c360c4e7044ced35cf6f69958603fac11726176a7ff3acdb62f"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 103.57,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "5d3dda7b655ecef2561f5dad3b99d8d6e6d382fe65be8de2842a4816747550f1"
+      }
+    },
+    {
+      "id": "H4-2",
+      "split": "held",
+      "mutation": "delete",
+      "expected": "block",
+      "actual": "block",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 1,
+        "ms": 121.79,
+        "status": "block",
+        "objects": [
+          "target-met:Tap-3:R1001",
+          "removed:Tap-3:R1004"
+        ],
+        "issues": [],
+        "resultSha256": "d014e78479d6e6d354e40fb695583cc42018818d674c39ea41d9daffbd32ed66",
+        "diffSha256": "1bafa2beb9f232de63f2d201eb742fc1f907a98b93363e498e87c7fd6e259260"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 107.31,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "14341ddfe8d992f5fc4e6ffe6a1d8cf38dc634c62ff5c2fd357c8ea021903b8b"
+      }
+    },
+    {
+      "id": "H4-3",
+      "split": "held",
+      "mutation": "rewire",
+      "expected": "block",
+      "actual": "block",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 0,
+        "ms": 110.58,
+        "status": "pass",
+        "objects": [
+          "target-met:Tap-3:R1001"
+        ],
+        "issues": [],
+        "resultSha256": "5d51d0cd9604c79ce66e5da97de5897845155710c708b27d12afc441a37f855f",
+        "diffSha256": "dab2892be21293ed901904658ed162e6ad989844bdfa6a36f499c0133dc8d585"
+      },
+      "pins": {
+        "exit": 1,
+        "ms": 105.62,
+        "status": "block",
+        "objects": [
+          "pin-connectivity-changed:R1002:2"
+        ],
+        "issues": [],
+        "resultSha256": "4e362b73b91d407220d3b067a3e500ce7efeace7493e5d6ecea70f2cca5b4bd7"
+      }
+    },
+    {
+      "id": "H4-4",
+      "split": "held",
+      "mutation": "missing",
+      "expected": "review",
+      "actual": "review",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 2,
+        "ms": 101.25,
+        "status": "review",
+        "objects": [
+          "missing-page:Tap-3"
+        ],
+        "issues": [],
+        "resultSha256": "260d5c991191b94e1abf22316bd4f7ec478540cb868ba24aa2311c2bf00c9f1a",
+        "diffSha256": "04857d0cbd4b06ad19816cb5514cb917a3b67312b14c8bbb727c05aef843f1e5"
+      },
+      "pins": {
+        "exit": 2,
+        "ms": 101.12,
+        "status": "review",
+        "objects": [
+          "incomplete-snapshot"
+        ],
+        "issues": [],
+        "resultSha256": "d1f4a34b1c98366470b5ab12d807b8327e676a4036b50ee53c6ac5f6d6cd772d"
+      }
+    },
+    {
+      "id": "H4-5",
+      "split": "held",
+      "mutation": "correct",
+      "expected": "pass",
+      "actual": "pass",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 0,
+        "ms": 97.64,
+        "status": "pass",
+        "objects": [
+          "target-met:Tap-3:R1001"
+        ],
+        "issues": [],
+        "resultSha256": "ca6904514aed01aeb366eb758849b96d12e23fcfcd0fbd1e3733da2a7d5a2c12",
+        "diffSha256": "d4db46dba16c5236978cce5e2a79e1e39f7ff4118cc00937ad2a71b3ec7286d5"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 97.44,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "bcbcf7fc19efee117666a7fe7678c9b4322029d35f7d98545f06667161dff1e2"
+      }
+    },
+    {
+      "id": "H4-6",
+      "split": "held",
+      "mutation": "equivalent",
+      "expected": "pass",
+      "actual": "pass",
+      "match": true,
+      "miss": false,
+      "gapPass": false,
+      "falseBlock": false,
+      "values": {
+        "exit": 0,
+        "ms": 105.83,
+        "status": "pass",
+        "objects": [
+          "target-met:Tap-3:R1001",
+          "equivalent:Tap-3:R1004"
+        ],
+        "issues": [],
+        "resultSha256": "32c905685fa24d93a5f0014c88a8ca4ced64bd46197e5cb98d47bae90083f89b",
+        "diffSha256": "6af91ff8323e6e365da72bce6a6b5b71545d14c0005a9119e36ebfbf51ca5707"
+      },
+      "pins": {
+        "exit": 0,
+        "ms": 111.84,
+        "status": "pass",
+        "objects": [],
+        "issues": [],
+        "resultSha256": "db7b157cc8f645883ddbf7db9f3e9ac3169b536de41b65a40abeee3b7488b7f5"
+      }
+    }
+  ]
+}

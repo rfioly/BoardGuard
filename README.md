@@ -43,6 +43,14 @@ node src/cli.ts review --base .\baseline\Example.eprj3 --candidate .\candidate\E
 
 另见[单页引脚审查](docs/pins-v1.md)。它和器件改值审查是不同的范围，默认不会替你检查引脚。
 
+## 立项 V2 复现入口
+
+- [真机原创样例与 P/Q 用例](examples/eda-original/CASE-MATRIX.md)，兼顾漏改、修正和故障注入。
+- [V2 目标证据与差距](docs/v2-acceptance.md)、[90 秒演示分镜](docs/v2-demo.md)。
+- [模型草稿导入、人工确认](examples/assist/README.md)。审查仍不依赖模型。
+- 独立原理图 DRC：`node src/cli.ts drc --project X.eprj3 --lceda ABS_EXE --out NEW_DIR`。退出 0 只表示取得结果，严格规则是否通过看 `strictPassed`。未运行或不可用时问题数未知，不填 0。
+- [24 条合成预留与开发回归](evaluation/README.md)。不是人工盲测或节省比例。
+
 ## 当前边界
 - 这是开发版，不是赛事交付候选。真机版本、样例与未测项以 `docs/real-eda-check.md` 为准。
 - 支持图页范围内的器件身份、增删和参数核对。遇到缺页、身份不确定或基线摘要不匹配，不自动放行。报告的“通过”不表示整板 DRC、连线或生产安全通过。

@@ -1,0 +1,96 @@
+{
+  "T1-both-P": {
+    "status": "block",
+    "inputs": {
+      "mode": "replay",
+      "baseSha256": "b246336e28952a5e769a78e93b76512ae6cbc1e726a74541bbef2105e7261a80",
+      "candidateSha256": "546fbfd518a5a8ba1b97d4009a57191e9ac2f94026ce0024ee07f1a910850c7f"
+    },
+    "coverage": {
+      "expectedPages": [
+        "038bd8419c89c281",
+        "e9f1122f3aa4596f"
+      ],
+      "comparedPages": [
+        "038bd8419c89c281",
+        "e9f1122f3aa4596f"
+      ],
+      "pins": "not-checked"
+    }
+  },
+  "T1-both-Q": {
+    "status": "pass",
+    "inputs": {
+      "mode": "replay",
+      "baseSha256": "b246336e28952a5e769a78e93b76512ae6cbc1e726a74541bbef2105e7261a80",
+      "candidateSha256": "546fbfd518a5a8ba1b97d4009a57191e9ac2f94026ce0024ee07f1a910850c7f"
+    },
+    "coverage": {
+      "expectedPages": [
+        "038bd8419c89c281",
+        "e9f1122f3aa4596f"
+      ],
+      "comparedPages": [
+        "038bd8419c89c281",
+        "e9f1122f3aa4596f"
+      ],
+      "pins": "not-checked"
+    }
+  },
+  "T2-unchanged-P": {
+    "status": "block",
+    "inputs": {
+      "mode": "replay",
+      "baseSha256": "b246336e28952a5e769a78e93b76512ae6cbc1e726a74541bbef2105e7261a80",
+      "candidateSha256": "b246336e28952a5e769a78e93b76512ae6cbc1e726a74541bbef2105e7261a80"
+    },
+    "coverage": {
+      "expectedPages": [
+        "038bd8419c89c281",
+        "e9f1122f3aa4596f"
+      ],
+      "comparedPages": [
+        "038bd8419c89c281",
+        "e9f1122f3aa4596f"
+      ],
+      "pins": "not-checked"
+    }
+  },
+  "T3-only-r-one-P": {
+    "status": "pass",
+    "inputs": {
+      "mode": "replay",
+      "baseSha256": "b246336e28952a5e769a78e93b76512ae6cbc1e726a74541bbef2105e7261a80",
+      "candidateSha256": "726c5547a0d099687c9f4e198a740674ad30ee1c4becf88e00ed9e6e0dff945e"
+    },
+    "coverage": {
+      "expectedPages": [
+        "038bd8419c89c281",
+        "e9f1122f3aa4596f"
+      ],
+      "comparedPages": [
+        "038bd8419c89c281",
+        "e9f1122f3aa4596f"
+      ],
+      "pins": "not-checked"
+    }
+  },
+  "T4-missing-page-P": {
+    "status": "review",
+    "inputs": {
+      "mode": "replay",
+      "baseSha256": "b246336e28952a5e769a78e93b76512ae6cbc1e726a74541bbef2105e7261a80",
+      "candidateSha256": "44f4054aa589218335b022012e0828fb647b3d22540fe841e05fe65606101564"
+    },
+    "coverage": {
+      "expectedPages": [
+        "038bd8419c89c281",
+        "e9f1122f3aa4596f"
+      ],
+      "comparedPages": [
+        "e9f1122f3aa4596f"
+      ],
+      "pins": "not-checked"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "baseSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "request": "仅将 P1 的 R1 从 1kΩ 改为 2kΩ，其他不变。",
+  "candidates": [
+    {
+      "page": "P1",
+      "ref": "R1",
+      "field": "value",
+      "from": "1kΩ"
+    }
+  ]
+}

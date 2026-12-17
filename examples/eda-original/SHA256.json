@@ -1,0 +1,31 @@
+{
+  "T0-baseline": {
+    "boardguard-divider.eprj3": "3962fba34f77ea9da3ec1f991af685cce313580e6db0f731c81b7a89d2db5a7a",
+    "sch\\Divider\\Divider.ecfg": "7b84baf52319f97224836c177eda51cda2cc47957329013b950271dcfba3c5fb",
+    "sch\\Divider\\P1.esch2": "7401058180ecafd86b57eeb5d9266e917b573dc07c44fdb9bcdf184a29a04cea",
+    "sch\\Divider\\P2.esch2": "cf8d4cf72827687f0ecdb597363ea2b15df02fbbd475a820e719314abb3a279b"
+  },
+  "T1-both": {
+    "boardguard-divider.eprj3": "d53fb9b84d0b7235b982e0da6bc4d5a24e81b8b43f2e4f820c3243d62b8bf930",
+    "sch\\Divider\\Divider.ecfg": "7b84baf52319f97224836c177eda51cda2cc47957329013b950271dcfba3c5fb",
+    "sch\\Divider\\P1.esch2": "8a37afec8cbd3b17b520b424f378b0e9072d29e5e1f8e354011f5273fd3d944c",
+    "sch\\Divider\\P2.esch2": "dadb0b828ae94d819628cf14abff9b9419acaf5c3eddbc50667ea9a8bff35b9c"
+  },
+  "T2-unchanged": {
+    "boardguard-divider.eprj3": "3962fba34f77ea9da3ec1f991af685cce313580e6db0f731c81b7a89d2db5a7a",
+    "sch\\Divider\\Divider.ecfg": "7b84baf52319f97224836c177eda51cda2cc47957329013b950271dcfba3c5fb",
+    "sch\\Divider\\P1.esch2": "7401058180ecafd86b57eeb5d9266e917b573dc07c44fdb9bcdf184a29a04cea",
+    "sch\\Divider\\P2.esch2": "cf8d4cf72827687f0ecdb597363ea2b15df02fbbd475a820e719314abb3a279b"
+  },
+  "T3-only-r-one": {
+    "boardguard-divider.eprj3": "bfbc0e2575cf1ce23225d65bbdfaa5198472d7db67f04c8b881e29475c351b3e",
+    "sch\\Divider\\Divider.ecfg": "7b84baf52319f97224836c177eda51cda2cc47957329013b950271dcfba3c5fb",
+    "sch\\Divider\\P1.esch2": "3edc642889dcd15ca081177ee8a4faac945a916f37b3a9ab6c3a7597b6134be4",
+    "sch\\Divider\\P2.esch2": "cf8d4cf72827687f0ecdb597363ea2b15df02fbbd475a820e719314abb3a279b"
+  },
+  "T4-missing-page": {
+    "boardguard-divider.eprj3": "13191afacd16b336878d30f5d134e514d747d52f397b76d53e76185bff64105f",
+    "sch\\Divider\\Divider.ecfg": "7b84baf52319f97224836c177eda51cda2cc47957329013b950271dcfba3c5fb",
+    "sch\\Divider\\P1.esch2": "8a37afec8cbd3b17b520b424f378b0e9072d29e5e1f8e354011f5273fd3d944c"
+  }
+}

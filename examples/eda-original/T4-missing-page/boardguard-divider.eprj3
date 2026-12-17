@@ -1,0 +1,62 @@
+{
+  "name": "boardguard-divider",
+  "owner_uuid": "b1b0cd804f3e58ed0c80c65e812617a0",
+  "creator_uuid": "b1b0cd804f3e58ed0c80c65e812617a0",
+  "modifier_uuid": "b1b0cd804f3e58ed0c80c65e812617a0",
+  "created_at": "2026-12-17T09:46:06.907Z",
+  "updated_at": "2026-12-17T09:46:06.907Z",
+  "content": "BoardGuard own minimal fixture",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "",
+  "branch_uuid": "",
+  "pcb_count": 0,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "185b7823cea64f6d": {
+        "uuid": "185b7823cea64f6d",
+        "title": "Standalone",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "fac8553ed693586e": {
+        "uuid": "fac8553ed693586e",
+        "name": "Divider",
+        "board": "185b7823cea64f6d",
+        "source": "",
+        "version": "1797500823589",
+        "updateTime": 1797500823589
+      }
+    },
+    "sheets": {
+      "e9f1122f3aa4596f": {
+        "uuid": "e9f1122f3aa4596f",
+        "title": "P1",
+        "schematic_uuid": "fac8553ed693586e",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797500822387",
+        "updateTime": 1797500822387
+      }
+    },
+    "pcbs": {},
+    "panels": {},
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "b1b0cd804f3e58ed0c80c65e812617a0"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "",
+    "settings": {}
+  }
+}
