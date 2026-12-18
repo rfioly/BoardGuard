@@ -116,13 +116,19 @@ export async function captureActive(eda:any, onProgress?:(p:{page:number,total:n
       inventory.set(uid,entry);
       const props = read(()=>c.getState_OtherProperty());
       if (!obj(props)) issues.add("unreadable-properties");
-      const valuePresent = obj(props) && Object.hasOwn(props,"Value");
+      const hasValue = obj(props) && Object.hasOwn(props,"Value");
+      const value = hasValue ? text(props.Value) : "";
+      // A failed property read is different from a successful read without Value.
+      const valuePresent = !obj(props) || value === null ? null : hasValue;
       const footprint = read(()=>c.getState_Footprint());
       const attributes:Record<string,any> = {
         valuePresent, name:text(read(()=>c.getState_Name())), addIntoPcb:flag(read(()=>c.getState_AddIntoPcb())),
         footprint:assoc(footprint), footprintName:text(footprint?.name),
       };
-      for (const key of ratingKeys) if (obj(props) && Object.hasOwn(props,key)) attributes[key] = text(props[key]);
+      for (const key of ratingKeys) {
+        if (!obj(props)) attributes[key] = null;
+        else if (Object.hasOwn(props,key)) attributes[key] = text(props[key]);
+      }
       const bom = {
         addIntoBom:flag(read(()=>c.getState_AddIntoBom())),
         manufacturer:text(read(()=>c.getState_Manufacturer())), manufacturerId:text(read(()=>c.getState_ManufacturerId())),
@@ -144,7 +150,7 @@ export async function captureActive(eda:any, onProgress?:(p:{page:number,total:n
       const device = assoc(read(()=>c.getState_Component())) ?? "";
       if (!device) issues.add("unbound-device");
       page.parts.push({uid,slot,ref,primitive,device,
-        value:valuePresent ? text(props.Value) ?? "" : "",bom,attributes,numbers:numbers.sort(),pins:[]});
+        value:value ?? "",bom,attributes,numbers:numbers.sort(),pins:[]});
       if (++readParts % 25 === 0) onProgress?.({page:index+1,total:pages.length,parts:readParts});
     }
     onProgress?.({page:index+1,total:pages.length,parts:readParts});

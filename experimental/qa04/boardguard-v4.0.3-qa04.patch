@@ -1,0 +1,199 @@
+--- a/src/cli.ts
++++ b/src/cli.ts
+@@ -14,6 +14,7 @@
+   "node src/cli.ts v4-capture --project X.eprj3 --lceda ABS_EXE --out NEW_DIR",
+   "node src/cli.ts v4-review --base X.eprj3 --candidate Y.eprj3 --policy policy.json --lceda ABS_EXE --out NEW_DIR",
+   "node src/cli.ts v4-replay --base X.json --candidate Y.json --policy policy.json --out NEW_DIR",
++  "V4 输出目录由工具创建。请先建好父目录，--out 指向尚不存在的新目录。",
+   "node src/cli.ts review-batch --base base.eprj3 --manifest batch.json --lceda ABS_EXE --out NEW_DIR [--capture-profile device]",
+   "node src/cli.ts inspect-design --project INPUT --out NEW_DIR",
+   "node src/cli.ts golden-check --project INPUT --snapshot OFFICIAL_SNAPSHOT --out NEW_DIR",
+@@ -32,7 +33,7 @@
+   "node src/cli.ts model-input --base base.json --request request.txt --out NEW_DIR",
+   "node src/cli.ts draft --base base.json --request request.txt --model-output output.json --out NEW_DIR",
+   "node src/cli.ts confirm-draft --base base.json --draft draft.json --reviewed-sha256 DIGEST --confirm yes --out NEW_DIR",
+-  "node src/cli.ts capture-pins --project project.eprj3 --lceda /absolute/path/lceda-pro --out new-pin-snapshot-dir",
++  "node src/cli.ts capture-pins --project project.eprj3 --lceda /absolute/path/lceda-pro --out new-pin-snapshot-dir  （仅单页，多页请用 v4-capture）",
+   "node src/cli.ts check-pins --base base-pins.json --candidate candidate-pins.json --policy pin-policy.json --out new-pin-report-dir",
+   "node src/cli.ts capture --project project.eprj3 --lceda /absolute/path/lceda-pro --out new-snapshot-dir [--capture-profile device]",
+   "node src/cli.ts review --base base.eprj3 --candidate candidate.eprj3 --policy policy.json --lceda /absolute/path/lceda-pro --out new-report-dir [--capture-profile device]",
+@@ -140,7 +141,11 @@
+   const out = at("--out");
+   const writeJson = (name:string, value:unknown)=>writeFile(join(out,name),JSON.stringify(value,null,2)+"\n",{flag:"wx"});
+   async function checkOutput(files:string[]) {
+-    const outputParent=await realpath(dirname(resolve(out)));
++    const parent=dirname(resolve(out));
++    const outputParent=await realpath(parent).catch(error=>{
++      if (error.code==="ENOENT") throw new Error("--out 的父目录不存在，请先创建 "+parent+"，再指定新的输出目录");
++      throw error;
++    });
+     for (const file of files) {
+       const root=dirname(await realpath(file));
+       const trail=relative(root,outputParent);
+@@ -151,12 +156,19 @@
+     const {makePolicy,reviewActive,inspectBase}=await import("./v4-core.ts");
+     const {collectV4}=await import("./v4-native.ts");
+     const live=mode!=="v4-replay";
+-    if (live) await checkOutput(mode==="v4-capture"?[at("--project")]:[at("--base"),at("--candidate")]);
++    const projects=mode==="v4-capture"?[at("--project")]:[at("--base"),at("--candidate")];
++    await checkOutput(live?projects:[]);
++    async function createV4Output() {
++      await mkdir(out).catch(error=>{
++        if (error.code==="EEXIST") throw new Error("--out 路径已存在 "+out+"，请指定尚不存在的新目录，原有内容不会覆盖");
++        throw error;
++      });
++    }
+     if (mode==="v4-capture") {
+       base=await collectV4(at("--project"),at("--lceda"));
+       const template=makePolicy(base);
+       const check=inspectBase(base);
+-      await mkdir(out);
++      await createV4Output();
+       await writeJson("snapshot.json",base);
+       await writeJson("policy.json",template);
+       await writeJson("coverage.json",check);
+@@ -176,7 +188,7 @@
+     } else [base,candidate]=await Promise.all([get("--base"),get("--candidate")]);
+     const result=reviewActive(base,candidate,auth);
+     const {v4Report}=await import("./v4-report.ts");
+-    await mkdir(out);
++    await createV4Output();
+     await writeJson("base.json",base);
+     await writeJson("candidate.json",candidate);
+     await writeJson("policy.json",auth);
+--- a/src/eda.ts
++++ b/src/eda.ts
+@@ -327,7 +327,7 @@
+ /** Opt-in, single-page pin capture. No change to the Value snapshot schema. */
+ export async function collectEdaPins(projectPath: string, executable: string, runner?: Runner): Promise<PinSnapshot> {
+   return withCopy<PinSnapshot>(projectPath, executable, runner, async (file, manifest, sha256, run) => {
+-    check(manifest.ids.length === 1, "引脚采集仅支持单页原理图，多页工程请人工复核");
++    check(manifest.ids.length === 1, "引脚采集仅支持单页原理图，多页工程请改用 v4-capture 查看各页引脚，或用 v4-review 比较跨页连接");
+     const {components} = await readCopy(file, run, pinProbeCode, data => pinProjection(data, manifest));
+     return {schemaVersion:1, source:"eda", sha256, page:manifest.ids[0], complete:true, components};
+   });
+--- a/src/v4-core.ts
++++ b/src/v4-core.ts
+@@ -7,7 +7,8 @@
+ type Page = {id:string,title:string,schematic:string,parts:Part[]};
+ export type Snapshot = {schemaVersion:4,project:string,issues:string[],pages:Page[],rawSha256?:string};
+ export type Policy = {schemaVersion:4,baseDigest:string,confirmed:boolean,
+-  required:{uid:string,slot:string,from:string,to:string}[]};
++  required:{uid:string,slot:string,from:string,to:string}[],
++  frozenNets?:{schematic:string,name:string}[]};
+ export type Finding = {severity:"block"|"review"|"info",type:string,message:string,page?:string,
+   primitive?:string,uid?:string,slot?:string,ref?:string,before?:string,after?:string};
+ export type Result = {status:"pass"|"block"|"review",findings:Finding[],
+@@ -147,7 +148,7 @@
+   }
+   if (!count) issue("工程没有可验收器件");
+   for (const n of nets.values()) n.members.sort();
+-  return {pages,rows,invalid,endpoints,topologyIncomplete,coverage:{pages:s.pages.length,parts:count,devices:devices.size,pins:endpoints.size}};
++  return {pages,rows,invalid,endpoints,nets,topologyIncomplete,coverage:{pages:s.pages.length,parts:count,devices:devices.size,pins:endpoints.size}};
+ }
+ 
+ export function inspectBase(base:Snapshot) {
+@@ -169,9 +170,21 @@
+     findings.push({severity:"review",type:"policy",message:reason});
+     return result();
+   };
+-  if (!fields(policy,["schemaVersion","baseDigest","confirmed","required"]) || policy.schemaVersion!==4 ||
++  if (!fields(policy,["schemaVersion","baseDigest","confirmed","required"],["frozenNets"]) || policy.schemaVersion!==4 ||
+       policy.confirmed!==true || !Array.isArray(policy.required) || policy.baseDigest!==baseDigest)
+     return invalidPolicy("请核实授权已确认且与当前基线一致");
++  const frozen=new Set<Net>();
++  if (Object.hasOwn(policy,"frozenNets")) {
++    if (!Array.isArray(policy.frozenNets)) return invalidPolicy("冻结网络须为数组");
++    for (const entry of policy.frozenNets) {
++      if (!fields(entry,["schematic","name"]) || !strings(entry.schematic,entry.name) ||
++          !assigned(entry.schematic) || !assigned(entry.name))
++        return invalidPolicy("请核实冻结网络的原理图 ID 和基准网名");
++      const net=a.nets.get(key(entry.schematic,entry.name));
++      if (!net || frozen.has(net)) return invalidPolicy("冻结网络重复或基准中不存在 "+entry.schematic+" / "+entry.name);
++      frozen.add(net);
++    }
++  }
+   const goals=new Map<string,string>();
+   for (const rule of policy.required) {
+     if (!fields(rule,["uid","slot","from","to"])||!strings(rule.uid,rule.slot,rule.from,rule.to)||
+@@ -241,8 +254,13 @@
+         matched.set(x,null);
+         if (x.members.length===y.members.length && x.members.every((v,i)=>v===y.members[i])) {
+           matched.set(x,y);
+-          if (x.name!==y.name) findings.push({type:"net-rename",severity:"info",
+-            message:"连接端点未变，网络更名 "+x.name+" → "+y.name,before:x.name,after:y.name,...target(next.row)});
++          if (x.name!==y.name) {
++            const locked=frozen.has(x);
++            findings.push({type:locked?"frozen-net-rename":"net-rename",
++              severity:locked?(incomplete?"review":"block"):"info",
++              message:(locked?"冻结网络名变化 ":"连接端点未变，网络更名 ")+x.name+" → "+y.name,
++              before:x.name,after:y.name,...target(next.row)});
++          }
+         }
+       }
+       if (matched.get(x)===y) continue;
+--- a/tests/v4-core.test.ts
++++ b/tests/v4-core.test.ts
+@@ -151,3 +151,62 @@
+   writeFileSync(join(dir,"p"),'{"confirmed":true,"confirmed":false}');assert.equal(run("dup"),3);
+   save("p",confirmed(a));save("b",{...b,extra:1});assert.equal(run("invalid"),3);
+ });
++
++test("explicit net-name freeze detects a rename even when cross-page endpoints match",()=>{
++  const a=fixture(), b=structuredClone(a);
++  for(const page of b.pages) page.parts[0].pins[0].net="SIG_N";
++  const p={...confirmed(a),frozenNets:[{schematic:"s",name:"SIG"}]};
++  assert.equal(reviewActive(a,a,p).status,"pass");
++  assert.equal(reviewActive(a,b,confirmed(a)).status,"pass");
++  const r=reviewActive(a,b,p);
++  assert.equal(r.status,"block");
++  assert.deepEqual(r.findings.map(f=>[f.type,f.severity,f.before,f.after]),[["frozen-net-rename","block","SIG","SIG_N"]]);
++  assert.match(v4Report(r,false),/冻结网络/);
++  b.issues.push("unreadable-netlist");
++  assert.equal(reviewActive(a,b,p).status,"review");
++});
++test("a freeze applies only within the chosen schematic",()=>{
++  const a=fixture();a.pages[1].schematic="other";
++  const b=structuredClone(a);at(b,1).pins[0].net="ALT";
++  const p={...confirmed(a),frozenNets:[{schematic:"s",name:"SIG"}]};
++  assert.equal(reviewActive(a,b,p).status,"pass");
++  at(b).pins[0].net="OTHER";
++  assert.equal(reviewActive(a,b,p).status,"block");
++});
++test("typos, duplicates and malformed freeze rules cannot silently pass",()=>{
++  const s=fixture(),entry={schematic:"s",name:"SIG"};
++  for(const frozenNets of [[entry,entry],[{...entry,name:"SIG2"}],[{...entry,schematic:"oops"}],
++    [{...entry,extra:true}],null,["SIG"],{},[null]]){
++    const p={...confirmed(s),frozenNets} as any;
++    assert.equal(reviewActive(s,s,p).status,"review");
++  }
++});
++test("missing output parent is diagnosed before any live EDA invocation",t=>{
++  const dir=mkdtempSync(join(tmpdir(),"v4-output-"));
++  t.after(()=>rmSync(dir,{recursive:true,force:true}));
++  const r=spawnSync(process.execPath,["src/cli.ts","v4-capture","--project","unused.eprj3",
++    "--lceda","unused","--out",join(dir,"missing","capture")],{windowsHide:true,encoding:"utf8"});
++  assert.equal(r.status,3);
++  assert.match(r.stderr,/--out.*父目录.*missing/);
++  assert.doesNotMatch(r.stderr,/ENOENT/);
++});
++
++test("v4-replay explains missing parent and preserves an existing output",t=>{
++  const root=mkdtempSync(join(tmpdir(),"v4-path-"));
++  t.after(()=>rmSync(root,{recursive:true,force:true}));
++  const base=fixture(),snapshot=join(root,"snapshot.json"),policy=join(root,"policy.json");
++  writeFileSync(snapshot,JSON.stringify(base));
++  writeFileSync(policy,JSON.stringify(confirmed(base)));
++  const run=(out:string)=>spawnSync(process.execPath,["src/cli.ts","v4-replay","--base",snapshot,
++    "--candidate",snapshot,"--policy",policy,"--out",out],{encoding:"utf8",windowsHide:true});
++  const out=join(root,"result");
++  assert.equal(run(out).status,0);
++  const saved=readFileSync(join(out,"result.json"),"utf8");
++  const reused=run(out),missing=run(join(root,"missing","case"));
++  assert.equal(reused.status,3);
++  assert.equal(missing.status,3);
++  assert.equal(readFileSync(join(out,"result.json"),"utf8"),saved);
++  assert.match(reused.stderr,/--out.*已存在.*新目录/);
++  assert.match(missing.stderr,/--out.*父目录.*missing/);
++  assert.doesNotMatch(reused.stderr+missing.stderr,/EEXIST|ENOENT/);
++});

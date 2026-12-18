@@ -1,0 +1,13 @@
+{
+  "initial": "pass",
+  "status": "block",
+  "coverage": "2 \u9875 / 1 \u4e2a\u5668\u4ef6 / 2 \u4e2a\u7b26\u53f7 / 4 \u4e2a\u5f15\u811a",
+  "origin": "e9f1122f3aa4596f",
+  "actualDom": true,
+  "notice": "\u5df2\u5b9a\u4f4d\u5230 R1 BoardGuard_R.2\u3002\u7ed3\u679c\u4e3a\u4e0a\u6b21\u9a8c\u6536\u65f6\u7684\u5feb\u7167\u3002",
+  "page": "038bd8419c89c281",
+  "ids": [
+    "2fe4331850121551"
+  ],
+  "packageSha256": "2bce3a5d4f82e69511c067af1396fb2405e062392e9d320f6649df2746507a1f"
+}

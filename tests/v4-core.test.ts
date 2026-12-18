@@ -76,6 +76,28 @@ test("ambiguous identities, unobserved attributes and incomplete pins never pass
 test("positive unauthorized edits survive independent missing evidence",()=>{
   assert.equal(alter(s=>{s.issues.push("unverified-pin");at(s).value="5k";}).status,"block");
 });
+test("unknown material fields cannot hide a proven rewire",()=>{
+  const r=alter(s=>{
+    at(s).bom.supplier=null;
+    s.issues.push("unreadable-attribute");
+    const pins=at(s,1).pins;
+    pins[0].net=null;
+    pins[1].net="SIG";
+  });
+  assert.equal(r.status,"block");
+  assert.equal(r.findings.filter(f=>f.type==="connection"&&f.severity==="block").length,3);
+  assert.ok(r.findings.some(f=>f.severity==="review"));
+});
+test("missing netlist evidence alone must not be called a proven disconnect",()=>{
+  const r=alter(s=>{s.issues.push("unverified-pin"); at(s,1).pins.shift();});
+  assert.equal(r.status,"review");
+  assert.ok(!r.findings.some(f=>f.severity==="block"));
+});
+test("an unavailable Value is not an observed empty value",()=>{
+  const r=alter(s=>{s.issues.push("unreadable-properties");at(s).value="";at(s).attributes!.valuePresent=null;});
+  assert.equal(r.status,"review");
+  assert.equal(alter(s=>{at(s).value="";at(s).attributes!.valuePresent=false;}).status,"block");
+});
 test("only a complete, confirmed, unambiguous exact policy grants authority",()=>{
   const s=fixture(),p=confirmed(s),goal={uid:"u0",slot:"",from:"1kΩ",to:"2kΩ"};
   for (const policy of [makePolicy(s),{...p,baseDigest:"wrong"},{...p,allow:true},

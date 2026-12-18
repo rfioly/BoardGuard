@@ -29,7 +29,7 @@ function fake(fault = "") {
       getAll:async()=>[{
         getState_ComponentType:()=>"part",getState_PrimitiveId:()=>"e1",getState_UniqueId:()=>"u",
         getState_Designator:()=>"U1",getState_SubPartName:()=>fault==="slot"?"a":page,
-        getState_OtherProperty:()=>({Value:"5k","Rated Voltage":"10V","Channel ID":"ignored"}),
+        getState_OtherProperty:()=>fault==="lost-properties"?undefined:({Value:fault==="bad-value"?null:"5k","Rated Voltage":"10V","Channel ID":"ignored"}),
         getState_AddIntoPcb:()=>true,getState_Name:()=>"={Value}",getState_Footprint:()=>undefined,
         getState_Component:()=>fault==="unbound"?undefined:({libraryUuid:"",uuid:"device"}),
         getState_AddIntoBom:()=>false,getState_Manufacturer:()=>undefined,getState_ManufacturerId:()=>undefined,
@@ -67,6 +67,14 @@ test("V4 collects a split UID across two pages from one complete netlist",async(
   assert.deepEqual([a.slot,b.slot],["a","b"]);
   assert.deepEqual(a.pins,[{number:"1",net:"signal"}]);
   assert.deepEqual(b.pins,[{number:"2",net:null}]);
+});
+
+test("V4 distinguishes unreadable Value from a confirmed missing field",async()=>{
+  for(const fault of ["lost-properties","bad-value"]) {
+    const got=await captureActive(fake(fault).eda);
+    assert.equal(got.pages[0].parts[0].attributes.valuePresent,null);
+    assert.ok(got.issues.length);
+  }
 });
 
 test("V4 does not invent disconnected pins or accept ambiguous coverage",async()=>{

@@ -47,6 +47,7 @@ const eda = {
       reads.push(key);
       if(switchAfterRead) active=old;
       if(failRead) throw new Error('host storage unavailable');
+      if(key==='boardguard-v4-conflicting') return savedFor('conflicting').replace('"required":[]','"required":[],"required":[]');
       if(key==='boardguard-v4-large-project') return 'x'.repeat(1024*1024+1);
       if(key==='boardguard-v4-legacy-project') {
         const clean=savedFor('legacy-project'); return clean+' '.repeat(287093-clean.length);
@@ -148,8 +149,15 @@ failRead=false; switchAfterRead=false; active='legitimate-rules';
 await get('refresh').onclick();
 assert.ok(nonemptyPolicy.required.length>0);
 assert.equal(get('rules').children.length,nonemptyPolicy.required.length);
+assert.ok(get('rules').children[0].children[0].includes("UID "+nonemptyPolicy.required[0].uid));
 assert.equal(get('run').disabled,false);
 assert.equal(get('save').disabled,false);
+active='conflicting';
+await get('refresh').onclick();
+assert.equal(get('run').disabled,true);
+assert.equal(get('save').disabled,true);
+assert.equal(get('capture').disabled,false);
+assert.match(get('notice').textContent,/重复字段/);
 assert.equal(writes.length,0);
 console.log('Packaged UI regression: stale report cleared; races blocked; valid legacy record recovered read-only; config failure preserves manual capture; overlength goals refused; selects show page and schematic.');
 """

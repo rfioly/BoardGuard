@@ -96,7 +96,7 @@ function renderRules() {
       edit();
     });
     row.append((p?.ref ?? ("未找到器件 "+rule.uid))+" "+rule.slot+
-      " · "+rule.from+" → "+rule.to+(p ? " · "+context.get(p) : ""), remove);
+      " · "+rule.from+" → "+rule.to+(p ? " · "+context.get(p)+" · UID "+p.uid : ""), remove);
     el("rules").append(row);
   }
   part.replaceChildren(new Option("选择器件…",""));

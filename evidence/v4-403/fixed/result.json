@@ -1,0 +1,27 @@
+{
+  "status": "pass",
+  "coverage": {
+    "pages": 2,
+    "parts": 2,
+    "devices": 2,
+    "pins": 4
+  },
+  "findings": [
+    {
+      "type": "authorized",
+      "severity": "info",
+      "message": "R1 · 授权改值 1kΩ → 2kΩ",
+      "before": "1kΩ",
+      "after": "2kΩ",
+      "uid": "36bfc561428cc2b9",
+      "slot": "BoardGuard_R.1",
+      "primitive": "be523c3fc25510c7",
+      "ref": "R1",
+      "page": "e9f1122f3aa4596f"
+    }
+  ],
+  "baseDigest": "bedc092835677a2897891f845364165dbfed5b86cb6322ee027801184cb2eb0d",
+  "candidateDigest": "0ec8ddda663eb770588df7968a0875d898617b2ed688cd568c43dcc9291d1da4",
+  "policyDigest": "73de211eb414926442751a44d41b414ab98b1d2d65977e8982fe16d1020d56f2",
+  "mode": "v4-review"
+}

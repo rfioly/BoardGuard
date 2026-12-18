@@ -91,11 +91,16 @@ function inventory(s:Snapshot,base:boolean,findings:Finding[]) {
   const refs=new Map<string,string>(), numbers=new Set<string>(), nets=new Map<string,Net>();
   const endpoints=new Map<string,{row:Row,number:string,net:Net|null}>();
   const invalid=new Set<string>();
-  const issue=(message:string,row?:Row)=>{
+  let topologyIncomplete=false;
+  const issue=(message:string,row?:Row,affectsTopology=true)=>{
+    if (affectsTopology) topologyIncomplete=true;
     findings.push({severity:"review",type:"evidence",message:(base?"基线":"候选")+" · "+message,
       ...(!base && row ? target(row):{})});
   };
-  for (const i of s.issues) issue(Object.hasOwn(evidenceLabels,i)?evidenceLabels[i]+" ["+i+"]":i);
+  // A missing material attribute cannot negate independently observed wiring.
+  // Unknown causes still require manual review of the topology.
+  for (const i of s.issues) issue(Object.hasOwn(evidenceLabels,i)?evidenceLabels[i]+" ["+i+"]":i,
+    undefined,!["unreadable-attribute","unreadable-properties","unreadable-flag","unreadable-association"].includes(i));
   let count=0;
   for (const page of s.pages) {
     if (!assigned(page.id)||!assigned(page.schematic)||pages.has(page.id)) issue("图页身份有歧义");
@@ -118,7 +123,7 @@ function inventory(s:Snapshot,base:boolean,findings:Finding[]) {
       devices.set(uid,row);
       rows.set(k,row);
       if (Object.values(part.bom).includes(null)||Object.values(attributes??{}).includes(null))
-        issue(ref+" 属性证据不全",row);
+        issue(ref+" 属性证据不全",row,false);
       if (!part.pins.length) issue(ref+" 缺少引脚证据",row);
       for (const {number,net} of part.pins) {
         const pin=key(uid,number);
@@ -142,7 +147,7 @@ function inventory(s:Snapshot,base:boolean,findings:Finding[]) {
   }
   if (!count) issue("工程没有可验收器件");
   for (const n of nets.values()) n.members.sort();
-  return {pages,rows,invalid,endpoints,coverage:{pages:s.pages.length,parts:count,devices:devices.size,pins:endpoints.size}};
+  return {pages,rows,invalid,endpoints,topologyIncomplete,coverage:{pages:s.pages.length,parts:count,devices:devices.size,pins:endpoints.size}};
 }
 
 export function inspectBase(base:Snapshot) {
@@ -173,10 +178,11 @@ export function reviewActive(base:Snapshot,candidate:Snapshot,policy:Policy):Res
         !rule.to.trim()||rule.from===rule.to) return invalidPolicy("改值授权格式或目标无效");
     const id=key(rule.uid,rule.slot), row=a.rows.get(id);
     if (!row || a.invalid.has(rule.uid) || goals.has(id) || row.part.value!==rule.from ||
-        row.part.attributes?.valuePresent===false) return invalidPolicy("授权重复或与基线器件不符");
+        row.part.attributes?.valuePresent===false || row.part.attributes?.valuePresent===null)
+      return invalidPolicy("授权重复或与基线器件不符");
     goals.set(id,rule.to);
   }
-  const incomplete=findings.length>0;
+  const incomplete=a.topologyIncomplete||b.topologyIncomplete;
   const structural=(type:string,message:string,row?:Row)=>{
     findings.push({severity:incomplete?"review":"block",type,message,...(row?target(row):{})});
   };
@@ -201,6 +207,7 @@ export function reviewActive(base:Snapshot,candidate:Snapshot,policy:Policy):Res
       const x=left[k], y=right[k];
       if (x!==y && x!==null && y!==null) change("attribute",k,String(x??"未设置"),String(y??"未设置"));
     }
+    if (left.valuePresent===null || right.valuePresent===null) continue;
     const goal=goals.get(id);
     if (goal!==undefined) {
       if (p.value!==goal) change("target-missed","目标值未达成（目标 → 实际）",goal,p.value);

@@ -1,58 +1,61 @@
 # 板上有据 · BoardGuard
 
-**当前版本：4.0.2（默认分支 `main`）** · [下载安装包](extension/boardguard_v4.0.2.eext) · [安装与复现](docs/v4-acceptance.md) · [本版验收证据](evidence/v4-402/README.md)
+**给硬件工程师和改版评审人。** 验收 AI 或人工改版时，怎样发现授权范围外的改动？在自绘双页测试工程中，R1 已按要求从 1kΩ 改到 2kΩ，第二页却多改了一根线。即使网名和引脚总数完全一样，BoardGuard 也会指出哪个引脚换了对端。按同一份授权修复后，再跑一次即可复验。
 
-V4 使用 Unique ID 和分体名追踪原理图器件，并核对跨页引脚端点。4.0.2 已在 Windows 嘉立创 EDA 4.1.128 实机导入；自建双页样例读回既有约定，正确拦截未达标改值，并跨页选中器件。旧版公开 USB-C 板记录属于 [4.0.1 历史实测](evidence/v4-1217/GUI-4.0.1.md)。
-
-实验性的快速预检、未确认策略模板和独立报告入口见 [快速预检候选说明](docs/accelerated-preview-status.md)。预检不能签核。
-
-开发候选版新增精确换料、器件观测、离线 ECO 草稿和 DRC 增量，见 [V3 范围与复验步骤](docs/v3-candidate.md)；不同功能的实机覆盖和边界见对应证据。
-
-验收结果中的 `inputs.policySha256` 与 HTML「本次使用的授权」对应当前读入的授权文件原始字节；格式或换行变化也会改变摘要。JSON 的 `authorization` 保留确认标记、绑定基线、必达项和允许项，摘要不是签名。独立 `diff.json` 不读取授权，同一对快照的差异不随规则改变。
-
-允许修改电阻值不代表验证了电气适用性：无明确目标但前后阻值均可解析时按权限判定；改值无法解析则待复核，不放行。未把非电阻的明确留空自动判成错误，也不声称能从现有采集结果辨别非电阻 Value 缺失与留空。
-
-
-BoardGuard 不是替代嘉立创 EDA 原生差异查看。它把原理图的变更和这次批准的目标、限制逐项对照：R1 达标不表示其他器件也可以随意改。审查程序不改原理图，不依赖模型。
+**当前版本：4.0.3** · [本地扩展](extension/boardguard_v4.0.3.eext) · [安装与真机命令](docs/v4-acceptance.md) · [测试证据](evidence/v4-403/README.md) · [4.0.3 真机截图](evidence/v4-403/gui/README.md) · [立项目标与证据](docs/approved-goals.md)
 
 #嘉立创EDA AI生态热身赛
 
-4.0.2 为面板稳定性修订，历史留档与本版测试分开。配置无法安全恢复时不会沿用旧报告；请返回未改版的基准工程重新采集并确认约定。
+## 评委复现
 
-## 评委复现：安装与三案
+下载并解压本版源码，安装 Node.js 24，在仓库根目录运行以下命令。支持 Windows、macOS 和 Linux 的 Node 环境。离线回放无需安装 npm 依赖、EDA 或配置模型密钥。
 
-**目标用户：**需要验收原理图改版的硬件工程师和评审人。将改版前的工程和本次授权保存为基准；候选即使完成改值，只要同时发生未授权的跨页改接，也不能通过。
-
-1. 安装 Node.js 24，克隆本分支，再进入仓库根目录。下方回放无需安装 npm 依赖，也不启动 EDA。
-2. 要验证真实采集和画布定位，打开嘉立创 EDA 专业版桌面端（4.0.2 实测版本为 4.1.128），在「高级 → 扩展管理器」导入 [boardguard_v4.0.2.eext](extension/boardguard_v4.0.2.eext)。打开测试工程原理图后，在「高级 → BoardGuard → 打开验收面板」操作。双页夹具和完整步骤见 [V4 验收指南](docs/v4-acceptance.md)。
-
-以下 Bash 命令使用随仓库提供的真机留档快照。回放验证比较逻辑，不替代现场采集。Windows 也可按上方指南使用 PowerShell。同一输出目录不要重复使用。
-
-```bash
-for case in multi-vs-swap linked-vs-rewired linked-vs-renamed; do
-  input="evidence/v4-1217/$case"
-  node src/cli.ts v4-replay --base "$input/base.json" --candidate "$input/candidate.json" --policy "$input/policy.json" --out "judge-$case"
-  printf '%s exit=%s\n' "$case" "$?"
-done
+```sh
+node scripts/judge.mjs
 ```
 
-| 可运行案例 | 输入区别 | 预期（已复跑） |
-| --- | --- | --- |
-| `multi-vs-swap` | 位号交换，同时完成授权改值 | 退出 0，范围内通过 |
-| `linked-vs-rewired` | 保留网络名称，跨页端点被改接 | 退出 1，拦截并记录端点差异 |
-| `linked-vs-renamed` | 网络仅改名，端点关系不变 | 退出 0，范围内通过并提示改名 |
+脚本通过公开 CLI 核对五组真实工程留档和三组模型输出草稿。每次都在 `out/judge-*` 新建目录，打印报告路径。脚本退出 0 表示全部行为符合预期，包括正确拦截。每组设计单独输出 `report.html` 和 `result.json`。
 
-每案查看 `judge-<案例>/report.html` 和 `result.json`。退出 0 不代表 PCB、量产或全部 DRC 合规。
+| 案例 | 操作 | 单案预期 |
+|---|---|---|
+| [rewired](evidence/v4-403/rewired/result.json) | 已完成授权改值，P2 误接 R2.2 | 退出 1，拦截，追溯 3 个受影响引脚 |
+| [fixed](evidence/v4-403/fixed/result.json) | 授权不变，接回 R2.1 | 退出 0，仅保留 1 条授权改值提示 |
+| multi-vs-swap | 两个电阻互换位号，授权跟随 UID | 退出 0，2 条重排、1 条改值 |
+| linked-vs-rewired | 没有改值，只改跨页连接 | 退出 1，拦截 |
+| linked-vs-renamed | 网络改名，成员不变 | 退出 0，提示改名 |
 
-## 目标验收表（按当前执行计划，非立项回执原文）
+**安装扩展**　下载上方 .eext，在嘉立创 EDA 专业版桌面端选择「高级 → 扩展管理器」导入。打开原理图后选「高级 → BoardGuard → 打开验收面板」。改版前采集基准并确认授权，改版后点击一键验收，再从报告定位到画布。具体步骤见[指南](docs/v4-acceptance.md)。4.1.128 使用窄窗，4.2 停靠待实测。
 
-| 目标 | 可复核结果 | 边界 |
-| --- | --- | --- |
-| G1 工程语义差异 | [V4 双页 UID 与跨页定位](evidence/v4-402/README.md)已真机验证。[双页参数](examples/eda-original/CASE-MATRIX.md)有改值与漏页对照；[单页引脚](docs/pins-v1.md)区分纯改名和同名改接。另有[五项 BOM 属性检查](docs/bom-scope.md)。 | 引脚为独立审查；旧版归档无 BOM 数据。 |
-| G2 授权与意图 | [同一候选换预设授权](evidence/windows-v2/README.md)：P 拦截，Q 通过；同一份参数差异，不同验收目标。歧义授权 JSON 拒绝读取。 | 两份测试授权不等于用户对真实改版的批准。 |
-| G3 风险检查 | 缺页待复核；[原理图 DRC](evidence/windows-v2/README.md)确实运行并返回 3 条问题。 | DRC 严格检查未通过；不判断 PCB 或量产安全。 |
-| G4 回归报告 | T1-P 拦截，修正候选后 T3-P 通过；六条快照回放有逐案 HTML 和 JSON。 | [合成评测](evaluation/README.md)不等于独立工程盲测；没有真人节时结论。 |
-| G5 模型辅助 | [外部模型输出导入](evidence/model-20261217/README.md)：一条待人工确认，两条需澄清。 | 未直连厂商 API，未主张兼容性加分。 |
+**版本与范围**　本次演示使用 4.0.3 和 EDA 4.1.128。通过扩展管理器升级后保存基准和约定，完全退出再打开同一工程，面板自动恢复。初验拦截，[点击跳到 P2 的 R2](evidence/v4-403/gui/jump.jpg)，在画布接回 1 脚后[范围内通过](evidence/v4-403/gui/verified.jpg)。V4 用 Unique ID 和分体名追踪器件，在每个原理图内比较跨页网表成员，按原始字符串核对 Value。V3 的换料、单位归一和 DRC 另有入口。结果限于已观测字段，不能代替 PCB、制造或电气设计签核。
+
+## 目标验收表
+
+[逐项核对立项回执第 2–4 节](docs/approved-goals.md)。回执未列权重，无法用测试通过率判断官方加权完成度是否达到 80%。
+
+| 回执中的核心功能 | 复核命令 | 证据与范围 |
+|---|---|---|
+| G1 工程语义级差异分析 | `node --test tests/v4-core.test.ts tests/v4-evidence.test.ts` | [双页改接](evidence/v4-403/rewired/report.html)、位号重排、增删和乱序。含合成单测。 |
+| G2 用户修改意图与实际结果一致性验证 | `node scripts/verify-goals.mjs` | [一份授权](evidence/v4-403/policy.json)区分正常、越权、漏改、误接与缺证据。 |
+| G3 工程变更风险审查 | `node --test tests/drc.test.ts tests/v3-drc-delta.test.ts tests/v4-core.test.ts` | [单页 USB-C 断线](evidence/v4-403/README.md)和[独立 DRC](evidence/windows-v2/README.md)。V4 未统一汇总实机 DRC 增量。 |
+| G4 自动化回归测试与可视化报告 | `node scripts/judge.mjs` | [重启恢复及定位](evidence/v4-403/gui/README.md)、[复验 HTML](evidence/v4-403/fixed/report.html) 和 [JSON](evidence/v4-403/fixed/result.json)。 |
+| G5 可扩展的大模型辅助能力 | `node scripts/judge.mjs` | [三份模型输出导入](evidence/model-20261217/README.md)，草稿待确认或需澄清。未验证在线多厂商接入。 |
+
+**双页与 USB-C 实验**　视频中的自绘双页样板保持网名和端点数不变，将 R2.1 换成 R2.2。另一次在 126 器件、472 引脚的 USB-C 单页副本上断开 USB7.2，DVBUS 由 12 个端点变为 11 个。三种审查方法的人工对照尚未完成，未报告真人节时。
+
+### 补充证据与限制
+
+- [320 器件原生采集](evidence/v4-403/sensorgrid-320/README.md)：Windows EDA 4.1.128 各采集完整的 10 页和 640 个引脚；4.0.3 对真实快照回放，授权改值达成但跨页对调端点被拦截。无原生 DRC 结论。
+- [三种方法的自动对照](docs/experiments/three-way.md)：同一批 24 个受控工单，独立语义 Diff 和 QA04 CLI 均判对 24 项；4.0.3 原版判对 23 项。不是独立工程师盲测，也不声称差异工具发现不了改接。
+- [QA04 试验补丁](experimental/qa04/README.md)仅适用 CLI，**不是本页提供的 4.0.3 EEXT**。4.0.3 是本仓库当前的扩展和演示版本。
+- 演示视频已录制；公开视频链接与参赛页提交状态另行确认。
+
+### 单独回放一案
+
+```sh
+node src/cli.ts v4-replay --base evidence/v4-403/rewired/base.json --candidate evidence/v4-403/rewired/candidate.json --policy evidence/v4-403/rewired/policy.json --out review-rewired
+```
+
+预期退出 1。重跑时使用新输出目录。后续为早期版本的独立复验入口，快照、授权和命令不能与 V4 混用。另见 [V3 说明](docs/v3-candidate.md) 和 [快速预检](docs/accelerated-preview-status.md)。
 
 ## 用实机留档复跑，再打开 16:9 对照页
 
@@ -120,7 +123,7 @@ node src/cli.ts review --base .\baseline\Example.eprj3 --candidate .\candidate\E
 - [24 条合成预留与开发回归](evaluation/README.md)。不是人工盲测或节省比例。
 
 ## 当前边界
-- 4.0.2 是当前公开版本，不等于赛事已提交。V4 的真机版本、样例与未测项见 [V4 验收指南](docs/v4-acceptance.md)。
+- V4 的真机版本、样例与未测项见 [V4 验收指南](docs/v4-acceptance.md)。仓库发布与赛事提交是两个独立步骤。
 - 支持图页范围内的器件身份、增删和参数核对。遇到缺页、身份不确定或基线摘要不匹配，不自动放行。报告的“通过”不表示整板 DRC、连线或生产安全通过。
 - 参赛样例只允许公开许可素材或自建的受控工程，实际操作只用副本。
 

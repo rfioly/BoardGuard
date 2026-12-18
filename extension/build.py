@@ -30,7 +30,9 @@ with TemporaryDirectory() as temp:
             assets["iframe/index.html"] = html.replace("/* BOARDGUARD_PANEL */", js)
     with ZipFile(bundle, "w") as archive:
         for filename, text in assets.items():
-            archive.writestr(ZipInfo(filename), text.encode("utf-8"), compress_type=ZIP_DEFLATED)
+            entry = ZipInfo(filename)
+            entry.create_system = 3  # Keep ZIP metadata identical on Windows and Unix.
+            archive.writestr(entry, text.encode("utf-8"), compress_type=ZIP_DEFLATED)
     with ZipFile(bundle) as archive:
         assert archive.testzip() is None
         assert all(archive.read(k).decode("utf-8") == v for k, v in assets.items())

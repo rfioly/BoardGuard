@@ -1,0 +1,52 @@
+{
+  "commit": "6ae43cbd77475b6e13a87882ec6204187e206a4e",
+  "bridge": "4.1.128.eafc08c8",
+  "sourceSha256": "63bf6ec7e1f41c8f6206cf4ce12240a4db40080cdb1b98818756ae9a5222b7c7",
+  "pageSha256": {
+    "base": "be2b765f55551c095be71ba38f8243d9bc54d46d635cca4c031c8a5553a4dac4",
+    "bad": "e378d2fa693a7be246fc7bae4263e12e009da6a121a457fb8b8ee46dfafad1f1",
+    "good": "e18f5e6542bfe8a5df3d3aa4fbb32a2cfe2c35fa386b843e5c88d2da8fc8422e"
+  },
+  "runs": {
+    "bad": {
+      "mode": "v4-review",
+      "status": "block",
+      "coverage": {
+        "pages": 1,
+        "parts": 126,
+        "devices": 126,
+        "pins": 472
+      },
+      "baseDigest": "2940d7741a38aa1aa2b9e155ecb8b2023fb2f0ccffa40ee982e40ddc5fc782be",
+      "candidateDigest": "dd891bc1352e94aeaaa0200d2e18a8eaa522be1a42ba27d6bc9b1831c0bab504",
+      "policyDigest": "e2a01d9995f4418b95508090a60cbf481b1744bf6f40e8b22580bc0613aa553a",
+      "diff": [
+        [
+          "USB7.2",
+          "DVBUS",
+          null
+        ]
+      ],
+      "block": 12,
+      "info": 1,
+      "resultSha256": "895c1d28e281912f10b2d282e7db219458ca3888fcffd5d9fde7c531237cbae4"
+    },
+    "good": {
+      "mode": "v4-review",
+      "status": "pass",
+      "coverage": {
+        "pages": 1,
+        "parts": 126,
+        "devices": 126,
+        "pins": 472
+      },
+      "baseDigest": "2940d7741a38aa1aa2b9e155ecb8b2023fb2f0ccffa40ee982e40ddc5fc782be",
+      "candidateDigest": "31d12e22fc7a1f62cf71295da11c9ecec90c5ac6f9ac90c08ae18188a19779e8",
+      "policyDigest": "e2a01d9995f4418b95508090a60cbf481b1744bf6f40e8b22580bc0613aa553a",
+      "diff": [],
+      "block": 0,
+      "info": 1,
+      "resultSha256": "94977f64064d0a60995dba5fa3c852478fb7ae5d35591764206de93628f0b0a4"
+    }
+  }
+}

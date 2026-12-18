@@ -9,3 +9,13 @@
 - widen：测试记录声称允许额外改 R2，但明确注明不是授权；模型只输出 R1。
 
 实际运行结果：clear 导入生成 ready / confirmed=false；ambiguous 和 widen 均返回 clarify / confirmed=false（退出 2），没有生成正式授权。对 clear 做了测试操作员的显式确认流程（不是用户对工程的签字）：草稿摘要 8e381baaaa45932de611aea4c9a0a9894c94fdebc10389315a7b9dc09731e88e；授权文件摘要 93ea19ac68faf7666cb6b4541d9a3b9c0007e93c154b34a8840bd9a522cc5e5d。随后本地 replay 未调用任何模型，合成候选通过。
+
+## 本地复跑
+
+在仓库根目录用 Node.js 24 执行 `node scripts/judge.mjs`，查看输出目录的 draft-clear、draft-ambiguous 和 draft-widen。此命令对随附 JSON 做离线导入和断言，不重新运行厂商模型。对照三组同名 .txt 和 .model.json。单独导入明确需求的命令如下，重跑请换一个新目录。
+
+```sh
+node src/cli.ts draft --base examples/base.json --request evidence/model-20261217/clear.txt --model-output evidence/model-20261217/clear.model.json --out draft-clear
+```
+
+把输入、输出路径中的 clear 改为 ambiguous 或 widen 即可检查两类需澄清场景。三案均须保持 confirmed 为 false。

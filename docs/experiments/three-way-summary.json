@@ -1,0 +1,140 @@
+{
+  "modes": {
+    "static": {
+      "correct": 45,
+      "total": 72,
+      "matrix": {
+        "pass": {
+          "pass": 24,
+          "block": 0,
+          "review": 0,
+          "error": 0
+        },
+        "block": {
+          "pass": 24,
+          "block": 9,
+          "review": 3,
+          "error": 0
+        },
+        "review": {
+          "pass": 0,
+          "block": 0,
+          "review": 12,
+          "error": 0
+        }
+      },
+      "wrongRelease": 24,
+      "unsafeReleaseOfUnknown": 0,
+      "falseBlock": 0,
+      "medianMs": 63.85,
+      "maxMs": 119.674
+    },
+    "diff": {
+      "correct": 72,
+      "total": 72,
+      "matrix": {
+        "pass": {
+          "pass": 24,
+          "block": 0,
+          "review": 0,
+          "error": 0
+        },
+        "block": {
+          "pass": 0,
+          "block": 36,
+          "review": 0,
+          "error": 0
+        },
+        "review": {
+          "pass": 0,
+          "block": 0,
+          "review": 12,
+          "error": 0
+        }
+      },
+      "wrongRelease": 0,
+      "unsafeReleaseOfUnknown": 0,
+      "falseBlock": 0,
+      "medianMs": 70.38,
+      "maxMs": 130.211
+    },
+    "boardguard-qa04": {
+      "correct": 72,
+      "total": 72,
+      "matrix": {
+        "pass": {
+          "pass": 24,
+          "block": 0,
+          "review": 0,
+          "error": 0
+        },
+        "block": {
+          "pass": 0,
+          "block": 36,
+          "review": 0,
+          "error": 0
+        },
+        "review": {
+          "pass": 0,
+          "block": 0,
+          "review": 12,
+          "error": 0
+        }
+      },
+      "wrongRelease": 0,
+      "unsafeReleaseOfUnknown": 0,
+      "falseBlock": 0,
+      "medianMs": 182.31,
+      "maxMs": 230.343
+    },
+    "boardguard-4.0.3": {
+      "correct": 69,
+      "total": 72,
+      "matrix": {
+        "pass": {
+          "pass": 24,
+          "block": 0,
+          "review": 0,
+          "error": 0
+        },
+        "block": {
+          "pass": 3,
+          "block": 33,
+          "review": 0,
+          "error": 0
+        },
+        "review": {
+          "pass": 0,
+          "block": 0,
+          "review": 12,
+          "error": 0
+        }
+      },
+      "wrongRelease": 3,
+      "unsafeReleaseOfUnknown": 0,
+      "falseBlock": 0,
+      "medianMs": 184.85,
+      "maxMs": 241.164
+    }
+  },
+  "counts": {
+    "block": 12,
+    "pass": 8,
+    "review": 4
+  },
+  "stockCliSha256": "9ed0c01b37547c1db7ec27b9f55850c6c3e87cf679e7ca8713ba4d5039ee125c",
+  "stockCoreSha256": "177a2623a1e61d3073668a09cf05a621d3a3425e9fdb5763fde881175e71a670",
+  "qaCliSha256": "7346d4de40a1879b7002216a3ada62eb45fec2d30676222d8249cb23916214f9",
+  "qaCoreSha256": "11d43117d99e7b435ee652900586111b9689eb9c1ffc8254853b0bed16209f46",
+  "node": "v24.24.0",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "repetitions": 3,
+  "truthSha256": "832fa6441eb5a3075ab0a2ed1b5dc9dd0cc647ca4ea372b464049d4278cd5afa",
+  "toolsSha256": {
+    "run.py": "f0ebdb92ae439d51656ebd6184b84ad13be87b12d05dd2f84da11f8d33f56ab5",
+    "boardguard-policy.mjs": "c1e8bf24fb32742da906d1ac5498cc9ce2e56d904d3d39d60e85b1b72867b7b6",
+    "conventional/review.mjs": "5928e62e76c9102bb7935e1f5c047fae9eddeaf184785625a55c3e03a1004e9d",
+    "diff/review.test.mjs": "bc6ec809e20f3c94419e33b02d96e412a4941b546d57ed28e56c7fa2ece3d0af",
+    "diff/review.mjs": "9eed5ac1a79606fb381e8c78910a8b3365335c3a259d8a918804520a356da264"
+  }
+}

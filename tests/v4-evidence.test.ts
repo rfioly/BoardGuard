@@ -30,3 +30,27 @@ test("packaged bytes match the recorded EDA panel test",()=>{
   const pkg=readFileSync(new URL("../extension/boardguard_v4.0.0.eext",import.meta.url));
   assert.equal(createHash("sha256").update(pkg).digest("hex"),get("panel").packageSha256);
 });
+test("current package is the one used for the current EDA smoke",()=>{
+  const manifest=get("../../extension/extension");
+  const record=get("../v4-403/panel");
+  const bundle=read("../../extension/boardguard_v"+manifest.version+".eext");
+  assert.equal(createHash("sha256").update(bundle).digest("hex"),record.packageSha256);
+  assert.deepEqual([record.initial,record.status,record.actualDom],["pass","block",true]);
+  assert.notEqual(record.origin,record.page);
+  assert.equal(record.ids.length,1);
+});
+test("same target and baseline, exactly one cross-page wire repaired",()=>{
+  const policy=get("../v4-403/policy");
+  const results=["rewired","fixed"].map(name=>{
+    const at=(file:string)=>get("../v4-403/"+name+"/"+file);
+    assert.deepEqual(at("policy"),policy);
+    const r=reviewActive(at("base"),at("candidate"),policy);
+    assert.deepEqual({...r,mode:"v4-review"},at("result"));
+    assert.equal(r.findings.filter(f=>f.type==="authorized").length,1);
+    return r;
+  });
+  assert.deepEqual(results.map(r=>r.status),["block","pass"]);
+  assert.equal(results[0].baseDigest,results[1].baseDigest);
+  assert.equal(results[0].findings.filter(f=>f.type==="connection").length,3);
+  assert.equal(results[1].findings.length,1);
+});
