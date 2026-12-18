@@ -16,7 +16,8 @@ export type Result = {status:"pass"|"block"|"review",findings:Finding[],
 type Row = {part:Part,page:Page};
 const key = (...args:string[])=>JSON.stringify(args);
 const sorted = (o:object)=>Object.entries(o).sort(([a],[b])=>a===b?0:a<b?-1:1);
-const strings = (...xs:unknown[])=>xs.every(x=>typeof x==="string" && x.length<=2048);
+export const MAX_V4_FIELD_LENGTH = 2048;
+const strings = (...xs:unknown[])=>xs.every(x=>typeof x==="string" && x.length<=MAX_V4_FIELD_LENGTH);
 const object = (v:any)=>!!v && typeof v==="object" && !Array.isArray(v);
 const fields = (v:any,keys:string[],optional:string[]=[])=>object(v) &&
   keys.every(k=>Object.hasOwn(v,k)) && Object.keys(v).every(k=>keys.includes(k)||optional.includes(k));

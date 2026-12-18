@@ -10,6 +10,18 @@ export function panelStorageRecord(raw:unknown):string {
   return raw;
 }
 
+// Permit bounded read-only recovery of previously stored configurations.
+export const MAX_LEGACY_PANEL_STORAGE_BYTES = 1024 * 1024;
+export function panelStorageRead(raw:unknown):{text:string; readOnly:boolean} {
+  if (typeof raw !== "string") throw new Error("扩展配置不是文本。");
+  if (raw.length > MAX_LEGACY_PANEL_STORAGE_BYTES)
+    throw new Error("扩展配置超过 1 MiB 恢复上限。"+CLI_REVIEW_FALLBACK);
+  const bytes = new TextEncoder().encode(raw).byteLength;
+  if (bytes > MAX_LEGACY_PANEL_STORAGE_BYTES)
+    throw new Error("扩展配置超过 1 MiB 恢复上限。"+CLI_REVIEW_FALLBACK);
+  return {text:raw,readOnly:bytes>MAX_PANEL_STORAGE_BYTES};
+}
+
 export type CaptureProgress = {page:number,total:number,parts:number};
 export type StableProgress = CaptureProgress & {pass:1|2};
 export function showCaptureProgress({pass,page,total,parts}:StableProgress):string {

@@ -3,7 +3,7 @@
   "uuid": "30fcdf13ea5d47b9bb16adc343c6915a",
   "displayName": "BoardGuard 原理图验收",
   "description": "按 Unique ID 对照基准与验收约定，跳转至原理图中的差异。",
-  "version": "4.0.1",
+  "version": "4.0.2",
   "publisher": "rfioly",
   "engines": {"eda": "^4.1.117"},
   "categories": "Other",

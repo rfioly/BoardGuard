@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { captureStable } from "../extension/host.ts";
-import { MAX_PANEL_STORAGE_BYTES, panelStorageRecord, showCaptureProgress } from "../extension/scale.ts";
+import { MAX_PANEL_STORAGE_BYTES, panelStorageRecord, panelStorageRead, MAX_LEGACY_PANEL_STORAGE_BYTES, showCaptureProgress } from "../extension/scale.ts";
 
 test("panel storage uses a UTF-8 byte budget", () => {
   const ascii = "a".repeat(MAX_PANEL_STORAGE_BYTES);
@@ -27,4 +27,11 @@ test("progress reports sequential passes and preserves tab restoration", async (
   let differences=0;
   await assert.rejects(captureStable(host,"board",async()=>({project:"board",n:++differences})),/两次读取不一致/);
   assert.equal(marks.at(-1),"origin");
+});
+
+test("legacy read is bounded independently from storage write",()=>{
+  assert.equal(panelStorageRead("x".repeat(287093)).readOnly,true);
+  assert.equal(panelStorageRead("x".repeat(MAX_PANEL_STORAGE_BYTES)).readOnly,false);
+  assert.equal(panelStorageRead("图".repeat(100000)).readOnly,true);
+  assert.throws(()=>panelStorageRead("图".repeat(MAX_LEGACY_PANEL_STORAGE_BYTES/2)),/1 MiB/);
 });
