@@ -1,8 +1,8 @@
 # 板上有据 · BoardGuard
 
-**V4 Step 2 / 3**　[安装、演示与 CLI 复现](docs/v4-acceptance.md) · [4.0.2 本地扩展](extension/boardguard_v4.0.2.eext) · [4.0.1 历史图形界面验收](evidence/v4-1217/GUI-4.0.1.md) · [4.0.0 历史脚本记录](evidence/v4-1217/README.md)
+**当前版本：4.0.2（默认分支 `main`）** · [下载安装包](extension/boardguard_v4.0.2.eext) · [安装与复现](docs/v4-acceptance.md) · [本版验收证据](evidence/v4-402/README.md)
 
-V4 用 Unique ID 和分体名对照跨页器件，核对完整网表的引脚连接。使用扩展或 `v4-capture`、`v4-review`、`v4-replay`。以下早期版本命令和边界仅适用于相应版本。4.0.1 在 4.1.128 已实测真实扩展导入、面板采集、同会话切工程后恢复约束和跨页定位，并用公开 USB-C 单页工程验证可完成采集、自比较（126 器件 / 472 引脚）。未验证退出重启、4.2 原生停靠和实际重复引脚号。L1 是预检，不与 V4 权威验收比较为「100 倍」；精确换料、RKM 与 DRC 仍使用 V3。
+V4 使用 Unique ID 和分体名追踪原理图器件，并核对跨页引脚端点。4.0.2 已在 Windows 嘉立创 EDA 4.1.128 实机导入；自建双页样例读回既有约定，正确拦截未达标改值，并跨页选中器件。旧版公开 USB-C 板记录属于 [4.0.1 历史实测](evidence/v4-1217/GUI-4.0.1.md)。
 
 实验性的快速预检、未确认策略模板和独立报告入口见 [快速预检候选说明](docs/accelerated-preview-status.md)。预检不能签核。
 
@@ -24,7 +24,7 @@ BoardGuard 不是替代嘉立创 EDA 原生差异查看。它把原理图的变�
 **目标用户：**需要验收原理图改版的硬件工程师和评审人。将改版前的工程和本次授权保存为基准；候选即使完成改值，只要同时发生未授权的跨页改接，也不能通过。
 
 1. 安装 Node.js 24，克隆本分支，再进入仓库根目录。下方回放无需安装 npm 依赖，也不启动 EDA。
-2. 要验证真实采集和画布定位，打开嘉立创 EDA 专业版桌面端（历史实测用 4.1.128，见上方记录），在「高级 → 扩展管理器」导入 [boardguard_v4.0.2.eext](extension/boardguard_v4.0.2.eext)。打开测试工程原理图后，在「高级 → BoardGuard → 打开验收面板」操作。双页夹具和完整步骤见 [V4 验收指南](docs/v4-acceptance.md)。
+2. 要验证真实采集和画布定位，打开嘉立创 EDA 专业版桌面端（4.0.2 实测版本为 4.1.128），在「高级 → 扩展管理器」导入 [boardguard_v4.0.2.eext](extension/boardguard_v4.0.2.eext)。打开测试工程原理图后，在「高级 → BoardGuard → 打开验收面板」操作。双页夹具和完整步骤见 [V4 验收指南](docs/v4-acceptance.md)。
 
 以下 Bash 命令使用随仓库提供的真机留档快照。回放验证比较逻辑，不替代现场采集。Windows 也可按上方指南使用 PowerShell。同一输出目录不要重复使用。
 
@@ -48,7 +48,7 @@ done
 
 | 目标 | 可复核结果 | 边界 |
 | --- | --- | --- |
-| G1 工程语义差异 | [双页参数](examples/eda-original/CASE-MATRIX.md)有改值与漏页对照；[单页引脚](docs/pins-v1.md)区分纯改名和同名改接。另有[五项 BOM 属性检查](docs/bom-scope.md)。 | 引脚为独立审查；旧版归档无 BOM 数据。 |
+| G1 工程语义差异 | [V4 双页 UID 与跨页定位](evidence/v4-402/README.md)已真机验证。[双页参数](examples/eda-original/CASE-MATRIX.md)有改值与漏页对照；[单页引脚](docs/pins-v1.md)区分纯改名和同名改接。另有[五项 BOM 属性检查](docs/bom-scope.md)。 | 引脚为独立审查；旧版归档无 BOM 数据。 |
 | G2 授权与意图 | [同一候选换预设授权](evidence/windows-v2/README.md)：P 拦截，Q 通过；同一份参数差异，不同验收目标。歧义授权 JSON 拒绝读取。 | 两份测试授权不等于用户对真实改版的批准。 |
 | G3 风险检查 | 缺页待复核；[原理图 DRC](evidence/windows-v2/README.md)确实运行并返回 3 条问题。 | DRC 严格检查未通过；不判断 PCB 或量产安全。 |
 | G4 回归报告 | T1-P 拦截，修正候选后 T3-P 通过；六条快照回放有逐案 HTML 和 JSON。 | [合成评测](evaluation/README.md)不等于独立工程盲测；没有真人节时结论。 |
@@ -120,7 +120,7 @@ node src/cli.ts review --base .\baseline\Example.eprj3 --candidate .\candidate\E
 - [24 条合成预留与开发回归](evaluation/README.md)。不是人工盲测或节省比例。
 
 ## 当前边界
-- 这是赛前验收候选，不等于赛事已提交。V4 的真机版本、样例与未测项见 [V4 验收指南](docs/v4-acceptance.md)。
+- 4.0.2 是当前公开版本，不等于赛事已提交。V4 的真机版本、样例与未测项见 [V4 验收指南](docs/v4-acceptance.md)。
 - 支持图页范围内的器件身份、增删和参数核对。遇到缺页、身份不确定或基线摘要不匹配，不自动放行。报告的“通过”不表示整板 DRC、连线或生产安全通过。
 - 参赛样例只允许公开许可素材或自建的受控工程，实际操作只用副本。
 
