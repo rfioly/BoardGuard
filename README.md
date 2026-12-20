@@ -1,10 +1,46 @@
-# 板上有据 · BoardGuard
+<p align="center">
+  <img src="docs/assets/boardguard-hero.svg" width="100%" alt="BoardGuard：深蓝电路图上的青色授权路径与橙色越权分支（品牌示意图）">
+</p>
 
-**给硬件工程师和改版评审人。** 验收 AI 或人工改版时，怎样发现授权范围外的改动？在自绘双页测试工程中，R1 已按要求从 1kΩ 改到 2kΩ，第二页却多改了一根线。即使网名和引脚总数完全一样，BoardGuard 也会指出哪个引脚换了对端。按同一份授权修复后，再跑一次即可复验。
+<h1 align="center">板上有据 · BoardGuard</h1>
 
-**当前版本：4.0.3** · [本地扩展](extension/boardguard_v4.0.3.eext) · [安装与真机命令](docs/v4-acceptance.md) · [测试证据](evidence/v4-403/README.md) · [4.0.3 真机截图](evidence/v4-403/gui/README.md) · [立项目标与证据](docs/approved-goals.md)
+<p align="center"><strong>授权改值做对了，别让接错的线跟着通过。</strong><br>
+嘉立创 EDA 专业版原理图变更验收工具</p>
+
+<p align="center">
+  <a href="extension/boardguard_v4.0.3.eext"><strong>下载扩展 4.0.3</strong></a>
+  &nbsp;·&nbsp; <a href="#评委复现">一键复现</a>
+  &nbsp;·&nbsp; <a href="#实机演示">看真机</a>
+  &nbsp;·&nbsp; <a href="#目标验收表">立项验收</a>
+</p>
 
 #嘉立创EDA AI生态热身赛
+
+## 实机演示
+
+**R1 按授权从 1kΩ 改到 2kΩ，但 P2 上的线接到了 R2.2。** 网名和引脚总数都没变，BoardGuard 仍能发现端点变化。点击报告切到 P2 选中 R2，接回 R2.1 后，用原授权复验通过。
+
+| 01 · 拦截并定位 | 02 · 修复后复验 |
+| :---: | :---: |
+| [![拦截后跳到 P2，选中并放大 R2](evidence/v4-403/gui/jump.jpg)](evidence/v4-403/gui/jump.jpg) | [![接回 R2.1 后显示范围内通过](evidence/v4-403/gui/verified.jpg)](evidence/v4-403/gui/verified.jpg) |
+| 网名没变，接线端点变了 | 不换授权，只修正接线 |
+
+实录环境：Windows · 嘉立创 EDA 专业版 4.1.128 · BoardGuard 4.0.3。  
+[完整真机记录](evidence/v4-403/gui/README.md) · [拦截报告 JSON](evidence/v4-403/rewired/result.json) · [复验报告 JSON](evidence/v4-403/fixed/result.json)
+
+## 它检查什么
+
+| 器件还是不是原来那一个 | 改动是否在授权内 | 问题在哪一页、哪一脚 |
+| :--- | :--- | :--- |
+| 按 Unique ID 和分体名追踪器件，位号重排不等于换器件。 | 核对允许项与必达项。证据不足时要求复核，不当作通过。 | 对比跨页网表引脚。报告指出端点，扩展可跳到对应页并选中器件。 |
+
+## 安装扩展
+
+1. [下载 `.eext`](extension/boardguard_v4.0.3.eext)，在嘉立创 EDA 专业版桌面端的「高级 → 扩展管理器」导入。
+2. 打开原理图，选「高级 → BoardGuard → 打开验收面板」，采集基准、确认授权。
+3. 改版后一键验收；从报告定位到画布。可保存基准与授权，重启后继续验收同一工程。
+
+[详细安装与真机命令](docs/v4-acceptance.md) · [完整测试证据](evidence/v4-403/README.md)。4.1.128 使用窄窗；4.2 原生停靠未实测。
 
 ## 评委复现
 
@@ -24,9 +60,7 @@ node scripts/judge.mjs
 | linked-vs-rewired | 没有改值，只改跨页连接 | 退出 1，拦截 |
 | linked-vs-renamed | 网络改名，成员不变 | 退出 0，提示改名 |
 
-**安装扩展**　下载上方 .eext，在嘉立创 EDA 专业版桌面端选择「高级 → 扩展管理器」导入。打开原理图后选「高级 → BoardGuard → 打开验收面板」。改版前采集基准并确认授权，改版后点击一键验收，再从报告定位到画布。具体步骤见[指南](docs/v4-acceptance.md)。4.1.128 使用窄窗，4.2 停靠待实测。
-
-**版本与范围**　本次演示使用 4.0.3 和 EDA 4.1.128。通过扩展管理器升级后保存基准和约定，完全退出再打开同一工程，面板自动恢复。初验拦截，[点击跳到 P2 的 R2](evidence/v4-403/gui/jump.jpg)，在画布接回 1 脚后[范围内通过](evidence/v4-403/gui/verified.jpg)。V4 用 Unique ID 和分体名追踪器件，在每个原理图内比较跨页网表成员，按原始字符串核对 Value。V3 的换料、单位归一和 DRC 另有入口。结果限于已观测字段，不能代替 PCB、制造或电气设计签核。
+**版本与范围**　4.0.3 的 V4 验收在每个原理图内比较跨页网表成员，按原始字符串核对 Value。V3 的换料、单位归一和 DRC 另有入口。结果限于已观测字段，不能代替 PCB、制造或电气设计签核。
 
 ## 目标验收表
 
@@ -49,6 +83,11 @@ node scripts/judge.mjs
 - [QA04 试验补丁](experimental/qa04/README.md)仅适用 CLI，**不是本页提供的 4.0.3 EEXT**。4.0.3 是本仓库当前的扩展和演示版本。
 - 演示视频已录制；公开视频链接与参赛页提交状态另行确认。
 
+## 进阶复现
+
+<details>
+<summary>展开：单案回放、实机采集、早期版本与高级命令</summary>
+
 ### 单独回放一案
 
 ```sh
@@ -57,7 +96,7 @@ node src/cli.ts v4-replay --base evidence/v4-403/rewired/base.json --candidate e
 
 预期退出 1。重跑时使用新输出目录。后续为早期版本的独立复验入口，快照、授权和命令不能与 V4 混用。另见 [V3 说明](docs/v3-candidate.md) 和 [快速预检](docs/accelerated-preview-status.md)。
 
-## 用实机留档复跑，再打开 16:9 对照页
+### 用实机留档复跑，再打开 16:9 对照页
 
 安装 Node.js 24，解压源码后在仓库根目录执行。下列命令使用 PowerShell，只读取仓库中的已归档快照，不启动 EDA 或模型。每次使用新目录，避免覆盖旧报告。
 
@@ -73,7 +112,7 @@ if ($LASTEXITCODE -ne 0) { throw '演示页未生成，请检查本轮证据' }
 
 打开命令打印的 `showcase.html`。上半页对照授权，向下滚动可分别打开 6 份原始报告、差异及判定。T1-P 与 T1-Q 用同一候选，修正看 T3-P。T4 为人工缺页。复制对照页时请保留同目录的报告夹与 `replay-proof.json`，不要单独移动 HTML。如要验证真实采集，请使用[独立样例工程](examples/eda-original/CASE-MATRIX.md)另跑，不把离线回放当实机演示。
 
-## 快速验证（合成快照）
+### 快速验证（合成快照）
 
 需要 Node.js 24。无需 npm install。在仓库根目录运行：
 
@@ -94,7 +133,7 @@ node src/cli.ts replay --base examples/base.json --candidate examples/unchanged.
 | 第二页未导出 | 待复核 | 合成缺页 |
 | R1 未达到必改目标 | 拦截 | 合成快照 |
 
-## 嘉立创 EDA 专业版真实采集
+### 嘉立创 EDA 专业版真实采集
 
 建议先用和实测一致的 Windows 嘉立创 EDA 专业版 4.1.128。网页编辑器不能代替桌面 CLI：
 [官方下载](https://lceda.cn/page/download) · [官方 CLI 文档](https://prodocs.lceda.cn/cn/api/guide/cli.html)。
@@ -110,17 +149,20 @@ node src/cli.ts review --base .\baseline\Example.eprj3 --candidate .\candidate\E
 
 在 `capture-baseline/snapshot.json` 找到基线 `sha256`、图页 ID 和器件位号，核对后填入授权。给不同基线设置的授权不能复用。采集失败须单独显示为执行错误，不以旧快照代替。报告覆盖位号、明确读取的器件 `Value` 和[五项原理图 BOM 属性](docs/bom-scope.md)，不是全量属性、生产 BOM、PCB 或连线检查。历史 V1 快照报告会明确标为未检查 BOM。重复 JSON 字段直接报错，退出 3，不创建验收报告。
 
-## 单页引脚审查
+### 单页引脚审查
 
 另见[单页引脚审查](docs/pins-v1.md)。它和器件改值审查是不同的范围，默认不会替你检查引脚。
 
-## 立项 V2 复现入口
+### 立项 V2 复现入口
 
 - [真机原创样例与 P/Q 用例](examples/eda-original/CASE-MATRIX.md)，兼顾漏改、修正和故障注入。
 - [V2 目标证据与差距](docs/v2-acceptance.md)、[90 秒演示分镜](docs/v2-demo.md)。
 - [模型草稿导入、人工确认](examples/assist/README.md)。审查仍不依赖模型。
 - 独立原理图 DRC：`node src/cli.ts drc --project X.eprj3 --lceda ABS_EXE --out NEW_DIR`。退出 0 只表示取得结果，严格规则是否通过看 `strictPassed`。未运行或不可用时问题数未知，不填 0。
 - [24 条合成预留与开发回归](evaluation/README.md)。不是人工盲测或节省比例。
+
+
+</details>
 
 ## 当前边界
 - V4 的真机版本、样例与未测项见 [V4 验收指南](docs/v4-acceptance.md)。仓库发布与赛事提交是两个独立步骤。
