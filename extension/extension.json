@@ -2,19 +2,43 @@
   "name": "boardguard",
   "uuid": "30fcdf13ea5d47b9bb16adc343c6915a",
   "displayName": "BoardGuard 原理图验收",
-  "description": "按 Unique ID 对照基准与验收约定，跳转至原理图中的差异。",
-  "version": "4.0.3",
+  "description": "核对已确认改版授权：Unique ID 跨页对照、越权改动拦截、定位与复验。",
+  "version": "4.0.4",
   "publisher": "rfioly",
-  "engines": {"eda": "^4.1.117"},
-  "categories": "Other",
-  "keywords": ["Schematic", "Review"],
-  "images": {},
+  "engines": {
+    "eda": "^4.1.117"
+  },
+  "categories": "Schematic",
+  "keywords": [
+    "Schematic",
+    "Review"
+  ],
+  "images": {
+    "logo": "./images/logo.png"
+  },
   "activationEvents": {},
   "entry": "./dist/index",
   "dependentExtensions": {},
   "headerMenus": {
-    "sch": [{"id":"boardguardMenu","title":"BoardGuard","menuItems":[
-      {"id":"boardguardOpen","title":"打开验收面板","registerFn":"openReview"}
-    ]}]
-  }
+    "sch": [
+      {
+        "id": "boardguardMenu",
+        "title": "BoardGuard",
+        "menuItems": [
+          {
+            "id": "boardguardOpen",
+            "title": "打开验收面板",
+            "registerFn": "openReview"
+          }
+        ]
+      }
+    ]
+  },
+  "repository": {
+    "type": "github",
+    "url": "https://github.com/rfioly/BoardGuard"
+  },
+  "homepage": "https://github.com/rfioly/BoardGuard",
+  "bugs": "https://github.com/rfioly/BoardGuard/issues",
+  "license": "MIT"
 }

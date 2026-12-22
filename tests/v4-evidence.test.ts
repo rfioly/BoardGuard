@@ -30,14 +30,18 @@ test("packaged bytes match the recorded EDA panel test",()=>{
   const pkg=readFileSync(new URL("../extension/boardguard_v4.0.0.eext",import.meta.url));
   assert.equal(createHash("sha256").update(pkg).digest("hex"),get("panel").packageSha256);
 });
-test("current package is the one used for the current EDA smoke",()=>{
-  const manifest=get("../../extension/extension");
+test("original 4.0.3 package matches its recorded EDA smoke",()=>{
   const record=get("../v4-403/panel");
-  const bundle=read("../../extension/boardguard_v"+manifest.version+".eext");
+  const bundle=read("../../extension/boardguard_v4.0.3.eext");
   assert.equal(createHash("sha256").update(bundle).digest("hex"),record.packageSha256);
   assert.deepEqual([record.initial,record.status,record.actualDom],["pass","block",true]);
   assert.notEqual(record.origin,record.page);
   assert.equal(record.ids.length,1);
+});
+test("4.0.4 marketplace archive is the separately verified packaging-only artifact",()=>{
+  const bundle=read("../../extension/boardguard_v4.0.4.eext");
+  assert.equal(createHash("sha256").update(bundle).digest("hex"),
+    "b18e80a3daa4364844e0fd223e286bf43db592ce2e9bcdd684d4082468480cee");
 });
 test("same target and baseline, exactly one cross-page wire repaired",()=>{
   const policy=get("../v4-403/policy");

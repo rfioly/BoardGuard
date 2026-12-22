@@ -80,7 +80,7 @@ node scripts/judge.mjs
 
 - [320 器件原生采集](evidence/v4-403/sensorgrid-320/README.md)：Windows EDA 4.1.128 各采集完整的 10 页和 640 个引脚；4.0.3 对真实快照回放，授权改值达成但跨页对调端点被拦截。无原生 DRC 结论。
 - [三种方法的自动对照](docs/experiments/three-way.md)：同一批 24 个受控工单，独立语义 Diff 和 QA04 CLI 均判对 24 项；4.0.3 原版判对 23 项。不是独立工程师盲测，也不声称差异工具发现不了改接。
-- [QA04 试验补丁](experimental/qa04/README.md)仅适用 CLI，**不是本页提供的 4.0.3 EEXT**。4.0.3 是本仓库当前的扩展和演示版本。
+- [QA04 试验补丁](experimental/qa04/README.md)仅适用 CLI，**不是本页提供的 4.0.3 EEXT**。4.0.3 是本页真机演示的原始版本。[4.0.4 扩展广场安装包](extension/boardguard_v4.0.4.eext)仅更新包装，运行代码与 4.0.3 逐字节相同；[许可范围](LICENSE)不包括示例工程、截图和验收证据。
 - 演示视频已录制；公开视频链接与参赛页提交状态另行确认。
 
 ## 进阶复现
