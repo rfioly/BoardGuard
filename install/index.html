@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh_CN" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://rfioly.github.io/BoardGuard/install/" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>01 · 安装扩展 - 板上有据 · BoardGuard</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link href="../assets/boardguard.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "01 \u00b7 \u5b89\u88c5\u6269\u5c55";
+        var mkdocs_page_input_path = "install.md";
+        var mkdocs_page_url = "/BoardGuard/install/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]--> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> 板上有据 · BoardGuard
+        </a>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">使用指南</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">01 · 安装扩展</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#_1">下载安装包</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#_2">准备不会改坏原稿的样例</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../first-run/">02 · 第一次验收</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">03 · 常见异常</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../cli/">04 · CLI 与自动化</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../evidence/">证据与版本边界</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">板上有据 · BoardGuard</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">01 · 安装扩展</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="01">01 · 安装扩展</h1>
+<p>适用对象：使用<strong>嘉立创 EDA 专业版桌面端</strong>的原理图设计者。下面的菜单及保存恢复已在 Windows 专业版 <strong>4.1.128</strong> 和扩展 <strong>4.0.3</strong> 上实测。4.1.128 会弹出可移动窄窗，不是安装失败；4.2 的原生停靠未实测。</p>
+<h2 id="_1">下载安装包</h2>
+<ol>
+<li><a href="https://raw.githubusercontent.com/rfioly/BoardGuard/35d9e1f4a364723fdfbf7696423c2cf990a021c0/extension/boardguard_v4.0.3.eext">下载 BoardGuard 4.0.3（.eext）</a>。<a href="https://github.com/rfioly/BoardGuard/releases/tag/v4.0.3">查看 v4.0.3 发布说明与其他下载</a>。文件名应为 <code>boardguard_v4.0.3.eext</code>，无需解压。若浏览器改了后缀，从<a href="https://github.com/rfioly/BoardGuard/blob/35d9e1f4a364723fdfbf7696423c2cf990a021c0/extension/boardguard_v4.0.3.eext">仓库文件页</a>使用 <strong>Download raw file</strong> 重新保存。</li>
+<li>打开桌面端的 <strong>高级 → 扩展管理器 → 导入</strong>，选择文件并启用。确认管理器内版本号为 <strong>4.0.3</strong>。项目实录已有 4.0.2，走的是原位升级。</li>
+<li>打开工程的一张<strong>原理图页</strong>，选 <strong>高级 → BoardGuard → 打开验收面板</strong>。面板中应能找到“读取全部图页”。</li>
+</ol>
+<p>想独立核对文件时，用 PowerShell：</p>
+<pre><code class="language-powershell">Get-FileHash -Algorithm SHA256 .\boardguard_v4.0.3.eext
+</code></pre>
+<p>该版本仓库包的 SHA-256：<code>2bce3a5d4f82e69511c067af1396fb2405e062392e9d320f6649df2746507a1f</code>。<a href="https://github.com/rfioly/BoardGuard/blob/35d9e1f4a364723fdfbf7696423c2cf990a021c0/evidence/v4-403/gui/README.md">安装与重启实录</a></p>
+<h2 id="_2">准备不会改坏原稿的样例</h2>
+<p><a href="https://codeload.github.com/rfioly/BoardGuard/zip/35d9e1f4a364723fdfbf7696423c2cf990a021c0">下载本指南对应的项目源码 ZIP</a>，解压后复制整个 <code>examples/v4/split</code> 文件夹，打开副本里的 <code>boardguard-divider.eprj3</code>。不要只复制入口文件。接下来<a href="../first-run/">做第一次验收</a>。</p>
+<p>没有 EDA 也能检查两次验收得出了什么结论：<a href="../cli/">离线一键复现</a>。</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href=".." class="btn btn-neutral float-left" title="使用指南"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../first-run/" class="btn btn-neutral float-right" title="02 · 第一次验收">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/rfioly/BoardGuard" class="fa fa-code-fork" style="color: #fcfcfc"> rfioly/BoardGuard</a>
+        </span>
+    
+    
+      <span><a href=".." style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../first-run/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

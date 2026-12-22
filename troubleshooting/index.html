@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh_CN" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://rfioly.github.io/BoardGuard/troubleshooting/" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>03 · 常见异常 - 板上有据 · BoardGuard</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link href="../assets/boardguard.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "03 \u00b7 \u5e38\u89c1\u5f02\u5e38";
+        var mkdocs_page_input_path = "troubleshooting.md";
+        var mkdocs_page_url = "/BoardGuard/troubleshooting/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]--> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> 板上有据 · BoardGuard
+        </a>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">使用指南</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../install/">01 · 安装扩展</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../first-run/">02 · 第一次验收</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">03 · 常见异常</a>
+    <ul class="current">
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../cli/">04 · CLI 与自动化</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../evidence/">证据与版本边界</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">板上有据 · BoardGuard</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">03 · 常见异常</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="03">03 · 常见异常</h1>
+<p>先分清：<strong>拦截</strong>是有证据的越权或漏改；<strong>待复核</strong>是证据不足；<strong>执行错误</strong>则连有效结果都没有。不要为得到绿色结果重新采集已经改过的图作“基准”。</p>
+<table>
+<thead>
+<tr>
+<th>你看到的结果</th>
+<th>应该检查什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>看不到面板或找不到菜单</td>
+<td>确认是专业版桌面端、扩展已启用、当前打开的是原理图页，再到“高级 → BoardGuard”。4.1.128 是可移动窄窗。</td>
+</tr>
+<tr>
+<td>目标值看起来一样仍被拦截</td>
+<td>V4 按 <strong>Value 原始字符串</strong>比对；单位、大小写和字符需与授权一致。不要把 V3 的 RKM/单位归一当成 V4 默认行为。请核对基准 UID、槽位、原始值和目标值。</td>
+</tr>
+<tr>
+<td>只改了一个脚，却出现三条记录</td>
+<td>一个端点移走、另一个加入、其余端点看到对端改变，可能都是一处改接。先看成员变化和页号，再用“定位到画布”查器件。</td>
+</tr>
+<tr>
+<td>网表缺页、UID 缺失、共享脚号或读取不完整</td>
+<td>如实保留待复核；回到测试副本核实网表覆盖、符号身份与引脚，不靠位号猜测。若已有独立的明确接线错误，即使某属性读取失败，也仍可能拦截。</td>
+</tr>
+<tr>
+<td>改了网名但未拦截</td>
+<td>成员不变的纯改名在 4.0.3 V4 是提示。外部接口名、电源语义仍需人工确认；QA04 的冻结名单是单独 CLI 实验，并非安装包功能。</td>
+</tr>
+<tr>
+<td>换了工程，面板仍显示旧工程或无法恢复</td>
+<td>切回原工程保留要保存的改动，再去目标工程点“刷新当前工程”。避免用旧的通过结果为当前图作结论。</td>
+</tr>
+<tr>
+<td>扩展配置过大或恢复失败</td>
+<td>新保存上限 256 KiB；有效旧配置可严格验证后限 1 MiB 只读恢复。未能恢复时，从<strong>修改前</strong>的工程重新采集并确认，或改走 CLI；不要覆盖仅有的旧基准。</td>
+</tr>
+<tr>
+<td>CLI 报输出目录存在，或采集失败</td>
+<td>每次提供<strong>不存在</strong>的输出目录；真机记录应放在原工程以外。先核对本机 EDA 路径、连接及输入版本，不复用旧输出充当新结果。</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://github.com/rfioly/BoardGuard/blob/35d9e1f4a364723fdfbf7696423c2cf990a021c0/docs/v4-acceptance.md">安装与异常处理原文</a> · <a href="https://github.com/rfioly/BoardGuard/blob/35d9e1f4a364723fdfbf7696423c2cf990a021c0/extension/README.md">扩展配置边界</a> · <a href="https://github.com/rfioly/BoardGuard/issues">反馈问题</a></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../first-run/" class="btn btn-neutral float-left" title="02 · 第一次验收"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../cli/" class="btn btn-neutral float-right" title="04 · CLI 与自动化">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/rfioly/BoardGuard" class="fa fa-code-fork" style="color: #fcfcfc"> rfioly/BoardGuard</a>
+        </span>
+    
+    
+      <span><a href="../first-run/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../cli/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

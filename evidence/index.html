@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh_CN" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://rfioly.github.io/BoardGuard/evidence/" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>证据与版本边界 - 板上有据 · BoardGuard</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link href="../assets/boardguard.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "\u8bc1\u636e\u4e0e\u7248\u672c\u8fb9\u754c";
+        var mkdocs_page_input_path = "evidence.md";
+        var mkdocs_page_url = "/BoardGuard/evidence/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]--> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> 板上有据 · BoardGuard
+        </a>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">使用指南</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../install/">01 · 安装扩展</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../first-run/">02 · 第一次验收</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">03 · 常见异常</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../cli/">04 · CLI 与自动化</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">证据与版本边界</a>
+    <ul class="current">
+    </ul>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">板上有据 · BoardGuard</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">证据与版本边界</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="_1">实测证据与版本边界</h1>
+<p>本指南对应扩展 <strong>4.0.3</strong> 和源码 <a href="https://github.com/rfioly/BoardGuard/tree/35d9e1f4a364723fdfbf7696423c2cf990a021c0"><code>35d9e1f</code></a>。指南更新不代表安装包发生变化。</p>
+<table>
+<thead>
+<tr>
+<th>证据</th>
+<th>能说明什么</th>
+<th>不能说明什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/rfioly/BoardGuard/blob/35d9e1f4a364723fdfbf7696423c2cf990a021c0/evidence/v4-403/gui/README.md">真机 GUI 实录</a></td>
+<td>Windows EDA 4.1.128 上从 4.0.2 升级，完全退出后恢复基准与授权，定位到 P2，修线后复验</td>
+<td>不是 EDA 4.2 原生停靠或不同用户/设备间同步验证</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rfioly/BoardGuard/blob/35d9e1f4a364723fdfbf7696423c2cf990a021c0/evidence/v4-403/README.md">单页 USB-C 受控实验</a></td>
+<td>126 器件、472 引脚的独立副本：断开 USB7.2 能被发现，修复后复验</td>
+<td>不是无损覆盖所有 USB-C 板或所有电气检查</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rfioly/BoardGuard/blob/35d9e1f4a364723fdfbf7696423c2cf990a021c0/evidence/v4-403/sensorgrid-320/README.md">十页 SensorGrid 工程</a></td>
+<td>原生采集 320 器件、640 引脚；授权达成但跨页交换端点被拦截</td>
+<td>不是原生 DRC 或性能 SLA</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rfioly/BoardGuard/blob/35d9e1f4a364723fdfbf7696423c2cf990a021c0/evidence/model-20261217/README.md">模型草稿导入</a></td>
+<td>离线草稿待确认，含需要澄清的输入</td>
+<td>不证明在线模型供应商兼容，也不替人批准</td>
+</tr>
+<tr>
+<td><a href="https://github.com/rfioly/BoardGuard/blob/35d9e1f4a364723fdfbf7696423c2cf990a021c0/docs/approved-goals.md">分项目标与缺口</a></td>
+<td>能查到目标对应的命令和原始证据</td>
+<td>不能从单测通过率推导比赛官方加权达成率</td>
+</tr>
+</tbody>
+</table>
+<p>还有两类常被混淆的入口：V3 的精确换料、物理量归一和 DRC 增量独立运行；L1 的快速差异预览只是预检。都不能当作 V4 对整板签核的证明。</p>
+<p>文档框架使用 <a href="https://www.mkdocs.org/">MkDocs</a> 的 Read the Docs 内置主题；截图与封面来自上述 BoardGuard 公共版本。</p>
+<p><a href="../third-party-notices.txt">文档主题及字体的第三方声明</a>。</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../cli/" class="btn btn-neutral float-left" title="04 · CLI 与自动化"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/rfioly/BoardGuard" class="fa fa-code-fork" style="color: #fcfcfc"> rfioly/BoardGuard</a>
+        </span>
+    
+    
+      <span><a href="../cli/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

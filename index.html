@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh_CN" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="嘉立创 EDA 专业版原理图变更验收工具，安装、首次验收、常见异常和命令行接入指南。" /><link rel="canonical" href="https://rfioly.github.io/BoardGuard/" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>板上有据 · BoardGuard</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link href="assets/boardguard.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "\u4f7f\u7528\u6307\u5357";
+        var mkdocs_page_input_path = "index.md";
+        var mkdocs_page_url = "/BoardGuard/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]--> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="." class="icon icon-home"> 板上有据 · BoardGuard
+        </a>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">使用指南</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#_1">看一个真实的拦截</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#_2">按你遇到的问题进入</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="install/">01 · 安装扩展</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="first-run/">02 · 第一次验收</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="troubleshooting/">03 · 常见异常</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="cli/">04 · CLI 与自动化</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="evidence/">证据与版本边界</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href=".">板上有据 · BoardGuard</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">使用指南</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="boardguard">板上有据 · BoardGuard 使用指南</h1>
+<p><img alt="板上有据的电路线路品牌示意图" src="assets/boardguard-hero.svg" /></p>
+<p><strong>只授权改一个电阻，为什么另一页的接线也变了？</strong> BoardGuard 对照修改前的原理图和你确认过的约定，把多改、漏改和无法核实的部分指出来。它检查改版，不替你改图。</p>
+<div class="paths"><a href="install/"><b>在 EDA 里试用</b><span>下载 4.0.3，打开第一个面板 →</span></a><a href="cli/"><b>不装 EDA 先看效果</b><span>用 Node.js 24 在本地回放 8 组案例 →</span></a></div>
+
+<h2 id="_1">看一个真实的拦截</h2>
+<p>P1 的 R1 按约定从 <strong>1kΩ</strong> 改成了 <strong>2kΩ</strong>，但 P2 上名为 BG_LINK 的线从 R2 的 <strong>1 脚</strong>接到了 <strong>2 脚</strong>。网名相同、端点总数相同，不代表接线相同。BoardGuard 指出哪些脚离开、加入或换了对端；定位按钮带你切到 P2、选中 R2。把线接回后，不换授权，再验一次。</p>
+<p><a href="assets/jump.jpg"><img alt="跳至 P2 定位到 R2 的真机截屏" src="assets/jump.jpg" /></a></p>
+<p><em>Windows · 嘉立创 EDA 专业版 4.1.128 · BoardGuard 4.0.3。请点击图片查看原图。</em> <a href="first-run/#same-policy">查看修复后的结果</a></p>
+<h2 id="_2">按你遇到的问题进入</h2>
+<table>
+<thead>
+<tr>
+<th>想做什么</th>
+<th>从哪里开始</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>安装扩展、找到菜单</td>
+<td><a href="install/">安装扩展</a></td>
+</tr>
+<tr>
+<td>建基准、改值、定位、复验</td>
+<td><a href="first-run/">第一次验收</a></td>
+</tr>
+<tr>
+<td>看懂“拦截”和“待复核”的区别</td>
+<td><a href="troubleshooting/">常见异常</a></td>
+</tr>
+<tr>
+<td>把验收结果接进脚本或流水线</td>
+<td><a href="cli/">CLI 与自动化</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>范围内通过 ≠ 整板正确。</strong> 这里只核对已观测的原理图字段和已确认的改动；不代替 DRC、电气功能、PCB 布线或生产签核。<a href="evidence/">实测范围与证据</a></p>
+<h1 id="eda-ai">嘉立创EDA AI生态热身赛</h1>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="install/" class="btn btn-neutral float-right" title="01 · 安装扩展">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/rfioly/BoardGuard" class="fa fa-code-fork" style="color: #fcfcfc"> rfioly/BoardGuard</a>
+        </span>
+    
+    
+    
+      <span><a href="install/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
+
+<!--
+MkDocs version : 1.6.1
+Build Date UTC : 2026-12-22 10:17:32.564497+00:00
+-->
