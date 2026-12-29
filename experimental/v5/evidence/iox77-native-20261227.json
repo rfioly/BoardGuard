@@ -1,0 +1,136 @@
+{
+  "board": "IOX-77 Devboard",
+  "upstream": "https://github.com/silkscreen-studio/IOX-77-Devboard/tree/f441a880ecbe317f8be78bb7533a0e502d9c330c",
+  "license": "MIT, Copyright (c) 2025 Dieu de l'élec",
+  "upstreamSha256": "6d9c8764b7743c4e633e85dab0e82e7ccc3d08d1aec9879e8df859afbc92a01d",
+  "engine": "嘉立创EDA专业版4.1.128; local BoardGuard V4 capture/review core",
+  "coreSha256": "503332e2ba5f6b8375acf920ba7ad509d8a2e8de25196443b9dc86ed22c5fbcb",
+  "captureSha256": "cbc31ec8bfc173663c230b2d062622e122e3abfe1e92a5c8fbd7a798f5f9255c",
+  "baselineUnchanged": true,
+  "baseRepeated": true,
+  "candidateRepeated": {
+    "authorized": true,
+    "extra": true,
+    "restored": true
+  },
+  "pcbBaseSha": "686b405b7c18241cf5505628a5753404e9de79379ea031ad8d15c7a45c8f4a77",
+  "pcbCandidateSha": "686b405b7c18241cf5505628a5753404e9de79379ea031ad8d15c7a45c8f4a77",
+  "cases": [
+    {
+      "name": "before",
+      "refs": {
+        "R24": "1K",
+        "R26": "1K"
+      },
+      "status": "block",
+      "coverage": {
+        "pages": 1,
+        "parts": 71,
+        "devices": 71,
+        "pins": 480
+      },
+      "findings": [
+        {
+          "severity": "block",
+          "type": "target-missed",
+          "message": "R24 · 目标值未达成（目标 → 实际） 2K → 1K"
+        }
+      ],
+      "nativeDrc": false,
+      "componentCount": 71,
+      "lineCount": 1674,
+      "viaCount": 299,
+      "netlistSha256": "72ae3fedc8d37704f5a90a623717f4436843638ec59deabcad4ca83ec2116f81"
+    },
+    {
+      "name": "authorized",
+      "refs": {
+        "R24": "2K",
+        "R26": "1K"
+      },
+      "status": "pass",
+      "coverage": {
+        "pages": 1,
+        "parts": 71,
+        "devices": 71,
+        "pins": 480
+      },
+      "findings": [
+        {
+          "severity": "info",
+          "type": "authorized",
+          "message": "R24 · 授权改值 1K → 2K"
+        }
+      ],
+      "nativeDrc": false,
+      "componentCount": 71,
+      "lineCount": 1674,
+      "viaCount": 299,
+      "netlistSha256": "45a3c1a3639108f1e7a3b14886d7bd02d7c711da5c073bbac8f79ff1f1106bf3"
+    },
+    {
+      "name": "extra",
+      "refs": {
+        "R24": "2K",
+        "R26": "3K"
+      },
+      "status": "block",
+      "coverage": {
+        "pages": 1,
+        "parts": 71,
+        "devices": 71,
+        "pins": 480
+      },
+      "findings": [
+        {
+          "severity": "info",
+          "type": "authorized",
+          "message": "R24 · 授权改值 1K → 2K"
+        },
+        {
+          "severity": "block",
+          "type": "value",
+          "message": "R26 · 未授权改值 1K → 3K"
+        }
+      ],
+      "nativeDrc": false,
+      "componentCount": 71,
+      "lineCount": 1674,
+      "viaCount": 299,
+      "netlistSha256": "45a3c1a3639108f1e7a3b14886d7bd02d7c711da5c073bbac8f79ff1f1106bf3"
+    },
+    {
+      "name": "restored",
+      "refs": {
+        "R24": "2K",
+        "R26": "1K"
+      },
+      "status": "pass",
+      "coverage": {
+        "pages": 1,
+        "parts": 71,
+        "devices": 71,
+        "pins": 480
+      },
+      "findings": [
+        {
+          "severity": "info",
+          "type": "authorized",
+          "message": "R24 · 授权改值 1K → 2K"
+        }
+      ],
+      "nativeDrc": false,
+      "componentCount": 71,
+      "lineCount": 1674,
+      "viaCount": 299,
+      "netlistSha256": "45a3c1a3639108f1e7a3b14886d7bd02d7c711da5c073bbac8f79ff1f1106bf3"
+    }
+  ],
+  "limitations": [
+    "Native per-case DRC false; no whole-board DRC acceptance",
+    "Schematic value change only; no PCB routing or functional SPICE simulation",
+    "Original EPRO unchanged; test candidate explicitly restored only R26",
+    "Lab.2 direct file adapter rejects missing legacy profile manifest; native operations separately exercised",
+    "Window-only GDI capture returned white frames; official ray-tracing export timed out"
+  ]
+}

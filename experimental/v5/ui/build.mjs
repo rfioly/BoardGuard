@@ -1,0 +1,12 @@
+import {readFile,writeFile} from 'node:fs/promises';
+import {dirname,join,resolve} from 'node:path';import {fileURLToPath} from 'node:url';
+const here=dirname(fileURLToPath(import.meta.url)), evidence=resolve(process.argv[2]||join(here,'../evidence')), output=resolve(process.argv[3]||join(here,'BoardGuard-5.0-workbench.html'));
+const readJSON=async(dir,f)=>JSON.parse(await readFile(join(dir,f),'utf8'));
+const cases=await Promise.all(['baseline','authorized','unapproved-capacitor'].map(c=>readJSON(evidence,c+'.json')));
+const boards=(await Promise.all(['H610-board-records.json','ESP32S31-board-records.json'].map(x=>readJSON(evidence,x)))).flatMap(b=>b.boards.map(p=>({...p,fileName:b.fileName,schematicPages:b.schematicPages,projectSha256:b.sha256})));
+const testLog=await readFile(join(evidence,'v5-tests.log'),'utf8');const n=testLog.match(/^ℹ tests (\d+)$/m),p=testLog.match(/^ℹ pass (\d+)$/m);
+if(!n||!p||!boards.length||cases.some(c=>!['block','review'].includes(c.result.status)))throw new Error('Unsupported evidence; fail closed');
+const data={cases,boards,tests:p[1]+'/'+n[1]};
+const [style,app,waveBytes]=await Promise.all([readFile(join(here,"style.css"),"utf8"),readFile(join(here,"app.js"),"utf8"),readFile(join(here,"wave.png"))]);const wave="data:image/png;base64,"+waveBytes.toString("base64");
+const html=(await readFile(join(here,'template.html'),'utf8')).replace('__STYLE__',()=>String(style)).replace('__APP__',()=>String(app)).replace('__WAVE__',()=>wave).replace('__DATA__',()=>JSON.stringify(data).replaceAll('<','\\u003c'));
+await writeFile(output,html);console.log(output);

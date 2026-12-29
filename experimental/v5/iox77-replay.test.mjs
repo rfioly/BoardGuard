@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';import { readFile,mkdtemp,writeFile } from 'node:fs/promises';
+import {tmpdir} from 'node:os';import {join} from 'node:path';import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';import {readArchive,render} from './iox77-replay.mjs';
+const f=fileURLToPath(new URL('./iox77-replay.mjs',import.meta.url)),record=await readFile(new URL('./evidence/iox77-native-20261227.json',import.meta.url));
+const run=(...args)=>spawnSync(process.execPath,[f,...args],{encoding:'utf8'});
+test('真机归档的通过仅限工单，四次原生 DRC 都失败',()=>{const {rows}=readArchive(record);assert.deepEqual(rows.map(x=>x.intent),['block','pass','block','pass']);assert.ok(rows[2].extra);assert.equal(rows[3].extra,false);assert.ok(rows.every(x=>x.release==='BLOCK'));});
+test('篡改的状态、换行、另一份记录不能冒充已锁定归档',()=>{for(const data of [record.toString().replace('"nativeDrc": false','"nativeDrc": true'),record.toString()+'\n','{}'])assert.throws(()=>readArchive(Buffer.from(data)),/拒绝/);});
+test('回放完成不等于放行，CI 放行门以 1 退出',()=>{const ok=run(),gate=run('--require-board-pass');assert.equal(ok.status,0);assert.match(ok.stdout,/FRESH_NATIVE_RUN=NO/);assert.equal(gate.status,1);assert.match(gate.stdout,/BOARD_RELEASE=BLOCK/);});
+test('生成的离线页可从命令行打开；已存在的输出不覆盖',async()=>{const d=await mkdtemp(join(tmpdir(),'boardguard-replay-'));const out=join(d,'report.html');assert.equal(run('--html',out).status,0);const body=await readFile(out,'utf8');assert.equal(body,render(readArchive(record)));assert.equal((body.match(/<details(?: open)?>/g)||[]).length,4);assert.match(body,/R26 · 未授权改值/);assert.match(body,/原生 DRC 都返回 false/);assert.equal(run('--html',out).status,2);assert.equal(await readFile(out,'utf8'),body);});
+test('不采信陌生输入、重复参数或静默降级',async()=>{const dir=await mkdtemp(join(tmpdir(),'boardguard-bad-'));const f=join(dir,'bad.json');await writeFile(f,Buffer.alloc(record.length,32));assert.equal(run('--source',f).status,2);assert.equal(run('--source',f,'--source',f).status,2);assert.equal(run('--make-safe').status,2);});

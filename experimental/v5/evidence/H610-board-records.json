@@ -1,0 +1,43 @@
+{
+  "source": "official EasyEDA Viewer parser, not native EDA DRC",
+  "fileName": "H610.epro2",
+  "sha256": "9e5b74b4ae9e12de50f8d07f519e7a6c41dc35ae4b25f7d8efbd209c149ca58e",
+  "schematicPages": 34,
+  "boards": [
+    {
+      "uuid": "21339f5bdd88441886f7ddfd0ae97f1c",
+      "title": "PCB",
+      "records": 65892,
+      "recordCounts": {
+        "CANVAS": 1,
+        "LAYER": 119,
+        "ACTIVE_LAYER": 1,
+        "NET": 1047,
+        "RULE_TEMPLATE": 1,
+        "PRIMITIVE": 36,
+        "SILK_OPTS": 2,
+        "GROUP": 1,
+        "PREFERENCE": 1,
+        "LAYER_PHYS": 17,
+        "RULE": 39,
+        "RULE_SELECTOR": 1216,
+        "PANELIZE": 1,
+        "ELE_PLACEHOLDER": 13340,
+        "VIA": 6646,
+        "META": 1,
+        "LINE": 32427,
+        "REGION": 21,
+        "POLY": 53,
+        "FILL": 258,
+        "POUR": 109,
+        "POURED": 109,
+        "IMAGE": 9,
+        "STRING": 269,
+        "COMPONENT": 1060,
+        "PAD_NET": 6529,
+        "ATTR": 2579
+      },
+      "sourceContainerSha256": "0f36c58405e1331be424287bb3f924b978e0c5e9cc22762e2641268cf004824b"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "case": "unapproved-capacitor",
+  "projection": {
+    "ohms": 2000,
+    "farads": 0.000002,
+    "topology": {
+      "input": "VIN",
+      "out": "OUT",
+      "ground": "GND"
+    },
+    "minHz": 70,
+    "maxHz": 90,
+    "sha256": "fad572b09791d73c45e6e8c597420e340f5e01d953a247b3d3523cece324c73f"
+  },
+  "simulation": {
+    "modelSha256": "fad572b09791d73c45e6e8c597420e340f5e01d953a247b3d3523cece324c73f",
+    "engine": "ngspice",
+    "version": "44",
+    "samples": 801,
+    "cutoffHz": 39.78861471439047
+  },
+  "result": {
+    "version": "5.0.0-lab.1",
+    "status": "block",
+    "mode": "synthetic-fixture+real-ngspice",
+    "scope": "ideal RC functional contract only; not product safety, DFM or physical test",
+    "intent": {
+      "status": "block",
+      "coverage": {
+        "pages": 1,
+        "parts": 2,
+        "devices": 2,
+        "pins": 4
+      },
+      "findings": [
+        {
+          "type": "authorized",
+          "severity": "info",
+          "message": "R1 · 授权改值 1kΩ → 2kΩ",
+          "before": "1kΩ",
+          "after": "2kΩ",
+          "uid": "rc-resistor",
+          "slot": "",
+          "primitive": "part-R1",
+          "ref": "R1",
+          "page": "rc-sheet"
+        },
+        {
+          "type": "value",
+          "severity": "block",
+          "message": "C1 · 未授权改值 1uF → 2uF",
+          "before": "1uF",
+          "after": "2uF",
+          "uid": "rc-capacitor",
+          "slot": "",
+          "primitive": "part-C1",
+          "ref": "C1",
+          "page": "rc-sheet"
+        }
+      ],
+      "baseDigest": "b26726fceb65f9ed5904685caea9aeac8a1ee19ca992114fc6bcc58d24d84289",
+      "candidateDigest": "1adfbcdd109ff8ee64deb91c3dd0c32f9f531b86ba2b83a44abde7c92dfe4f91",
+      "policyDigest": "9ace680bb05188df3ce8c69c496ed609e624f284a6ff521f2fa36c3a7aa4e4ef"
+    },
+    "gates": [
+      {
+        "id": "intent",
+        "status": "block",
+        "detail": "V4 UID / authorized values / topology"
+      },
+      {
+        "id": "pcb",
+        "status": "review",
+        "detail": "missing PCB evidence"
+      },
+      {
+        "id": "drc",
+        "status": "review",
+        "detail": "no verified board evidence"
+      },
+      {
+        "id": "function",
+        "status": "block",
+        "detail": "ideal RC cutoff 39.789 Hz; target 70–90 Hz"
+      },
+      {
+        "id": "provenance",
+        "status": "review",
+        "detail": "replay / synthetic fixture; live evidence not established"
+      }
+    ],
+    "simulation": {
+      "modelSha256": "fad572b09791d73c45e6e8c597420e340f5e01d953a247b3d3523cece324c73f",
+      "engine": "ngspice",
+      "version": "44",
+      "samples": 801,
+      "cutoffHz": 39.78861471439047
+    },
+    "decision": "hold-candidate-original-unchanged"
+  }
+}

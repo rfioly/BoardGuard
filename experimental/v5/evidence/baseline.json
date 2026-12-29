@@ -1,0 +1,89 @@
+{
+  "case": "baseline",
+  "projection": {
+    "ohms": 1000,
+    "farads": 0.000001,
+    "topology": {
+      "input": "VIN",
+      "out": "OUT",
+      "ground": "GND"
+    },
+    "minHz": 70,
+    "maxHz": 90,
+    "sha256": "aabbeba5868f21ee5696eea6bcad002116da83a7a1ad07346c9c82abcdce7fb0"
+  },
+  "simulation": {
+    "modelSha256": "aabbeba5868f21ee5696eea6bcad002116da83a7a1ad07346c9c82abcdce7fb0",
+    "engine": "ngspice",
+    "version": "44",
+    "samples": 801,
+    "cutoffHz": 159.15250501237094
+  },
+  "result": {
+    "version": "5.0.0-lab.1",
+    "status": "block",
+    "mode": "synthetic-fixture+real-ngspice",
+    "scope": "ideal RC functional contract only; not product safety, DFM or physical test",
+    "intent": {
+      "status": "block",
+      "coverage": {
+        "pages": 1,
+        "parts": 2,
+        "devices": 2,
+        "pins": 4
+      },
+      "findings": [
+        {
+          "type": "target-missed",
+          "severity": "block",
+          "message": "R1 · 目标值未达成（目标 → 实际） 2kΩ → 1kΩ",
+          "before": "2kΩ",
+          "after": "1kΩ",
+          "uid": "rc-resistor",
+          "slot": "",
+          "primitive": "part-R1",
+          "ref": "R1",
+          "page": "rc-sheet"
+        }
+      ],
+      "baseDigest": "b26726fceb65f9ed5904685caea9aeac8a1ee19ca992114fc6bcc58d24d84289",
+      "candidateDigest": "b26726fceb65f9ed5904685caea9aeac8a1ee19ca992114fc6bcc58d24d84289",
+      "policyDigest": "9ace680bb05188df3ce8c69c496ed609e624f284a6ff521f2fa36c3a7aa4e4ef"
+    },
+    "gates": [
+      {
+        "id": "intent",
+        "status": "block",
+        "detail": "V4 UID / authorized values / topology"
+      },
+      {
+        "id": "pcb",
+        "status": "review",
+        "detail": "missing PCB evidence"
+      },
+      {
+        "id": "drc",
+        "status": "review",
+        "detail": "no verified board evidence"
+      },
+      {
+        "id": "function",
+        "status": "block",
+        "detail": "ideal RC cutoff 159.153 Hz; target 70–90 Hz"
+      },
+      {
+        "id": "provenance",
+        "status": "review",
+        "detail": "replay / synthetic fixture; live evidence not established"
+      }
+    ],
+    "simulation": {
+      "modelSha256": "aabbeba5868f21ee5696eea6bcad002116da83a7a1ad07346c9c82abcdce7fb0",
+      "engine": "ngspice",
+      "version": "44",
+      "samples": 801,
+      "cutoffHz": 159.15250501237094
+    },
+    "decision": "hold-candidate-original-unchanged"
+  }
+}

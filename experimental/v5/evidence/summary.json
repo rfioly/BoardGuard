@@ -1,0 +1,101 @@
+[
+  {
+    "case": "baseline",
+    "cutoffHz": 159.15250501237094,
+    "samples": 801,
+    "status": "block",
+    "gates": [
+      {
+        "id": "intent",
+        "status": "block",
+        "detail": "V4 UID / authorized values / topology"
+      },
+      {
+        "id": "pcb",
+        "status": "review",
+        "detail": "missing PCB evidence"
+      },
+      {
+        "id": "drc",
+        "status": "review",
+        "detail": "no verified board evidence"
+      },
+      {
+        "id": "function",
+        "status": "block",
+        "detail": "ideal RC cutoff 159.153 Hz; target 70–90 Hz"
+      },
+      {
+        "id": "provenance",
+        "status": "review",
+        "detail": "replay / synthetic fixture; live evidence not established"
+      }
+    ]
+  },
+  {
+    "case": "authorized",
+    "cutoffHz": 79.57677259407885,
+    "samples": 801,
+    "status": "review",
+    "gates": [
+      {
+        "id": "intent",
+        "status": "pass",
+        "detail": "V4 UID / authorized values / topology"
+      },
+      {
+        "id": "pcb",
+        "status": "review",
+        "detail": "missing PCB evidence"
+      },
+      {
+        "id": "drc",
+        "status": "review",
+        "detail": "no verified board evidence"
+      },
+      {
+        "id": "function",
+        "status": "pass",
+        "detail": "ideal RC cutoff 79.577 Hz; target 70–90 Hz"
+      },
+      {
+        "id": "provenance",
+        "status": "review",
+        "detail": "replay / synthetic fixture; live evidence not established"
+      }
+    ]
+  },
+  {
+    "case": "unapproved-capacitor",
+    "cutoffHz": 39.78861471439047,
+    "samples": 801,
+    "status": "block",
+    "gates": [
+      {
+        "id": "intent",
+        "status": "block",
+        "detail": "V4 UID / authorized values / topology"
+      },
+      {
+        "id": "pcb",
+        "status": "review",
+        "detail": "missing PCB evidence"
+      },
+      {
+        "id": "drc",
+        "status": "review",
+        "detail": "no verified board evidence"
+      },
+      {
+        "id": "function",
+        "status": "block",
+        "detail": "ideal RC cutoff 39.789 Hz; target 70–90 Hz"
+      },
+      {
+        "id": "provenance",
+        "status": "review",
+        "detail": "replay / synthetic fixture; live evidence not established"
+      }
+    ]
+  }
+]

@@ -1,0 +1,70 @@
+{
+  "source": "official EasyEDA Viewer parser, not native EDA DRC",
+  "fileName": "ESP32S31.epro2",
+  "sha256": "a1b8f97d45df3d1e02ac7ecd9a5b26818fab769bd959124ca10ba30e89469bf0",
+  "schematicPages": 9,
+  "boards": [
+    {
+      "uuid": "68c42f56805b0d99",
+      "title": "PCB",
+      "records": 9898,
+      "recordCounts": {
+        "META": 1,
+        "PRIMITIVE": 49,
+        "CANVAS": 1,
+        "LAYER": 64,
+        "LAYER_PHYS": 17,
+        "ACTIVE_LAYER": 1,
+        "RULE_TEMPLATE": 1,
+        "RULE": 17,
+        "SILK_OPTS": 2,
+        "PREFERENCE": 1,
+        "PANELIZE": 1,
+        "NET": 208,
+        "COMPONENT": 291,
+        "PAD_NET": 939,
+        "ATTR": 1208,
+        "ELE_PLACEHOLDER": 2146,
+        "POLY": 2,
+        "RULE_SELECTOR": 222,
+        "GROUP": 1,
+        "REGION": 137,
+        "DIMENSION": 2,
+        "VIA": 613,
+        "LINE": 3850,
+        "ARC": 12,
+        "FILL": 41,
+        "POURED": 28,
+        "POUR": 14,
+        "TEARDROP": 1,
+        "OBJ": 1,
+        "IMAGE": 6,
+        "STRING": 21
+      },
+      "sourceContainerSha256": "7b9a069d2dc709a5773f12820236765814da6d9c27d3a57fd93c54b66639f6a2"
+    },
+    {
+      "uuid": "4b15b1e2624a3b84",
+      "title": "PCB1",
+      "records": 159,
+      "recordCounts": {
+        "META": 1,
+        "PRIMITIVE": 57,
+        "CANVAS": 1,
+        "LAYER": 60,
+        "LAYER_PHYS": 9,
+        "ACTIVE_LAYER": 1,
+        "RULE_TEMPLATE": 1,
+        "RULE": 16,
+        "SILK_OPTS": 2,
+        "D3_ATTRIBUTE": 1,
+        "PREFERENCE": 1,
+        "PANELIZE": 1,
+        "NET": 1,
+        "POLY": 1,
+        "PAD": 6
+      },
+      "sourceContainerSha256": "7b9a069d2dc709a5773f12820236765814da6d9c27d3a57fd93c54b66639f6a2"
+    }
+  ]
+}
